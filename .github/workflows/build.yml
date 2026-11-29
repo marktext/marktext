@@ -82,6 +82,8 @@ jobs:
       - name: build-win
         if: matrix.platform == 'windows'
         run: pnpm run build:win:${{ matrix.arch }}
+        env:
+          ELECTRON_BUILDER_7Z_FILTER: ${{ matrix.arch == 'arm64' && 'BCJ' || '' }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
