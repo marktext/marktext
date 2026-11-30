@@ -474,6 +474,7 @@
         "tocRight": "À droite",
         "showOpenedFiles": "Afficher les fichiers ouverts",
         "autoReveal": "Afficher le fichier actif dans la barre latérale",
+        "collapseOtherFolders": "Replier les autres dossiers lors de l'affichage du fichier actif",
         "openFilesInPreviewMode": "Ouvrir les fichiers de la barre latérale dans des onglets d’aperçu. La modification ou le double-clic conserve l’onglet.",
         "excludePatterns": "Règles d’exclusion de l’arborescence des fichiers",
         "excludePatternsNotes": "Les chemins correspondant à une règle glob sont exclus de l’arborescence des fichiers. Appuyez sur Entrée pour ajouter une règle et cliquez sur × pour la supprimer ; les virgules au sein d’une règle sont conservées. Rouvrez le dossier pour appliquer toutes les modifications.",

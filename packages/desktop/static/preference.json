@@ -79,6 +79,7 @@
   "sourceCodeModeEnabled": false,
   "openedFilesInSidebar": true,
   "autoRevealInSidebar": true,
+  "collapseOtherFoldersOnReveal": false,
   "openFilesInPreviewMode": true,
   "showPandocConvert": false,
   "searchExclusions": [],

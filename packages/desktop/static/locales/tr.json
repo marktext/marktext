@@ -474,6 +474,7 @@
         "tocRight": "Sağ",
         "showOpenedFiles": "Açık dosyaları göster",
         "autoReveal": "Etkin dosyayı kenar çubuğunda göster",
+        "collapseOtherFolders": "Etkin dosyayı gösterirken diğer klasörleri daralt",
         "openFilesInPreviewMode": "Kenar çubuğu dosyalarını önizleme sekmelerinde açar. Düzenleme veya çift tıklama sekmeyi korur.",
         "excludePatterns": "Dosya ağacı dışlama kuralları",
         "excludePatternsNotes": "Herhangi bir glob kuralıyla eşleşen yollar dosya ağacından dışlanır. Kural eklemek için Enter tuşuna basın, kaldırmak için × simgesine tıklayın; kural içindeki virgüller korunur. Değişiklikleri tamamen uygulamak için klasörü yeniden açın.",

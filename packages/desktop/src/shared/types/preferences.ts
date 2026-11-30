@@ -161,6 +161,7 @@ export interface UserPreferences extends RecoveryPreferences {
   sourceCodeModeEnabled: boolean
   openedFilesInSidebar: boolean
   autoRevealInSidebar: boolean
+  collapseOtherFoldersOnReveal: boolean
   openFilesInPreviewMode: boolean
   showPandocConvert: boolean
   searchExclusions: string[]

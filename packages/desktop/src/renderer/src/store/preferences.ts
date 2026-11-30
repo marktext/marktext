@@ -105,6 +105,7 @@ export interface PreferencesState {
   sourceCodeModeEnabled: boolean
   openedFilesInSidebar: boolean
   autoRevealInSidebar: boolean
+  collapseOtherFoldersOnReveal: boolean
   openFilesInPreviewMode: boolean
 
   searchExclusions: string[]
@@ -230,6 +231,7 @@ export const usePreferencesStore = defineStore('preferences', {
     sourceCodeModeEnabled: false,
     openedFilesInSidebar: true,
     autoRevealInSidebar: true,
+    collapseOtherFoldersOnReveal: false,
     openFilesInPreviewMode: true,
 
     searchExclusions: [],
