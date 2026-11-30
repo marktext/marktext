@@ -210,6 +210,7 @@ export class SessionHost {
     const prepared = new Set<string>()
     let created: EditorWindow | null = null
     let committed = false
+    let closeSource = false
     try {
       const source = this._owner().getWindow(sourceId)
       if (!source?.documents.some((document) => document.id === documentId)) return
@@ -319,8 +320,10 @@ export class SessionHost {
       })
       if (!sourceCommit.ok) throw new Error(sourceCommit.error || 'Source could not retire tab')
       if (this._previews.get(sourceId) === documentId) this._previews.delete(sourceId)
-      if (this._owner().getWindow(sourceId)?.documents.length === 0)
-        await this._registerDocument(sourceId, '', '', true)
+      if (this._owner().getWindow(sourceId)?.documents.length === 0) {
+        closeSource = this._accessor.preferences.getAll().closeWindowOnLastTabDetach
+        if (!closeSource) await this._registerDocument(sourceId, '', '', true)
+      }
       this._editors.get(destination)?.bringToFront()
     } catch (error) {
       log.error('Tab transfer failed', error)
@@ -346,6 +349,10 @@ export class SessionHost {
         }
       }
       this._transferBusy = false
+      if (closeSource) {
+        const sourceEditor = this._editors.get(sourceId)
+        if (sourceEditor) await this.closeWindow(sourceEditor)
+      }
       if (created && !committed) await this.closeWindow(created)
     }
   }

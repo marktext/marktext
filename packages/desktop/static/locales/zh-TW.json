@@ -442,6 +442,8 @@
         "openFoldersInNewWindow": "在新視窗中開啟資料夾",
         "zoom": "縮放",
         "openFilesInNewWindowNote": "啟用後，檔案會在新視窗中開啟；停用後，會在目前視窗的分頁中開啟。",
+        "closeWindowOnLastTabDetach": "分離最後一個分頁後關閉視窗",
+        "closeWindowOnLastTabDetachNote": "當開啟時，在來源視窗最後一個分頁被分離出去後，來源視窗直接關閉。當關閉時，來源視窗保持開啟並顯示空白分頁。",
         "openFoldersInNewWindowNote": "啟用後，資料夾會在新視窗中開啟；停用後，會在目前視窗中開啟並取代目前的資料夾。"
       },
       "startup": {

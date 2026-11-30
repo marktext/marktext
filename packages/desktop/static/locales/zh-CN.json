@@ -442,6 +442,8 @@
         "openFoldersInNewWindow": "在新窗口中打开文件夹",
         "zoom": "缩放",
         "openFilesInNewWindowNote": "启用后，文件在新窗口中打开；关闭后，在当前窗口的标签页中打开。",
+        "closeWindowOnLastTabDetach": "分离最后一个标签页后关闭窗口",
+        "closeWindowOnLastTabDetachNote": "当开启时，在源窗口最后一个标签页被分离出去后，源窗口直接关闭。当关闭时，源窗口保持打开为空白标签状态。",
         "openFoldersInNewWindowNote": "启用后，文件夹在新窗口中打开；关闭后，在当前窗口中打开并替换当前文件夹。"
       },
       "startup": {

@@ -442,6 +442,8 @@
         "openFoldersInNewWindow": "Otwieraj foldery w nowym oknie",
         "zoom": "Powiększenie",
         "openFilesInNewWindowNote": "Po włączeniu pliki otwierają się w nowym oknie. Po wyłączeniu otwierają się w kartach bieżącego okna.",
+        "closeWindowOnLastTabDetach": "Close window when its last tab is detached",
+        "closeWindowOnLastTabDetachNote": "When enabled, the source window closes after its last tab is detached. When disabled, the source window stays open with a blank tab.",
         "openFoldersInNewWindowNote": "Po włączeniu foldery otwierają się w nowym oknie. Po wyłączeniu zastępują folder w bieżącym oknie."
       },
       "startup": {

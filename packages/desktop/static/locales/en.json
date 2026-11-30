@@ -442,6 +442,8 @@
         "openFoldersInNewWindow": "Open folders in new window",
         "zoom": "Zoom",
         "openFilesInNewWindowNote": "When enabled, files open in a new window. When disabled, they open in tabs in the current window.",
+        "closeWindowOnLastTabDetach": "Close window when its last tab is detached",
+        "closeWindowOnLastTabDetachNote": "When enabled, the source window closes after its last tab is detached. When disabled, the source window stays open with a blank tab.",
         "openFoldersInNewWindowNote": "When enabled, folders open in a new window. When disabled, they replace the folder in the current window."
       },
       "startup": {

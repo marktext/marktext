@@ -13,6 +13,14 @@ import {
   waitForEditor
 } from './helpers'
 
+const launchWithRetainedSource = (
+  markdown = '',
+  options: Parameters<typeof launchWithMarkdown>[1] = {}
+) => launchWithMarkdown(markdown, {
+  ...options,
+  preferences: { ...options.preferences, closeWindowOnLastTabDetach: false }
+})
+
 const readMarkdown = async(page: Page, app: ElectronApplication): Promise<string> => {
   const native = await app.browserWindow(page)
   await native.evaluate((window) => window.focus())
@@ -77,7 +85,7 @@ const tabPoint = async(
 }
 
 test('moves an unsaved document between windows and leaves a blank source tab', async() => {
-  const { app, page } = await launchWithMarkdown('original\n')
+  const { app, page } = await launchWithRetainedSource('original\n')
   try {
     await typeIntoEditor(page, 'changed ')
     const expected = await readMarkdown(page, app)
@@ -97,7 +105,7 @@ test('moves an unsaved document between windows and leaves a blank source tab', 
 })
 
 test('detaches a source-mode tab into a window with the same mode and source undo history', async() => {
-  const { app, page } = await launchWithMarkdown('original\n')
+  const { app, page } = await launchWithRetainedSource('original\n')
   try {
     await enterSourceMode(page, app)
     await page.locator('.CodeMirror').click()
@@ -121,7 +129,7 @@ test('detaches a source-mode tab into a window with the same mode and source und
 
 for (const overDestination of [false, true]) {
   test(`detaches a tab over the ${overDestination ? 'destination' : 'source'} editor body`, async() => {
-    const { app, page } = await launchWithMarkdown('body drop\n')
+    const { app, page } = await launchWithRetainedSource('body drop\n')
     try {
       const id = required(await tabs(page).first().getAttribute('data-id'))
       const destination = overDestination ? await secondWindow(app, page) : page
@@ -148,7 +156,7 @@ for (const overDestination of [false, true]) {
 }
 
 test('previews fitted window bounds without taking focus and removes the outline on drop', async() => {
-  const { app, page } = await launchWithMarkdown('preview bounds\n')
+  const { app, page } = await launchWithRetainedSource('preview bounds\n')
   try {
     const id = required(await tabs(page).first().getAttribute('data-id'))
     const source = await app.browserWindow(page)
@@ -192,7 +200,7 @@ test('previews fitted window bounds without taking focus and removes the outline
 })
 
 test('blocks same-path duplicates and keeps both dirty versions', async() => {
-  const { app, page, filePath } = await launchWithMarkdown('original\n')
+  const { app, page, filePath } = await launchWithRetainedSource('original\n')
   try {
     await typeIntoEditor(page, 'source ')
     const id = await tabs(page).first().getAttribute('data-id')
@@ -225,7 +233,7 @@ test('blocks same-path duplicates and keeps both dirty versions', async() => {
 })
 
 test('canceling a drag leaves the source document and window intact', async() => {
-  const { app, page } = await launchWithMarkdown('kept\n')
+  const { app, page } = await launchWithRetainedSource('kept\n')
   try {
     const id = await tabs(page).first().getAttribute('data-id')
     await dropAt(app, page, required(id), { x: -50, y: -50 }, true)
@@ -239,7 +247,7 @@ test('canceling a drag leaves the source document and window intact', async() =>
 
 for (const sourceMode of [true, false]) {
   test(`preserves undo and redo when moving from ${sourceMode ? 'source' : 'rendered'} into the other mode`, async() => {
-    const { app, page } = await launchWithMarkdown('original\n')
+    const { app, page } = await launchWithRetainedSource('original\n')
     try {
       if (sourceMode) {
         await enterSourceMode(page, app)
@@ -279,7 +287,7 @@ for (const sourceMode of [true, false]) {
 }
 
 test('keeps the source document if the destination closes during preparation', async() => {
-  const { app, page } = await launchWithMarkdown('survives\n')
+  const { app, page } = await launchWithRetainedSource('survives\n')
   try {
     await typeIntoEditor(page, 'unsaved ')
     const expected = await readMarkdown(page, app)
@@ -306,7 +314,7 @@ test('keeps the source document if the destination closes during preparation', a
 })
 
 test('preserves an untitled document origin across workspaces and uses it in Save As', async() => {
-  const { app, page, filePath } = await launchWithMarkdown('origin\n')
+  const { app, page, filePath } = await launchWithRetainedSource('origin\n')
   try {
     const origin = await page.evaluate((path) => window.path.dirname(path), filePath)
     const native = await app.browserWindow(page)
@@ -389,7 +397,7 @@ test('native pointer capture moves a tab across real window boundaries', async()
     process.platform !== 'linux',
     'Native input driver uses X11; protocol tests are platform independent.'
   )
-  const { app, page } = await launchWithMarkdown('native drag\n')
+  const { app, page } = await launchWithRetainedSource('native drag\n')
   try {
     const id = await tabs(page).first().getAttribute('data-id')
     const destination = await secondWindow(app, page)
@@ -423,7 +431,7 @@ test('Escape during a captured pointer drag cancels detachment', async() => {
     process.platform !== 'linux',
     'Native input driver uses X11; protocol tests are platform independent.'
   )
-  const { app, page } = await launchWithMarkdown('cancel drag\n')
+  const { app, page } = await launchWithRetainedSource('cancel drag\n')
   try {
     const id = await tabs(page).first().getAttribute('data-id')
     const native = await app.browserWindow(page)
@@ -490,7 +498,7 @@ const transferMenu = async(
 }
 
 test('keyboard tab menu creates a new window without global coordinates on Wayland', async() => {
-  const { app, page } = await launchWithMarkdown('menu draft\n')
+  const { app, page } = await launchWithRetainedSource('menu draft\n')
   try {
     await enterSourceMode(page, app)
     await app.evaluate(({ app, screen }) => {
@@ -512,7 +520,7 @@ test('keyboard tab menu creates a new window without global coordinates on Wayla
 })
 
 test('tab menu moves an unsaved document to another window on Wayland', async() => {
-  const { app, page } = await launchWithMarkdown('menu merge\n')
+  const { app, page } = await launchWithRetainedSource('menu merge\n')
   try {
     await typeIntoEditor(page, 'unsaved ')
     const expected = await readMarkdown(page, app)
@@ -541,7 +549,7 @@ test('tab menu moves an unsaved document to another window on Wayland', async() 
 
 test('Wayland keeps local tab sorting without accessing global coordinates', async() => {
   test.skip(process.platform !== 'linux', 'Wayland backend selection only applies to Linux.')
-  const { app, page } = await launchWithMarkdown('local sorting\n')
+  const { app, page } = await launchWithRetainedSource('local sorting\n')
   try {
     await page.locator('.editor-tabs .new-file').click({ force: true })
     await expect(tabs(page)).toHaveCount(2)
@@ -569,7 +577,7 @@ test('Wayland keeps local tab sorting without accessing global coordinates', asy
 })
 
 test('detaching a source document preserves its scroll position', async() => {
-  const { app, page } = await launchWithMarkdown(
+  const { app, page } = await launchWithRetainedSource(
     Array.from({ length: 200 }, (_, i) => `Paragraph ${i}\n\n`).join('')
   )
   try {
@@ -600,7 +608,7 @@ for (const { switchTabs, trimTrailingNewline } of [
 ]) {
   test(`moves a saved draft with an empty final paragraph after switching tabs=${switchTabs}, newline policy=${trimTrailingNewline} and preserves redo`, async() => {
     const directory = mkdtempSync(join(tmpdir(), 'mt-transfer-saved-'))
-    const { app, page } = await launchElectron([], { preferences: { language: 'en', trimTrailingNewline } })
+    const { app, page } = await launchElectron([], { preferences: { language: 'en', trimTrailingNewline, closeWindowOnLastTabDetach: false } })
     try {
       await typeIntoEditor(page, 'First paragraph')
       await page.keyboard.press('Enter')
@@ -637,7 +645,7 @@ for (const { switchTabs, trimTrailingNewline } of [
 }
 
 test('moves an inactive tab with structural redo without changing the active tab', async() => {
-  const { app, page } = await launchWithMarkdown('First paragraph\n')
+  const { app, page } = await launchWithRetainedSource('First paragraph\n')
   try {
     await page.locator('.mu-editor').focus()
     await page.keyboard.press('ControlOrMeta+End')
@@ -666,7 +674,7 @@ test('moves an inactive tab with structural redo without changing the active tab
 })
 
 test('reports the transfer failure reason only in its source window and releases input', async() => {
-  const { app, page } = await launchWithMarkdown('Unrelated window\n', { preferences: { language: 'en' } })
+  const { app, page } = await launchWithRetainedSource('Unrelated window\n', { preferences: { language: 'en' } })
   try {
     const source = await secondWindow(app, page)
     const native = await app.browserWindow(source)
@@ -696,7 +704,7 @@ test('reports the transfer failure reason only in its source window and releases
 
 
 test('keeps committed ownership and reports the reason after renderer recovery', async() => {
-  const { app, page } = await launchWithMarkdown('Committed contents\n', { preferences: { language: 'en' } })
+  const { app, page } = await launchWithRetainedSource('Committed contents\n', { preferences: { language: 'en' } })
   try {
     const destination = await secondWindow(app, page)
     const target = await app.browserWindow(destination)
@@ -729,7 +737,7 @@ test('keeps committed ownership and reports the reason after renderer recovery',
 
 for (const sourceMode of [false, true]) {
   test(`preserves structural redo from ${sourceMode ? 'source' : 'rendered'} into the other editor engine`, async() => {
-    const { app, page } = await launchWithMarkdown('First paragraph\n\nSecond paragraph\n')
+    const { app, page } = await launchWithRetainedSource('First paragraph\n\nSecond paragraph\n')
     try {
       if (sourceMode) await enterSourceMode(page, app)
       const editor = page.locator(sourceMode ? '.CodeMirror' : '.mu-editor')
@@ -761,3 +769,50 @@ for (const sourceMode of [false, true]) {
     }
   })
 }
+
+for (const existingDestination of [false, true]) {
+  test(`closes the source after its last tab moves to ${existingDestination ? 'an existing' : 'a new'} window by default`, async() => {
+    const { app, page } = await launchWithMarkdown('Original contents\n')
+    try {
+      await typeIntoEditor(page, 'Unsaved ')
+      const expected = await readMarkdown(page, app)
+      const id = required(await tabs(page).first().getAttribute('data-id'))
+      const destination = existingDestination ? await secondWindow(app, page) : null
+      const point = destination ? await tabPoint(app, destination) : { x: -50, y: -50 }
+      const closed = page.waitForEvent('close')
+      await app.evaluate(({ screen }, point) => { screen.getCursorScreenPoint = () => point }, point)
+      const accepted = await page.evaluate(id => window.electron.ipcRenderer.invoke('mt::tabs::begin-drag', id), id)
+      expect(accepted).toBe(true)
+      await page.evaluate(() => { void window.electron.ipcRenderer.invoke('mt::tabs::finish-drag', false) })
+      await closed
+      await expect.poll(() => app.windows().length).toBe(1)
+      const target = required(destination ?? app.windows()[0])
+      const incoming = target.locator(`.tabs-container > li[data-id="${id}"]`)
+      await expect(incoming).toHaveClass(/unsaved/)
+      expect((await readMarkdown(target, app)).trimEnd()).toBe(expected.trimEnd())
+      const directory = await app.evaluate(({ app }) => app.getPath('userData'))
+      const state = JSON.parse(readFileSync(join(directory, 'state', 'application-state.json'), 'utf8'))
+      expect(state.session.windows).toHaveLength(1)
+      expect(state.session.windows[0].documents.some((document: { id: string }) => document.id === id)).toBe(true)
+    } finally {
+      await app.close()
+    }
+  })
+}
+
+test('keeps the source open when other tabs remain with automatic closing enabled', async() => {
+  const { app, page } = await launchWithMarkdown('Remaining document\n')
+  try {
+    const remainingId = required(await tabs(page).first().getAttribute('data-id'))
+    await page.locator('.editor-tabs .new-file').click()
+    await expect(tabs(page)).toHaveCount(2)
+    const id = required(await tabs(page).last().getAttribute('data-id'))
+    await page.evaluate(id => window.electron.ipcRenderer.invoke('mt::tabs::move', id, null), id)
+    await expect.poll(() => app.windows().length).toBe(2)
+    await expect(tabs(page)).toHaveCount(1)
+    await expect(tabs(page).first()).toHaveAttribute('data-id', remainingId)
+    expect(await readMarkdown(page, app)).toBe('Remaining document\n')
+  } finally {
+    await app.close()
+  }
+})
