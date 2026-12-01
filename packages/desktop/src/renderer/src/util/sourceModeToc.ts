@@ -49,14 +49,19 @@ export function getMarkdownHeadingLines(markdown: string): number[] {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
 
-    const fenceMatch = line.match(/^ {0,3}(`{3,}|~{3,})/)
-    if (fenceMatch) {
-      const marker = fenceMatch[1][0]
-      if (fence === null) fence = marker
-      else if (marker === fence) fence = null
+    const fenceMatch = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/)
+    if (fence === null) {
+      if (fenceMatch) {
+        fence = fenceMatch[1]
+        continue
+      }
+    } else {
+      const [, marker = '', rest = ''] = fenceMatch ?? []
+      if (marker[0] === fence[0] && marker.length >= fence.length && rest.trim() === '') {
+        fence = null
+      }
       continue
     }
-    if (fence !== null) continue
 
     if (/^ {0,3}#{1,6}(?:\s|$)/.test(line)) {
       result.push(i)

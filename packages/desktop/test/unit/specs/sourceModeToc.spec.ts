@@ -44,6 +44,19 @@ describe('findMarkdownHeadingLine', () => {
     expect(findMarkdownHeadingLine(fenced, 0)).toBe(0)
     expect(findMarkdownHeadingLine(fenced, 1)).toBe(8)
   })
+
+  it('only closes a fence with an equal or longer plain fence', () => {
+    const nested = [
+      '````markdown', // 0
+      '```js', // 1
+      '# not a heading', // 2
+      '```', // 3
+      '````', // 4
+      '# Real', // 5
+    ].join('\n')
+    expect(findMarkdownHeadingLine(nested, 0)).toBe(5)
+    expect(findMarkdownHeadingLine(nested, 1)).toBe(-1)
+  })
 })
 
 // marktext #3580 follow-up: clicking a TOC entry in Source Code mode must put
