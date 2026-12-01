@@ -38,7 +38,7 @@
     "default": false
   },
   "smoothScrolling": {
-    "description": "Appearance--Animate wheel scrolling. Changes take effect immediately.",
+    "description": "Appearance--Animate wheel scrolling. Restart MarkText to apply changes.",
     "type": "boolean",
     "default": true
   },

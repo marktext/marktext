@@ -444,7 +444,7 @@
         "requiresRestart": "再起動が必要",
         "hideScrollbars": "スクロールバーを隠す",
         "smoothScrolling": "スムーズスクロール",
-        "smoothScrollingNote": "マウスホイールのスクロールをアニメーション表示します。動きを減らすにはオフにしてください。",
+        "smoothScrollingNote": "マウスホイールのスクロールをアニメーション表示します。動きを減らすにはオフにしてください。変更を反映するには MarkText を再起動してください。",
         "openFilesInNewWindow": "新しいウィンドウでファイルを開く",
         "openFoldersInNewWindow": "新しいウィンドウでフォルダーを開く",
         "zoom": "ズーム",
