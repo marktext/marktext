@@ -28,7 +28,7 @@ import hr from './hr';
 import htmlEscape from './htmlEscape';
 import htmlRuby from './htmlRuby';
 import htmlTag, { isLiteralHtml } from './htmlTag';
-import image from './image';
+import image, { markdownImage } from './image';
 import inlineCode from './inlineCode';
 import inlineDiff from './inlineDiff';
 import inlineMath from './inlineMath';
@@ -134,7 +134,7 @@ class Renderer {
             case 'auto_link_extension':
                 return autoLinkExtension.call(this, { ...opts, token });
             case 'image':
-                return image.call(this, { ...opts, token });
+                return markdownImage.call(this, { ...opts, token });
             case 'emoji':
                 return emoji.call(this, { ...opts, token });
             case 'inline_code':

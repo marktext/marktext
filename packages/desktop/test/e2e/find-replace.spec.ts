@@ -427,7 +427,12 @@ test.describe('Find bar — Escape clears highlights and keeps the selection (it
 
   test.beforeAll(async() => {
     const launched = await launchWithMarkdown(
-      'The quick needleAlpha brown fox and needleBeta jumps.\n\n### Heading for Find\n'
+      [
+        'The quick needleAlpha brown fox and needleBeta jumps.',
+        '### Heading for Find',
+        '~~~js title=metadata\nconst first = 1\n~~~',
+        '~~~js title=metadata\nconst second = 2\n~~~'
+      ].join('\n\n')
     )
     app = launched.app
     page = launched.page
@@ -488,6 +493,24 @@ test.describe('Find bar — Escape clears highlights and keeps the selection (it
     await closeFindBar(page)
     await heading.locator('.mu-atxheading-content').click({ position: { x: 100, y: 10 } })
     await expect(highlights).toHaveCount(0)
+  })
+
+  test('Escape hides matched code fence metadata after the caret leaves the code blocks', async() => {
+    await openFind(app, page)
+    const input = page.locator(FIND_INPUT)
+    const metadata = page.locator('.mu-language-input')
+    await input.fill('metadata')
+    await expect(page.locator(RESULT_COUNTER)).toHaveText('1 / 2')
+    await expect(metadata.first()).toHaveCSS('opacity', '1')
+    await expect(metadata.last()).toHaveCSS('opacity', '1')
+    await input.press('Enter')
+    await expect(page.locator(RESULT_COUNTER)).toHaveText('2 / 2')
+
+    await page.locator('.mu-paragraph-content').click({ position: { x: 5, y: 10 } })
+    await expect(page.locator('.mu-code-block.mu-active')).toHaveCount(0)
+    await closeFindBar(page)
+    await expect(metadata.first()).toHaveCSS('opacity', '0')
+    await expect(metadata.last()).toHaveCSS('opacity', '0')
   })
 })
 

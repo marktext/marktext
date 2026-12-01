@@ -353,7 +353,6 @@ const hideSearch = () => {
   if (!showSearch.value) return
   debouncedSearchFn.flush()
   debouncedSearchFn.cancel()
-  searchFn(false)
   showSearch.value = false
   bus.emit('search-visibility', false)
 }
