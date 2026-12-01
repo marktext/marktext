@@ -34,6 +34,13 @@ export class Search {
         return this._updating;
     }
 
+    /** Highlights last drawn in `block`, for renders that do not come from search (e.g. the caret revealing syntax). */
+    renderedHighlights(block: Content): IHighlight[] {
+        const rendered = this._renderedMatches.get(block);
+        // Offsets are only valid for the text they were found in; an edit waits for the next refresh.
+        return rendered?.text === block.text ? rendered.highlights : [];
+    }
+
     private get _scrollPage() {
         return this._muya.editor.scrollPage;
     }
@@ -198,16 +205,22 @@ export class Search {
         const cursor = block.getCursor();
         block.update(cursor ? { ...cursor, block } : undefined, highlights);
 
-        if (block.parent?.active && !isActive && !cursor)
-            block.blurHandler();
-
-        if (isActive) {
-            block.focusHandler();
-        }
-        if (highlights.length)
-            this._renderedMatches.set(block, { text: block.text, highlights, firstChild: block.domNode?.firstChild ?? null });
+        // Blur can re-render the block with highlights from this cache.
+        const rendered = highlights.length
+            ? { text: block.text, highlights, firstChild: null as ChildNode | null }
+            : undefined;
+        if (rendered)
+            this._renderedMatches.set(block, rendered);
         else
             this._renderedMatches.delete(block);
+
+        if (isActive)
+            block.focusHandler();
+        else if (block.parent?.active && !cursor)
+            block.blurHandler();
+
+        if (rendered)
+            rendered.firstChild = block.domNode?.firstChild ?? null;
     }
 
     private _innerReplace(matches: IMatch[], replacementOf: (match: IMatch) => string) {

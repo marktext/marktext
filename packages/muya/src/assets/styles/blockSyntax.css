@@ -230,7 +230,7 @@
     position: relative;
 }
 
-.mu-thematic-break:not(.mu-active)::before {
+.mu-thematic-break:not(.mu-active, :has(> .mu-thematic-break-content :is(.mu-highlight, .mu-selection)))::before {
     position: absolute;
     top: 50%;
     left: 0;
@@ -246,11 +246,7 @@
     content: '';
 }
 
-.mu-thematic-break.mu-active::before {
-    content: none;
-}
-
-.mu-thematic-break:not(.mu-active) > .mu-thematic-break-content {
+.mu-thematic-break:not(.mu-active) > .mu-thematic-break-content:not(:has(.mu-highlight, .mu-selection)) {
     opacity: 0;
 }
 
@@ -433,7 +429,8 @@ span.mu-language-input {
     opacity: 0;
 }
 
-.mu-code-block.mu-active .mu-language-input {
+.mu-code-block.mu-active .mu-language-input,
+.mu-code-block .mu-language-input:has(> :is(.mu-highlight, .mu-selection)) {
     top: -1.8em;
     z-index: initial;
 
@@ -446,7 +443,7 @@ span.mu-language-input {
     content: attr(hint);
 }
 
-.mu-code-block.mu-fenced-code.mu-active .mu-language-input {
+.mu-code-block.mu-fenced-code .mu-language-input {
     left: 30px;
 }
 

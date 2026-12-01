@@ -7,6 +7,7 @@ import { CLASS_NAMES } from '../../config';
 import { conflict } from '../../utils';
 import { h } from '../../utils/snabbdom';
 import { vnodeToHTML } from '../../utils/vnodeToHTML';
+import { intersectingHighlights } from '../model/ranges';
 import { tokenEvents } from '../model/traversal';
 import { collectReadingSpans } from '../readingText';
 import { ImageResources } from '../resources/images';
@@ -27,7 +28,7 @@ import hr from './hr';
 import htmlEscape from './htmlEscape';
 import htmlRuby from './htmlRuby';
 import htmlTag, { isLiteralHtml } from './htmlTag';
-import image from './image';
+import image, { markdownImage } from './image';
 import inlineCode from './inlineCode';
 import inlineDiff from './inlineDiff';
 import inlineMath from './inlineMath';
@@ -88,17 +89,15 @@ class Renderer {
     getClassName(
         outerClass: string | undefined,
         block: IRenderBlock,
-        token: Pick<Token, 'range'>,
+        token: Pick<Token, 'range' | 'highlights'>,
         cursor: IInlineCursor,
     ) {
         if (this.environment.readOnly)
             return CLASS_NAMES.MU_HIDE;
-        return (
-            outerClass
-            || (this._checkConflicted(block, token, cursor)
-                ? CLASS_NAMES.MU_GRAY
-                : CLASS_NAMES.MU_HIDE)
-        );
+        // Search highlights are drawn in the source text, so a match inside hidden syntax shows that syntax.
+        const revealed = this._checkConflicted(block, token, cursor)
+            || intersectingHighlights(token.range, token.highlights ?? []).length > 0;
+        return outerClass || (revealed ? CLASS_NAMES.MU_GRAY : CLASS_NAMES.MU_HIDE);
     }
 
     getHighlightClassName(active: boolean) {
@@ -135,7 +134,7 @@ class Renderer {
             case 'auto_link_extension':
                 return autoLinkExtension.call(this, { ...opts, token });
             case 'image':
-                return image.call(this, { ...opts, token });
+                return markdownImage.call(this, { ...opts, token });
             case 'emoji':
                 return emoji.call(this, { ...opts, token });
             case 'inline_code':

@@ -1,7 +1,8 @@
 import type { VNode } from 'snabbdom';
 import type { TSelectableImageToken } from '../../utils/image';
+import type { ImageToken, ITokenRange } from '../model/types';
 import type Renderer from './index';
-import type { H, IInlineEnvironment, IRenderBlock, ISyntaxRenderOptions } from './types';
+import type { H, IInlineCursor, IInlineEnvironment, IRenderBlock, ISyntaxRenderOptions } from './types';
 import DeleteIcon from '../../assets/icons/delete/2.png';
 import ImageIcon from '../../assets/icons/image/2.png';
 import ImageFailIcon from '../../assets/icons/image_fail/2.png';
@@ -59,6 +60,35 @@ function isImageSelected(
         && range.start === token.range.start
         && range.end === token.range.end
     );
+}
+
+function isCaretInsideImage(cursor: IInlineCursor, { start, end }: ITokenRange): boolean {
+    const anchor = cursor.anchor ?? cursor.start;
+    const focus = cursor.focus ?? cursor.end;
+    return [anchor, focus].some(point => point && start < point.offset && point.offset < end);
+}
+
+export function markdownImage(
+    this: Renderer,
+    options: ISyntaxRenderOptions & { token: ImageToken },
+) {
+    const { h, block, token, cursor } = options;
+    if (this.environment.readOnly)
+        return image.call(this, options);
+
+    const { start, end } = token.range;
+    const sourceClass = CLASS_NAMES.MU_IMAGE_SOURCE;
+    const staysInSource = isCaretInsideImage(cursor, token.range)
+        && block.domNode?.querySelector(`.${sourceClass}[data-start="${start}"]`);
+
+    // Only Find opens the atomic image. Keep real text boundaries until
+    // the caret leaves so Esc can restore a selection inside the source.
+    if (token.highlights?.length || staysInSource) {
+        const data = { dataset: { start: String(start) } };
+        return [h(`span.${CLASS_NAMES.MU_GRAY}.${sourceClass}`, data, this.highlight(h, block, start, end, token))];
+    }
+
+    return image.call(this, options);
 }
 
 export default function image(

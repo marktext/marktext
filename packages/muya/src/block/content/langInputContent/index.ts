@@ -1,3 +1,4 @@
+import type { IHighlight } from '../../../inline/model/types';
 import type { Muya } from '../../../muya';
 import type { IRenderCursor } from '../../../selection/types';
 import type { ICodeBlockState } from '../../../state/types';
@@ -31,8 +32,9 @@ class LangInputContent extends Content {
         return this.parent;
     }
 
-    override update(_cursor?: IRenderCursor, highlights = []) {
-        this.domNode!.innerHTML = escapeLangInputInnerHtml(this.text, highlights);
+    override update(_cursor?: IRenderCursor, highlights?: IHighlight[]) {
+        const renderedHighlights = highlights ?? this.muya.editor.searchModule.renderedHighlights(this);
+        this.domNode!.innerHTML = escapeLangInputInnerHtml(this.text, renderedHighlights);
     }
 
     private _updateLanguage(lang: string) {
