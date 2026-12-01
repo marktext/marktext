@@ -436,6 +436,8 @@
         },
         "requiresRestart": "Wymaga ponownego uruchomienia",
         "hideScrollbars": "Ukryj paski przewijania",
+        "smoothScrolling": "Płynne przewijanie",
+        "smoothScrollingNote": "Animuj przewijanie kółkiem myszy. Wyłącz tę opcję, aby ograniczyć ruch. Uruchom ponownie MarkText, aby zastosować zmiany.",
         "openFilesInNewWindow": "Otwieraj pliki w nowym oknie",
         "openFoldersInNewWindow": "Otwieraj foldery w nowym oknie",
         "zoom": "Powiększenie",
