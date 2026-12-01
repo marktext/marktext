@@ -18,8 +18,16 @@ function paragraphAnchors(query: string, atStart: boolean, atEnd: boolean): stri
 }
 
 export function matchBlock(block: Content, query: string, options: ISearchOption, readOnly: boolean): IMatch[] {
-    if (!readOnly)
-        return matchText(block, query, options);
+    if (!readOnly) {
+        return matchString(block.text, query, options).map(({ index, match, subMatches }) => ({
+            block,
+            start: index,
+            end: index + match.length,
+            match,
+            subMatches,
+        }));
+    }
+
     const matches: IMatch[] = [];
     const spans = block.getReadingSpans();
     let start = 0;
@@ -28,7 +36,7 @@ export function matchBlock(block: Content, query: string, options: ISearchOption
             continue;
         if (start < i) {
             const pattern = options.isRegexp ? paragraphAnchors(query, start === 0, i === spans.length) : query;
-            for (const match of matchText(block, pattern, options, spans.slice(start, i)))
+            for (const match of matchReadingRun(block, pattern, options, spans.slice(start, i)))
                 matches.push(match);
         }
         start = i + 1;
@@ -36,14 +44,12 @@ export function matchBlock(block: Content, query: string, options: ISearchOption
     return matches;
 }
 
-function matchText(block: Content, query: string, options: ISearchOption, spans?: IReadingSpan[]): IMatch[] {
-    const text = spans ? spans.map(span => span.text).join('') : block.text;
+function matchReadingRun(block: Content, query: string, options: ISearchOption, spans: readonly IReadingSpan[]): IMatch[] {
+    const text = spans.map(span => span.text).join('');
     let cursor = 0;
     let offset = 0;
     // Matches arrive in order. At a hidden delimiter the two endpoints belong to different spans.
     function sourceOffset(position: number, end: boolean): number {
-        if (!spans)
-            return position;
         const character = end ? position - 1 : position;
         while (character >= offset + spans[cursor].text.length) {
             offset += spans[cursor].text.length;
@@ -57,13 +63,13 @@ function matchText(block: Content, query: string, options: ISearchOption, spans?
 
     const matches: IMatch[] = [];
     for (const { index, match, subMatches } of matchString(text, query, options)) {
-        if (spans && !match.length)
+        if (!match.length)
             continue;
         const start = sourceOffset(index, false);
         const end = sourceOffset(index + match.length, true);
         const previous = matches.at(-1);
         // A decoded entity can have multiple matches that share a single highlightable range.
-        if (spans && previous?.start === start && previous.end === end)
+        if (previous?.start === start && previous.end === end)
             continue;
         matches.push({ block, start, end, match, subMatches });
     }
