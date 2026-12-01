@@ -28,7 +28,7 @@ function codeContent(
         const newline = h('span', {
             class: { [CLASS_NAMES.MU_SOFT_NEWLINE_AS_SPACE]: hidden },
         }, renderer.highlight(h, block, from, to, token));
-        nodes.push(renderedText(renderer, ' ', from, to, newline));
+        nodes.push(renderedText(renderer.reading, ' ', from, to, newline));
         pos = to;
     }
     nodes.push(...renderer.highlight(h, block, pos, end, token));

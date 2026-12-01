@@ -3,6 +3,7 @@ import type Renderer from './index';
 import type { ISyntaxRenderOptions } from './types';
 import { CLASS_NAMES } from '../../config';
 import { htmlToVNode } from '../../utils/snabbdom';
+import { renderedObject } from '../readingText';
 
 export default function htmlRuby(
     this: Renderer,
@@ -32,6 +33,5 @@ export default function htmlRuby(
         ));
     }
     const node = h(`span.${className}.${CLASS_NAMES.MU_RUBY}`, children);
-    this.reading?.markObject(node, token.range);
-    return [node];
+    return [renderedObject(this.reading, node, token.range)];
 }

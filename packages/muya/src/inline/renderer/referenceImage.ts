@@ -3,6 +3,7 @@ import type Renderer from './index';
 import type { ISyntaxRenderOptions } from './types';
 import { CLASS_NAMES } from '../../config';
 import { getImageSrc } from '../../utils/image';
+import { renderedObject } from '../readingText';
 import { normalizeReferenceLabel } from '../referenceLabel';
 
 // reference_image
@@ -47,8 +48,7 @@ export default function referenceImage(
     else
         selector += `.${CLASS_NAMES.MU_IMAGE_FAIL}`;
 
-    const placeholder = h(selector, tag);
-    this.reading?.markObject(placeholder, token.range);
+    const placeholder = renderedObject(this.reading, h(selector, tag), token.range);
     return isSuccess
         ? [
                 placeholder,

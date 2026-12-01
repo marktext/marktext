@@ -21,7 +21,7 @@ export default function softLineBreak(
     const newlineEnd = newlineStart + token.lineBreak.length;
     const bands = this.lineBreakHighlights(h, token, newlineStart, newlineEnd);
     const node = h(selector, bands.length ? [...bands, token.lineBreak] : token.lineBreak);
-    const nodes = [renderedText(this, this.environment.softNewlineAsSpace ? ' ' : '\n', newlineStart, newlineEnd, node)];
+    const nodes = [renderedText(this.reading, this.environment.softNewlineAsSpace ? ' ' : '\n', newlineStart, newlineEnd, node)];
 
     // Ignored whitespace stays in the editable DOM to preserve source offsets (§6.8).
     if (newlineStart > start || newlineEnd < end) {

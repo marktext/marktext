@@ -1,4 +1,4 @@
-import type { VNode } from 'snabbdom';
+import type { VNode, VNodeData } from 'snabbdom';
 import type { ITokenRange } from './model/types';
 import { vnode } from 'snabbdom/build/vnode.js';
 import { CLASS_NAMES } from '../config';
@@ -8,49 +8,50 @@ export interface IReadingSpan extends ITokenRange {
     object?: boolean;
 }
 
-export class ReadingText {
-    readonly spans: IReadingSpan[] = [];
-    private _leaves = new WeakMap<VNode, IReadingSpan>();
+interface IReadingVNodeData extends VNodeData {
+    readingSpan?: IReadingSpan;
+}
 
-    mark(node: VNode, span: IReadingSpan): VNode {
-        this._leaves.set(node, span);
-        return node;
-    }
-
-    markObject(node: VNode, range: ITokenRange): void {
-        this._leaves.set(node, { ...range, text: '', object: true });
-    }
-
-    collect(root: VNode): void {
-        const stack = [root];
-        while (stack.length) {
-            const node = stack.pop()!;
-            const span = this._leaves.get(node);
-            if (span) {
-                if (span.text || span.object)
-                    this.spans.push(span);
-                continue;
-            }
-            if (node.sel?.split('.').includes(CLASS_NAMES.MU_HIDE))
-                continue;
-            const children = node.children ?? [];
-            for (let i = children.length - 1; i >= 0; i--) {
-                const child = children[i];
-                if (typeof child !== 'string')
-                    stack.push(child);
-            }
+export function collectReadingSpans(root: VNode, spans: IReadingSpan[]): void {
+    const stack = [root];
+    while (stack.length) {
+        const node = stack.pop()!;
+        const data: IReadingVNodeData | undefined = node.data;
+        const span = data?.readingSpan;
+        // A hidden source marker can still display a decoded glyph through CSS.
+        if (span) {
+            if (span.text || span.object)
+                spans.push(span);
+            continue;
+        }
+        if (node.sel?.split('.').includes(CLASS_NAMES.MU_HIDE))
+            continue;
+        const children = node.children ?? [];
+        for (let i = children.length - 1; i >= 0; i--) {
+            const child = children[i];
+            if (typeof child !== 'string')
+                stack.push(child);
         }
     }
 }
 
-interface IRenderSession { reading?: ReadingText }
+function withReadingSpan(node: VNode, readingSpan: IReadingSpan): VNode {
+    return { ...node, data: { ...node.data, readingSpan } };
+}
 
-export function renderedText(session: IRenderSession, text: string, start: number, end: number, node: VNode): VNode;
-export function renderedText(session: IRenderSession, text: string, start: number): VNode | string;
-export function renderedText({ reading }: IRenderSession, text: string, start: number, end = start + text.length, node?: VNode) {
+export function renderedObject(reading: boolean, node: VNode, range: ITokenRange): VNode {
+    return reading ? withReadingSpan(node, { ...range, text: '', object: true }) : node;
+}
+
+export function renderedText(reading: boolean, text: string, start: number, end: number, node: VNode): VNode;
+export function renderedText(reading: boolean, text: string, start: number): VNode | string;
+export function renderedText(reading: boolean, text: string, start: number, end = start + text.length, node?: VNode) {
     if (!reading)
         return node ?? text;
-    return reading.mark(node ?? vnode(undefined, undefined, undefined, text, undefined), { text, start, end });
+    const readingSpan = { text, start, end };
+    return node
+        ? withReadingSpan(node, readingSpan)
+        : vnode(undefined, { readingSpan }, undefined, text, undefined);
 }
 
 export function selectedReadingText(spans: IReadingSpan[], start: number, end: number): string {

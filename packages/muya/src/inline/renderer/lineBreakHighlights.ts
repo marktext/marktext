@@ -28,5 +28,5 @@ export default function lineBreakHighlights(
 export function readingBreak(renderer: Renderer, h: H, token: Token, start: number, end: number) {
     const bands = renderer.lineBreakHighlights(h, token, start, end);
     const node = h(`span.${CLASS_NAMES.MU_HARD_LINE_BREAK}`, [...bands, h('br')]);
-    return renderedText(renderer, '\n', start, end, node);
+    return renderedText(renderer.reading, '\n', start, end, node);
 }

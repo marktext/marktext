@@ -4,6 +4,7 @@ import type { IRenderBlock, ISyntaxRenderOptions } from './types';
 import katex from 'katex';
 import { CLASS_NAMES } from '../../config';
 import { htmlToVNode } from '../../utils/snabbdom';
+import { renderedObject } from '../readingText';
 import { delimitedParts } from './delimitedParts';
 import 'katex/dist/contrib/mhchem.mjs';
 
@@ -121,6 +122,9 @@ export default function inlineMath(this: Renderer, {
             mathVnode,
         ),
     ]);
-    this.reading?.markObject(preview, token.range);
-    return [h(markerSelector, startMarker), preview, h(markerSelector, endMarker)];
+    return [
+        h(markerSelector, startMarker),
+        renderedObject(this.reading, preview, token.range),
+        h(markerSelector, endMarker),
+    ];
 }

@@ -18,12 +18,12 @@ export default function highlight(
     let pos = rStart;
     for (const { start, end, active } of matches) {
         if (pos < start)
-            result.push(renderedText(this, text.slice(pos, start), pos));
+            result.push(renderedText(this.reading, text.slice(pos, start), pos));
         const value = text.slice(start, end);
-        result.push(renderedText(this, value, start, end, h(`span.${this.getHighlightClassName(!!active)}`, value)));
+        result.push(renderedText(this.reading, value, start, end, h(`span.${this.getHighlightClassName(!!active)}`, value)));
         pos = end;
     }
     if (pos < rEnd || !matches.length)
-        result.push(renderedText(this, text.slice(pos, rEnd), pos));
+        result.push(renderedText(this.reading, text.slice(pos, rEnd), pos));
     return result;
 }

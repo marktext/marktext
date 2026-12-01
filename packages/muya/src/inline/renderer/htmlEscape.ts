@@ -36,5 +36,5 @@ export function renderCharacter(
     const node = h(`span.${className}.${syntax}.mu-rendered-character${highlight}`, {
         dataset: { character },
     }, h(`span.${CLASS_NAMES.MU_HTML_ESCAPE_MARKER}`, source));
-    return renderedText(renderer, character, start, end, node);
+    return renderedText(renderer.reading, character, start, end, node);
 }

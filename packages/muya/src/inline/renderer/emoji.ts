@@ -50,8 +50,8 @@ export default function emoji(
         : h(contentSelector, content);
 
     return [
-        h(startMarkerSelector, [renderedText(this, token.marker, rStart)]),
+        h(startMarkerSelector, [renderedText(this.reading, token.marker, rStart)]),
         emojiVNode,
-        h(endMarkerSelector, [renderedText(this, token.marker, rEnd - token.marker.length)]),
+        h(endMarkerSelector, [renderedText(this.reading, token.marker, rEnd - token.marker.length)]),
     ];
 }

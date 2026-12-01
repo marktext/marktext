@@ -3,11 +3,11 @@ import type { Muya } from '../muya';
 import type { IRenderCursor } from '../selection/types';
 import type { IParagraphState } from '../state/types';
 import type { IHighlight, Labels } from './model/types';
+import type { IReadingSpan } from './readingText';
 import { prepareReadingLinks } from '../editor/readOnly';
 import logger from '../utils/logger';
 import { tokenizer } from './lexer';
 import { profileForBlock } from './parser/profiles';
-import { ReadingText } from './readingText';
 import { getReferenceDefinition, ReferenceDefinitionIndex } from './referenceDefinitions';
 import Renderer from './renderer';
 import { ImageMounts } from './resources/imageMounts';
@@ -75,13 +75,14 @@ class InlineEngine {
             debug.error('Patch can only handle content block');
 
         const tokens = this._tokenizer(block, highlights);
-        const renderCursor = !this.muya.isReadOnly && cursor?.block === block ? cursor : {};
-        const reading = this.muya.isReadOnly ? new ReadingText() : undefined;
-        const html = this.renderer.output(tokens, block, renderCursor, reading);
+        const readOnly = this.muya.isReadOnly;
+        const renderCursor = !readOnly && cursor?.block === block ? cursor : {};
+        const readingSpans: IReadingSpan[] | undefined = readOnly ? [] : undefined;
+        const html = this.renderer.output(tokens, block, renderCursor, readingSpans);
         domNode!.innerHTML = html;
 
-        block.renderedSpans = reading?.spans;
-        if (reading)
+        block.renderedSpans = readingSpans;
+        if (readOnly)
             prepareReadingLinks(domNode!);
     }
 

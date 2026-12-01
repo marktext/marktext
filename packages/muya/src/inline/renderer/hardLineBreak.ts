@@ -28,7 +28,7 @@ export default function hardLineBreak(
         ? [h(`span.${syntaxClass}.${CLASS_NAMES.MU_REMOVE}`, this.highlight(h, block, lineStart + lineBreak.length, end, token))]
         : [];
 
-    const newline = renderedText(this, lineBreak, lineStart);
+    const newline = renderedText(this.reading, lineBreak, lineStart);
     if (isAtEnd) {
         return [
             h(`span.${className}`, markerNode),

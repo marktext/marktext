@@ -4,6 +4,7 @@ import type Renderer from './index';
 import type { H, IContainerRenderOptions } from './types';
 import { BLOCK_TYPE6, CLASS_NAMES } from '../../config';
 import sanitize, { isValidAttribute } from '../../utils/dompurify';
+import { renderedObject } from '../readingText';
 import { readingBreak } from './lineBreakHighlights';
 
 function buildRawHtmlTag(
@@ -59,7 +60,6 @@ function buildRawHtmlTag(
     }
 
     const preview = h(selector, data, anchor);
-    renderer.reading?.markObject(preview, token.range);
     return [
         h(
             `span.${tagClassName}.${CLASS_NAMES.MU_OUTPUT_REMOVE}`,
@@ -70,7 +70,7 @@ function buildRawHtmlTag(
             },
             openContent,
         ),
-        preview,
+        renderedObject(renderer.reading, preview, token.range),
         h(
             `span.${tagClassName}.${CLASS_NAMES.MU_OUTPUT_REMOVE}`,
             {

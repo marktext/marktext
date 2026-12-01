@@ -32,7 +32,7 @@ export default function backlashInToken(
         if (isEven(i))
             result.push(h(`${selector}.${outerClass}`, chunk));
         else
-            result.push(renderedText(this, chunk, start + i, start + i + 1, h(`${selector}.${CLASS_NAMES.MU_BACKLASH}`, chunk)));
+            result.push(renderedText(this.reading, chunk, start + i, start + i + 1, h(`${selector}.${CLASS_NAMES.MU_BACKLASH}`, chunk)));
     }
 
     return result;
