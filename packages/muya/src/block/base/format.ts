@@ -563,7 +563,11 @@ class Format extends Content {
         if (footnoteEl)
             this._emitFootnoteToolEvent(footnoteEl);
 
+        const hadFocus = this.muya.hasFocus();
         requestAnimationFrame(() => {
+            // Applying the click selection would take focus back from the host.
+            if (hadFocus && !this.muya.hasFocus())
+                return;
             if (event.shiftKey && this.selection.anchorBlock !== this) {
                 // TODO: handle select multiple paragraphs
                 return;

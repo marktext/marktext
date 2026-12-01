@@ -138,3 +138,29 @@ describe('clickHandler forwards the backward anchor/focus (not normalized start/
         });
     });
 });
+
+it('lets an external input keep focus after a queued editor click', async () => {
+    const muya = bootMuya('hello world\n');
+    const content = firstBlock(muya);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    try {
+        muya.domNode.focus();
+        content.setCursor(2, 2);
+        const setCursor = vi.spyOn(content, 'setCursor');
+
+        const event = new MouseEvent('click', { bubbles: true });
+        Object.defineProperty(event, 'target', { value: content.domNode });
+        Object.assign(event, { x: 0, y: 0 });
+        content.clickHandler(event);
+        input.focus();
+
+        await flushFrame();
+
+        expect(document.activeElement).toBe(input);
+        expect(setCursor).not.toHaveBeenCalled();
+    }
+    finally {
+        input.remove();
+    }
+});

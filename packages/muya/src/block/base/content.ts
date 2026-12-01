@@ -447,7 +447,10 @@ class Content extends TreeNode {
         if (!isMouseEvent(event))
             return;
 
+        const hadFocus = this.muya.hasFocus();
         requestAnimationFrame(() => {
+            if (hadFocus && !this.muya.hasFocus())
+                return;
             if (event.shiftKey && this.selection.anchorBlock !== this)
                 return;
 
