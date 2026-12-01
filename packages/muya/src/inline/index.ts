@@ -3,6 +3,7 @@ import type { Muya } from '../muya';
 import type { IRenderCursor } from '../selection/types';
 import type { IParagraphState } from '../state/types';
 import type { IHighlight, Labels } from './model/types';
+import type { IReadingSpan } from './readingText';
 import { prepareReadingLinks } from '../editor/readOnly';
 import logger from '../utils/logger';
 import { tokenizer } from './lexer';
@@ -74,11 +75,14 @@ class InlineEngine {
             debug.error('Patch can only handle content block');
 
         const tokens = this._tokenizer(block, highlights);
-        const renderCursor = !this.muya.isReadOnly && cursor?.block === block ? cursor : {};
-        const html = this.renderer.output(tokens, block, renderCursor);
+        const readOnly = this.muya.isReadOnly;
+        const renderCursor = !readOnly && cursor?.block === block ? cursor : {};
+        const readingSpans: IReadingSpan[] | undefined = readOnly ? [] : undefined;
+        const html = this.renderer.output(tokens, block, renderCursor, readingSpans);
         domNode!.innerHTML = html;
 
-        if (this.muya.isReadOnly)
+        block.renderedSpans = readingSpans;
+        if (readOnly)
             prepareReadingLinks(domNode!);
     }
 

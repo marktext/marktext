@@ -7,6 +7,7 @@ import ImageIcon from '../../assets/icons/image/2.png';
 import ImageFailIcon from '../../assets/icons/image_fail/2.png';
 import { CLASS_NAMES } from '../../config';
 import { getImageSrc, usesDefaultObjectSize } from '../../utils/image';
+import { renderedObject } from '../readingText';
 
 function renderIcon(h: H, className: string, icon: string) {
     // A `<span>`, not an `<a>`: these hover controls carry no href, and an `<a>`
@@ -129,7 +130,8 @@ export default function image(
             });
         }
 
-        return h(`span.${CLASS_NAMES.MU_IMAGE_CONTAINER}`, data, args);
+        const node = h(`span.${CLASS_NAMES.MU_IMAGE_CONTAINER}`, data, args);
+        return renderedObject(this.reading, node, token.range);
     };
 
     if (typeof token.attrs['data-align'] === 'string')

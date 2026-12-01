@@ -1,5 +1,6 @@
 import type { VNode } from 'snabbdom';
 import type { Token } from '../model/types';
+import type { IReadingSpan } from '../readingText';
 import type { ImageMounts } from '../resources/imageMounts';
 import type { IContainerRenderOptions, IInlineCursor, IInlineEnvironment, IRenderBlock } from './types';
 import { CLASS_NAMES } from '../../config';
@@ -7,6 +8,7 @@ import { conflict } from '../../utils';
 import { h } from '../../utils/snabbdom';
 import { vnodeToHTML } from '../../utils/vnodeToHTML';
 import { tokenEvents } from '../model/traversal';
+import { collectReadingSpans } from '../readingText';
 import { ImageResources } from '../resources/images';
 import autoLink from './autoLink';
 import autoLinkExtension from './autoLinkExtension';
@@ -44,6 +46,8 @@ import tailHeader from './tailHeader';
 import text from './text';
 
 class Renderer {
+    reading = false;
+
     backlashInToken = backlashInToken;
     highlight = highlight;
     lineBreakHighlights = lineBreakHighlights;
@@ -180,10 +184,11 @@ class Renderer {
         this.loadMathMap.clear();
     }
 
-    output(tokens: Token[], block: IRenderBlock, cursor: IInlineCursor) {
+    output(tokens: Token[], block: IRenderBlock, cursor: IInlineCursor, readingSpans?: IReadingSpan[]) {
         const snapshot = this.environment;
         const environment = { ...snapshot, root: block.domNode || snapshot.root };
         const session = new Renderer(() => environment, this.mounts, this.images);
+        session.reading = readingSpans !== undefined;
         session.loadMathMap = this.loadMathMap;
         const rendered = new Map<Token, (VNode | string)[]>();
         const childNodes = (children: readonly Token[]) => {
@@ -200,7 +205,10 @@ class Renderer {
                 continue;
             rendered.set(token, session.renderToken({ h, cursor, block, token, childNodes }));
         }
-        const rawHtml = vnodeToHTML(h('span', childNodes(tokens)));
+        const root = h('span', childNodes(tokens));
+        if (readingSpans)
+            collectReadingSpans(root, readingSpans);
+        const rawHtml = vnodeToHTML(root);
         return rawHtml.slice(6, -7);
     }
 }

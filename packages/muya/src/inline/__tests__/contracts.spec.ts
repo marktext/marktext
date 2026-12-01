@@ -1,11 +1,15 @@
 // @vitest-environment happy-dom
+import type { IReadingSpan } from '../readingText';
 import { describe, expect, it, vi } from 'vitest';
+import { h } from '../../utils/snabbdom';
+import { vnodeToHTML } from '../../utils/vnodeToHTML';
 import { tokenizer } from '../lexer';
 import { tokenEvents } from '../model/traversal';
 import { BracketScanner } from '../parser/brackets';
 import { parseInline } from '../parser/lexer';
 import { profileForBlock } from '../parser/profiles';
 import { SourceWindow } from '../parser/sourceWindow';
+import { collectReadingSpans, renderedText } from '../readingText';
 import Renderer from '../renderer';
 import { ImageMounts } from '../resources/imageMounts';
 import { generator, SourceGenerationMode } from '../serialization';
@@ -75,6 +79,19 @@ it('renders from structural data without an editor instance and snapshots each o
     environment.readOnly = false;
     expect(renderer.output(tokens, block, { block, anchor: { offset: 2 }, focus: { offset: 2 } })).toContain('mu-gray');
     expect(captureEnvironment).toHaveBeenCalledTimes(2);
+});
+
+it('keeps reading spans out of the original VNode and serialized HTML', () => {
+    const node = h('span.mu-hide', { dataset: { character: '&' } }, '&amp;');
+    const annotated = renderedText(true, '&', 1, 6, node);
+    const spans: IReadingSpan[] = [];
+    collectReadingSpans(annotated, spans);
+
+    expect(renderedText(false, '&', 1, 6, node)).toBe(node);
+    expect(annotated).not.toBe(node);
+    expect(node.data).toEqual({ dataset: { character: '&' } });
+    expect(vnodeToHTML(annotated)).toBe(vnodeToHTML(node));
+    expect(spans).toEqual([{ text: '&', start: 1, end: 6 }]);
 });
 
 it('resolves partial feature options once without disabling unrelated defaults', () => {
