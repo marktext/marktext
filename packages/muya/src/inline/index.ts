@@ -3,6 +3,7 @@ import type { Muya } from '../muya';
 import type { IRenderCursor } from '../selection/types';
 import type { IParagraphState } from '../state/types';
 import type { IHighlight, Labels } from './model/types';
+import type { IReadingSpan } from './readingText';
 import { prepareReadingLinks } from '../editor/readOnly';
 import logger from '../utils/logger';
 import { tokenizer } from './lexer';
@@ -67,18 +68,22 @@ class InlineEngine {
         this.renderer.dispose();
     }
 
-    patch(block: Format, cursor?: IRenderCursor, highlights: IHighlight[] = []) {
+    /** Without `highlights`, the block keeps the search highlights it currently shows. */
+    patch(block: Format, cursor?: IRenderCursor, highlights?: IHighlight[]) {
         this.collectReferenceDefinitions();
         const { domNode } = block;
         if (block.isParent())
             debug.error('Patch can only handle content block');
 
-        const tokens = this._tokenizer(block, highlights);
-        const renderCursor = !this.muya.isReadOnly && cursor?.block === block ? cursor : {};
-        const html = this.renderer.output(tokens, block, renderCursor);
+        const tokens = this._tokenizer(block, highlights ?? this.muya.editor.searchModule.renderedHighlights(block));
+        const readOnly = this.muya.isReadOnly;
+        const renderCursor = !readOnly && cursor?.block === block ? cursor : {};
+        const readingSpans: IReadingSpan[] | undefined = readOnly ? [] : undefined;
+        const html = this.renderer.output(tokens, block, renderCursor, readingSpans);
         domNode!.innerHTML = html;
 
-        if (this.muya.isReadOnly)
+        block.renderedSpans = readingSpans;
+        if (readOnly)
             prepareReadingLinks(domNode!);
     }
 

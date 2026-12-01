@@ -4,19 +4,11 @@ import type Renderer from './index';
 import type { H, IContainerRenderOptions } from './types';
 import { BLOCK_TYPE6, CLASS_NAMES } from '../../config';
 import sanitize, { isValidAttribute } from '../../utils/dompurify';
-
-function renderHtmlTagChildren(
-    token: HTMLTagToken,
-    childNodes: IContainerRenderOptions['childNodes'],
-): (VNode | string)[] | '' {
-    const { tag, children } = token;
-
-    return Array.isArray(children) && children.length && tag !== 'ruby'
-        ? childNodes(children)
-        : '';
-}
+import { renderedObject } from '../readingText';
+import { readingBreak } from './lineBreakHighlights';
 
 function buildRawHtmlTag(
+    renderer: Renderer,
     token: HTMLTagToken,
     tagClassName: string,
     openContent: (string | VNode)[],
@@ -67,6 +59,7 @@ function buildRawHtmlTag(
         }
     }
 
+    const preview = h(selector, data, anchor);
     return [
         h(
             `span.${tagClassName}.${CLASS_NAMES.MU_OUTPUT_REMOVE}`,
@@ -77,7 +70,7 @@ function buildRawHtmlTag(
             },
             openContent,
         ),
-        h(`${selector}`, data, anchor),
+        renderedObject(renderer.reading, preview, token.range),
         h(
             `span.${tagClassName}.${CLASS_NAMES.MU_OUTPUT_REMOVE}`,
             {
@@ -129,8 +122,6 @@ export default function htmlTag(
         return [h(`span.${CLASS_NAMES.MU_HTML_TAG}`, this.highlight(h, block, start, end, token))];
     }
 
-    const anchor = renderHtmlTagChildren(token, childNodes);
-
     switch (tag) {
         case 'img': {
             return this.image({
@@ -159,7 +150,7 @@ export default function htmlTag(
                         },
                         openContent,
                     ),
-                    h(tag),
+                    this.environment.readOnly ? readingBreak(this, h, token, start, end) : h(tag),
                 ]),
             ];
         }
@@ -180,11 +171,12 @@ export default function htmlTag(
             }
             else {
                 return buildRawHtmlTag(
+                    this,
                     token,
                     tagClassName,
                     openContent,
                     closeContent,
-                    anchor,
+                    children?.length ? childNodes(children) : '',
                     h,
                 );
             }

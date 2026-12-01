@@ -65,6 +65,10 @@ class App {
       app.commandLine.appendSwitch('enable-experimental-web-platform-features', 'true')
     }
 
+    if (this._accessor.preferences.getItem<boolean>('smoothScrolling') === false) {
+      app.commandLine.appendSwitch('disable-smooth-scrolling')
+    }
+
     app.on('second-instance', (_event, argv, workingDirectory, additionalData) => {
       const { _openFilesCache, _windowManager } = this
       // `argv` lists switches before the other arguments and adds switches of its

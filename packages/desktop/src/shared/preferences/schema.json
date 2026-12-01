@@ -37,6 +37,11 @@
     "type": "boolean",
     "default": false
   },
+  "smoothScrolling": {
+    "description": "Appearance--Animate wheel scrolling. Restart MarkText to apply changes.",
+    "type": "boolean",
+    "default": true
+  },
   "wordWrapInToc": {
     "description": "General--Whether to enable word wrap in TOC.",
     "type": "boolean",

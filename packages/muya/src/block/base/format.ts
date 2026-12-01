@@ -563,7 +563,11 @@ class Format extends Content {
         if (footnoteEl)
             this._emitFootnoteToolEvent(footnoteEl);
 
+        const hadFocus = this.muya.hasFocus();
         requestAnimationFrame(() => {
+            // Applying the click selection would take focus back from the host.
+            if (hadFocus && !this.muya.hasFocus())
+                return;
             if (event.shiftKey && this.selection.anchorBlock !== this) {
                 // TODO: handle select multiple paragraphs
                 return;
@@ -1461,14 +1465,9 @@ class Format extends Content {
             const images = this.domNode!.querySelectorAll<HTMLElement>(
                 `.${CLASS_NAMES.MU_INLINE_IMAGE}`,
             );
-            let imageWrapper = images[images.length - 1];
-            for (const image of images) {
-                if (getImageInfo(image).token.range.start === imageToken.range.start) {
-                    imageWrapper = image;
-                    break;
-                }
-            }
-            this._selectInlineImage(event, imageWrapper);
+            const imageWrapper = [...images].find(image => getImageInfo(image).token.range.start === imageToken.range.start);
+            if (imageWrapper)
+                this._selectInlineImage(event, imageWrapper);
         }
     }
 
