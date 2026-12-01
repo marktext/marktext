@@ -427,7 +427,7 @@ test.describe('Find bar — Escape clears highlights and keeps the selection (it
 
   test.beforeAll(async() => {
     const launched = await launchWithMarkdown(
-      'The quick needleAlpha brown fox and needleBeta jumps.\n'
+      'The quick needleAlpha brown fox and needleBeta jumps.\n\n### Heading for Find\n'
     )
     app = launched.app
     page = launched.page
@@ -466,6 +466,28 @@ test.describe('Find bar — Escape clears highlights and keeps the selection (it
     await expect
       .poll(() => page.evaluate(() => window.getSelection()?.toString() ?? ''))
       .toBe('needleAlpha')
+  })
+
+  test('Escape clears heading syntax highlights after reopening Find from another block', async() => {
+    const input = page.locator(FIND_INPUT)
+    const heading = page.locator('h3.mu-atx-heading')
+    const highlights = heading.locator('.mu-highlight, .mu-selection')
+
+    await openFind(app, page)
+    await input.fill('###')
+    await expect(highlights).toHaveText('###')
+    await closeFindBar(page)
+
+    // Reopening keeps the caret in the paragraph while Find highlights the heading.
+    await page.locator('.mu-paragraph-content').click({ position: { x: 5, y: 10 } })
+    await openFind(app, page)
+    await expect(input).toBeFocused()
+    await expect(input).toHaveValue('###')
+    await expect(highlights).toHaveText('###')
+
+    await closeFindBar(page)
+    await heading.locator('.mu-atxheading-content').click({ position: { x: 100, y: 10 } })
+    await expect(highlights).toHaveCount(0)
   })
 })
 
