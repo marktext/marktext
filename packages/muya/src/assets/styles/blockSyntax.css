@@ -898,6 +898,10 @@ figure.mu-diagram-block .mu-diagram-preview img {
     max-width: 100%;
 }
 
+figure.mu-diagram-block .mu-diagram-preview a.mu-diagram-link {
+    cursor: pointer;
+}
+
 /* to prevent rendered diagram <svg> (e.g. a wide sequence diagram) overflowing
    and getting clipped by the block */
 figure.mu-diagram-block .mu-diagram-preview > svg {
