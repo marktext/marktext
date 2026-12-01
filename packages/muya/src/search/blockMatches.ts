@@ -6,8 +6,9 @@ import { matchString } from '../utils/search';
 function paragraphAnchors(query: string, atStart: boolean, atEnd: boolean): string {
     if (atStart && atEnd)
         return query;
-    // Skip escapes and character classes. At an object edge, an anchor can still
-    // match an actual newline inside the run when the pattern enables multiline mode.
+    // Images and formulas split a paragraph into separate regex inputs. Without
+    // a guard, ^beta could match after the formula in A$x$beta. Requiring a
+    // neighbor inside the run preserves anchors at real line breaks in multiline mode.
     return query.replace(/\\[\s\S]|\[(?:\\[\s\S]|[^\]\\])*\]?|[$^]/g, (token) => {
         if (token === '^' && !atStart)
             return '(?<=[\\s\\S])^';
