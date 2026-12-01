@@ -55,11 +55,17 @@ function matchText(block: Content, query: string, options: ISearchOption, spans?
         return end ? span.end : span.start;
     }
 
-    return matchString(text, query, options).filter(hit => !spans || hit.match.length > 0).map(({ index, match, subMatches }) => ({
-        block,
-        start: sourceOffset(index, false),
-        end: sourceOffset(index + match.length, true),
-        match,
-        subMatches,
-    }));
+    const matches: IMatch[] = [];
+    for (const { index, match, subMatches } of matchString(text, query, options)) {
+        if (spans && !match.length)
+            continue;
+        const start = sourceOffset(index, false);
+        const end = sourceOffset(index + match.length, true);
+        const previous = matches.at(-1);
+        // A decoded entity can have multiple matches that share a single highlightable range.
+        if (spans && previous?.start === start && previous.end === end)
+            continue;
+        matches.push({ block, start, end, match, subMatches });
+    }
+    return matches;
 }

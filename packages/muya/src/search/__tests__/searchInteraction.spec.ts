@@ -219,13 +219,10 @@ describe('reading text and source ranges', () => {
         ['R&#38;D', 'R&D', 'R&#38;D'],
         ['A&#x1F600;B', '😀', '&#x1F600;'],
         ['A :smile: B', '😄', ':smile:'],
-        ['Ruby <ruby>**字**<rt>zi</rt></ruby>', '**字**', '**字**'],
-        ['Ruby <ruby>字<rt>zi</rt></ruby>', 'zi', 'zi'],
-        ['Ruby <ruby>字<rt>zi</ruby>', 'zi', 'zi'],
-        ['Ruby <ruby>a<!--hidden-->b<rt>c</ruby>', 'hidden', null],
-        ['Ruby <ruby>R&amp;D<rt>r</ruby>', 'R&D', 'R&amp;D'],
-        ['Ruby <ruby>a<img src="diagram.png">b<rt>note</rt></ruby>', 'ab', null],
-        ['Ruby <ruby>xa<img src="diagram.png">by<rt>note</rt></ruby>', 'xa', 'xa'],
+        ['a<ruby>字<rt>zi</rt></ruby>b', 'ab', null],
+        ['a<span>preview</span>b', 'ab', null],
+        ['a<span>preview</span>b', 'preview', null],
+        ['<div>preview</div>', 'preview', null],
         ['Above\n\n---\n\nBelow', '---', null],
         ['```js title=needle\nneedle\n```', 'needle', 'needle'],
     ])('maps %j looking for %j to %j', (source, query, expected) => {
@@ -240,12 +237,19 @@ describe('reading text and source ranges', () => {
         }
     });
 
-    it('does not prefill Find with text joined across an image inside ruby', () => {
-        const source = 'Ruby <ruby>a<img src="diagram.png">b<rt>note</rt></ruby>';
+    it('does not prefill Find with text joined across a ruby preview', () => {
+        const source = 'left<ruby>字<rt>zi</rt></ruby>right';
         muya.setContent(source);
         muya.setReadOnly(true);
-        blocks()[0].setCursor(source.indexOf('a<img'), source.indexOf('>b') + 2);
+        blocks()[0].setCursor(0, source.length);
         expect(muya.getSearchSelection()).toBe('');
+    });
+
+    it('counts multiple regex hits within one decoded entity as a single range', () => {
+        muya.setContent('&fjlig; and &fjlig;');
+        muya.setReadOnly(true);
+        const { matches } = muya.search('[fj]', { isRegexp: true });
+        expect(matches.map(({ start, end }) => [start, end])).toEqual([[0, 7], [12, 19]]);
     });
 
     it('matches a heading from its first authored character', () => {

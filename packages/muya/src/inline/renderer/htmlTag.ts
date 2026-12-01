@@ -7,6 +7,7 @@ import sanitize, { isValidAttribute } from '../../utils/dompurify';
 import { readingBreak } from './lineBreakHighlights';
 
 function buildRawHtmlTag(
+    renderer: Renderer,
     token: HTMLTagToken,
     tagClassName: string,
     openContent: (string | VNode)[],
@@ -57,6 +58,8 @@ function buildRawHtmlTag(
         }
     }
 
+    const preview = h(selector, data, anchor);
+    renderer.reading?.markObject(preview, token.range);
     return [
         h(
             `span.${tagClassName}.${CLASS_NAMES.MU_OUTPUT_REMOVE}`,
@@ -67,7 +70,7 @@ function buildRawHtmlTag(
             },
             openContent,
         ),
-        h(`${selector}`, data, anchor),
+        preview,
         h(
             `span.${tagClassName}.${CLASS_NAMES.MU_OUTPUT_REMOVE}`,
             {
@@ -168,6 +171,7 @@ export default function htmlTag(
             }
             else {
                 return buildRawHtmlTag(
+                    this,
                     token,
                     tagClassName,
                     openContent,

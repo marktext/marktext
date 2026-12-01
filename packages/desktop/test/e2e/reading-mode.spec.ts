@@ -487,41 +487,27 @@ test('entering reading mode keeps all search highlights and the active match', a
   }
 })
 
-test('reading Find highlights the rendered ruby text, annotation and decoded characters', async() => {
-  const markdown = 'Ruby <ruby>needle<rp>(</rp><rt>reading</ruby> and :smile:.\n\nR&amp;D and R&#38;D.\n\n<span style="display:none">hidden</span>\n'
+test('reading Find highlights decoded entities and emoji while skipping rendered HTML', async() => {
+  const markdown = 'Emoji :smile:.\n\nR&amp;D and R&#38;D.\n\nReadable <span>preview text</span>.\n'
   const { app, page } = await launchWithMarkdown(markdown)
   try {
     await toggleReadingMode(page)
     const input = page.locator('.search-bar .search input')
     const counter = page.locator('.search-result')
     const editor = page.locator('.mu-read-only')
-    await editor.focus()
-    await editor.locator('rt').getByText('reading', { exact: true }).evaluate((node) => {
-      const text = node.firstChild
-      if (text?.textContent) document.getSelection()?.setBaseAndExtent(text, 0, text, text.textContent.length)
-    })
-    await expect.poll(() => page.evaluate(() => document.getSelection()?.toString())).toBe('reading')
     await clickMenuById(app, 'findMenuItem')
-    await expect(input).toHaveValue('reading')
-    for (const [query, selector] of [
-      ['needle', 'ruby .mu-highlight'],
-      ['reading', 'rt .mu-highlight'],
-      ['😄', '[data-character="😄"].mu-highlight']
-    ]) {
-      await input.fill(query)
-      await expect(counter).toHaveText('1 / 1')
-      await expect(editor.locator(selector)).toBeVisible()
-    }
+    await input.fill('😄')
+    await expect(counter).toHaveText('1 / 1')
+    await expect(editor.locator('[data-character="😄"].mu-highlight')).toBeVisible()
     await input.fill('R&D')
     await expect(counter).toHaveText('1 / 2')
     await expect(editor.locator('[data-character="&"].mu-highlight')).toBeVisible()
     await expect(editor.locator('[data-character="&"].mu-selection')).toBeVisible()
     await input.press('Enter')
     await expect(counter).toHaveText('2 / 2')
-    for (const hidden of ['hidden', '(']) {
-      await input.fill(hidden)
-      await expect(counter).toHaveText('0 / 0')
-    }
+    await expect(editor.locator('.mu-raw-html').filter({ hasText: 'preview text' })).toBeVisible()
+    await input.fill('preview text')
+    await expect(counter).toHaveText('0 / 0')
   } finally {
     await app.close()
   }

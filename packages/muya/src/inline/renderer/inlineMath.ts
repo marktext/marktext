@@ -121,6 +121,6 @@ export default function inlineMath(this: Renderer, {
             mathVnode,
         ),
     ]);
-    this.reading?.mark(preview, { ...token.range, text: '', object: true });
+    this.reading?.markObject(preview, token.range);
     return [h(markerSelector, startMarker), preview, h(markerSelector, endMarker)];
 }

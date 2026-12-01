@@ -9,7 +9,6 @@ import diff from 'fast-diff';
 import TreeNode from '../../block/base/treeNode';
 import { ScrollPage } from '../../block/scrollPage';
 import { BACK_HASH, BRACKET_HASH, CLASS_NAMES, EVENT_KEYS, isOsx } from '../../config';
-import { visibleReadingSpans } from '../../inline/readingText';
 import Selection from '../../selection';
 import { offsetInBlockAtPoint } from '../../selection/dom';
 import { createTextSelectionState } from '../../selection/state';
@@ -374,7 +373,7 @@ class Content extends TreeNode {
     renderedSpans?: IReadingSpan[];
 
     getReadingSpans(): IReadingSpan[] {
-        return visibleReadingSpans(this.renderedSpans ?? [], this.domNode ?? null);
+        return this.renderedSpans ?? [];
     }
 
     protected get inlineEngine() {

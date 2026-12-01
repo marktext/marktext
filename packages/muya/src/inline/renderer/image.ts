@@ -130,7 +130,7 @@ export default function image(
         }
 
         const node = h(`span.${CLASS_NAMES.MU_IMAGE_CONTAINER}`, data, args);
-        this.reading?.mark(node, { ...token.range, text: '', object: true });
+        this.reading?.markObject(node, token.range);
         return node;
     };
 
