@@ -114,19 +114,7 @@ export class SessionHost {
       destroy: async(id) => {
         const editor = this._editors.get(id)
         if (!editor) return
-        if (editor.id !== null) this._accessor.menu.removeWindowMenu(editor.id)
-        editor.destroy()
-        this._editors.delete(id)
-        this._contexts.delete(id)
-        this._readyRenderers.delete(id)
-        this._statuses.delete(id)
-        this._geometryWriters.get(id)?.cancel()
-        this._geometryWriters.delete(id)
-        this._windowOperations.delete(id)
-        this._checkpointQueues.delete(id)
-        this._previews.delete(id)
-        this._previewRequests.delete(id)
-        this._untitledNumbers.delete(id)
+        this._detachAndDestroyEditor(id, editor)
       }
     })
     this._registerIpc()
@@ -148,6 +136,47 @@ export class SessionHost {
           this._quitting = false
         })
     })
+  }
+
+  hasService(): boolean {
+    return this._service !== null
+  }
+
+  // Clear bookkeeping before destroying the native window so a synchronous
+  // window-all-closed -> before-quit re-entry sees the updated editor count.
+  private _detachAndDestroyEditor(id: string, editor: EditorWindow): void {
+    const pending = this._waiting.get(id)
+    if (pending) {
+      clearTimeout(pending.timeout)
+      this._waiting.delete(id)
+    }
+    this._editors.delete(id)
+    this._contexts.delete(id)
+    this._readyRenderers.delete(id)
+    this._startupWindowIds.delete(id)
+    this._statuses.delete(id)
+    this._geometryWriters.get(id)?.cancel()
+    this._geometryWriters.delete(id)
+    this._windowOperations.delete(id)
+    this._checkpointQueues.delete(id)
+    this._previews.delete(id)
+    this._previewRequests.delete(id)
+    this._untitledNumbers.delete(id)
+    if (editor.id !== null) this._accessor.menu.removeWindowMenu(editor.id)
+    editor.destroy()
+  }
+
+  /** Destroys a hidden editor that never attached to the session so it cannot block quit or hijack later opens. */
+  cleanupFailedEditor(editor: EditorWindow): void {
+    const id = editor.sessionStateId
+    if (!id) return
+    if (this.isRendererInitialized(id) || this._contexts.has(id)) return
+    const registered = this._editors.get(id) === editor
+    const alive = editor.browserWindow !== null && !editor.browserWindow.isDestroyed()
+    if (registered || alive) {
+      this._detachAndDestroyEditor(id, editor)
+    }
+    if (this._editors.size === 0 && process.platform !== 'darwin') app.quit()
   }
 
   private _owner(): CheckpointService {
@@ -887,8 +916,19 @@ export class SessionHost {
   }
 
   async closeWindow(editor: EditorWindow): Promise<void> {
-    await editor.sessionReady
-    if (editor.sessionStateId) await this._coordinator.closeWindow(editor.sessionStateId)
+    try {
+      await editor.sessionReady
+    } catch {
+      this.cleanupFailedEditor(editor)
+      return
+    }
+    if (editor.sessionStateId) {
+      if (!this._service || !this._service.getWindow(editor.sessionStateId)) {
+        this._detachAndDestroyEditor(editor.sessionStateId, editor)
+      } else {
+        await this._coordinator.closeWindow(editor.sessionStateId)
+      }
+    }
     if (this._editors.size === 0 && process.platform !== 'darwin') app.quit()
   }
 
@@ -1351,7 +1391,9 @@ export class SessionHost {
       const editor = this._findEditor(event.sender)
       if (editor?.sessionStateId) {
         this._readyRenderers.add(editor.sessionStateId)
-        if (editor?.browserWindow && !editor.browserWindow.isVisible()) editor.bringToFront()
+        if (editor.browserWindow && (!editor.browserWindow.isVisible() || editor.pendingBringToFront)) {
+          editor.bringToFront()
+        }
         if (
           this._startupWindowIds.size &&
           [...this._startupWindowIds].every((id) => this.isRendererInitialized(id))
