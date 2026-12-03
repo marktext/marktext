@@ -4,6 +4,7 @@ import type { IPreviewDiagramPayload } from '../../../ui/previewToolBar';
 import { fromEvent } from 'rxjs';
 import { CLASS_NAMES, PREVIEW_DOMPURIFY_CONFIG } from '../../../config';
 import { sanitize } from '../../../utils';
+import { findDiagramLink, getDiagramLinkHref, prepareDiagramLinks } from '../../../utils/diagram/links';
 import { finalizeRenderedDiagram, renderDiagram } from '../../../utils/diagram/render';
 import logger from '../../../utils/logger';
 import Parent from '../../base/parent';
@@ -57,6 +58,18 @@ class DiagramPreview extends Parent {
         event.preventDefault();
         event.stopPropagation();
 
+        const link = findDiagramLink(event.target);
+        const followsLink = this.muya.isReadOnly
+            || (event instanceof MouseEvent && (event.metaKey || event.ctrlKey));
+        if (link && followsLink) {
+            this.muya.eventCenter.emit('format-click', {
+                event,
+                formatType: 'link',
+                data: { href: getDiagramLinkHref(link) },
+            });
+            return;
+        }
+
         if (this.muya.isReadOnly) {
             if (this._rendered) {
                 this.muya.eventCenter.emit('preview-diagram', {
@@ -105,6 +118,7 @@ class DiagramPreview extends Parent {
                     sequenceTheme,
                 });
                 this._rendered = true;
+                prepareDiagramLinks(this.domNode!);
                 this._cancelFinalize = finalizeRenderedDiagram(this.domNode!, i18n.t('Diagram'));
             }
             catch (error) {

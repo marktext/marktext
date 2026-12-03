@@ -338,3 +338,60 @@ describe('diagramPreview — accessible name', () => {
         expect(preview.domNode!.getAttribute('aria-label')).toBeNull();
     });
 });
+
+describe('diagramPreview — mermaid links', () => {
+    const LINKED_SVG = '<svg width="10" height="10"><a xlink:href="./notes.md" target="_blank">'
+        + '<g class="node clickable" title="Open notes"><text>A</text></g></a></svg>';
+
+    function mockMermaid() {
+        loadRendererMock.mockResolvedValue({
+            initialize: vi.fn(),
+            parse: vi.fn(),
+            render: vi.fn(async () => ({ svg: LINKED_SVG })),
+        });
+    }
+
+    async function renderLinked(isReadOnly: boolean) {
+        mockMermaid();
+        const { preview, muya } = makePreview('');
+        const emit = vi.fn();
+        Object.assign(muya, { isReadOnly, eventCenter: { emit } });
+        await preview.update('graph TD; A; click A href "./notes.md" "Open notes"');
+        return { preview, emit, link: preview.domNode!.querySelector('a')! };
+    }
+
+    it('exposes the tooltip and target through a native SVG title', async () => {
+        const { link } = await renderLinked(true);
+
+        expect(link.querySelector(':scope > title')!.textContent).toBe('Open notes\n./notes.md');
+        expect(link.querySelector('[title]')).toBeNull();
+        expect(link.hasAttribute('target')).toBe(false);
+        expect(link.classList.contains('mu-diagram-link')).toBe(true);
+    });
+
+    it('follows the link instead of opening the diagram viewer while reading', async () => {
+        const { emit, link } = await renderLinked(true);
+        const text = link.querySelector('text')!;
+        const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+        text.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(emit).toHaveBeenCalledExactlyOnceWith('format-click', {
+            event,
+            formatType: 'link',
+            data: { href: './notes.md' },
+        });
+    });
+
+    it('follows the link only on a modifier click while editing', async () => {
+        const { preview, emit, link } = await renderLinked(false);
+        preview.parent = null;
+        link.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        expect(emit).not.toHaveBeenCalled();
+
+        link.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }));
+        expect(emit).toHaveBeenCalledWith('format-click', expect.objectContaining({
+            data: { href: './notes.md' },
+        }));
+    });
+});
