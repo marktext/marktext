@@ -216,7 +216,9 @@
       "rename": "이름 바꾸기",
       "copyPath": "경로 복사",
       "showInFolder": "폴더에서 보기",
-      "showInSideBar": "사이드바에서 보기"
+      "showInSideBar": "사이드바에서 보기",
+      "moveToNewWindow": "Move Tab to New Window",
+      "moveToWindow": "Move Tab to Window"
     }
   },
   "search": {
@@ -442,6 +444,8 @@
         "openFoldersInNewWindow": "새 창에서 폴더 열기",
         "zoom": "확대/축소",
         "openFilesInNewWindowNote": "켜면 파일을 새 창에서 엽니다. 끄면 현재 창의 탭에서 엽니다.",
+        "closeWindowOnLastTabDetach": "Close window when its last tab is detached",
+        "closeWindowOnLastTabDetachNote": "When enabled, the source window closes after its last tab is detached. When disabled, the source window stays open with a blank tab.",
         "openFoldersInNewWindowNote": "켜면 폴더를 새 창에서 엽니다. 끄면 현재 창의 폴더를 바꿔서 엽니다."
       },
       "startup": {
@@ -1026,7 +1030,11 @@
     },
     "tabs": {
       "close": "{name} 닫기",
-      "preview": "{name}, 미리보기 탭"
+      "preview": "{name}, 미리보기 탭",
+      "transfer": {
+        "duplicate": "This file is already open in the destination window.",
+        "failed": "The tab could not be moved."
+      }
     }
   },
   "readingMode": {

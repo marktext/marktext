@@ -386,3 +386,21 @@ test('startup settings use shared controls and persist policy, switches and fold
     await app.close()
   }
 })
+
+test('General persists the last-tab detachment switch and shows its explanation', async() => {
+  const { app, page } = await launchWithMarkdown('# Tab detachment settings\n', { preferences: { language: 'en' } })
+  try {
+    const settings = await openSettings(app, page)
+    const control = settings.getByRole('switch', { name: en.preferences.general.window.closeWindowOnLastTabDetach, exact: true })
+    await expect(control).toBeChecked()
+    await expect(settings.getByText(en.preferences.general.window.closeWindowOnLastTabDetachNote, { exact: true })).toBeVisible()
+    await control.locator('..').click()
+    await expect(control).not.toBeChecked()
+    await expect.poll(async() => (await preferences(app)).closeWindowOnLastTabDetach).toBe(false)
+    await closeSettings(app, settings)
+    const reopened = await openSettings(app, page)
+    await expect(reopened.getByRole('switch', { name: en.preferences.general.window.closeWindowOnLastTabDetach, exact: true })).not.toBeChecked()
+  } finally {
+    await app.close()
+  }
+})

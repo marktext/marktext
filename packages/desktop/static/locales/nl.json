@@ -216,7 +216,9 @@
       "rename": "Hernoemen",
       "copyPath": "Pad kopiëren",
       "showInFolder": "Tonen in map",
-      "showInSideBar": "Tonen in zijbalk"
+      "showInSideBar": "Tonen in zijbalk",
+      "moveToNewWindow": "Move Tab to New Window",
+      "moveToWindow": "Move Tab to Window"
     }
   },
   "search": {
@@ -442,6 +444,8 @@
         "openFoldersInNewWindow": "Mappen in nieuw venster openen",
         "zoom": "Zoom",
         "openFilesInNewWindowNote": "Indien ingeschakeld, openen bestanden in een nieuw venster. Anders openen ze in tabbladen in het huidige venster.",
+        "closeWindowOnLastTabDetach": "Close window when its last tab is detached",
+        "closeWindowOnLastTabDetachNote": "When enabled, the source window closes after its last tab is detached. When disabled, the source window stays open with a blank tab.",
         "openFoldersInNewWindowNote": "Indien ingeschakeld, openen mappen in een nieuw venster. Anders vervangen ze de map in het huidige venster."
       },
       "startup": {
@@ -1026,7 +1030,11 @@
     },
     "tabs": {
       "close": "{name} sluiten",
-      "preview": "{name}, voorbeeldtabblad"
+      "preview": "{name}, voorbeeldtabblad",
+      "transfer": {
+        "duplicate": "This file is already open in the destination window.",
+        "failed": "The tab could not be moved."
+      }
     }
   },
   "readingMode": {

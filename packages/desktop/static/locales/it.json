@@ -216,7 +216,9 @@
       "rename": "Rinomina",
       "copyPath": "Copia percorso",
       "showInFolder": "Mostra nella cartella",
-      "showInSideBar": "Mostra nella barra laterale"
+      "showInSideBar": "Mostra nella barra laterale",
+      "moveToNewWindow": "Move Tab to New Window",
+      "moveToWindow": "Move Tab to Window"
     }
   },
   "search": {
@@ -442,6 +444,8 @@
         "openFoldersInNewWindow": "Apri le cartelle in una nuova finestra",
         "zoom": "Zoom",
         "openFilesInNewWindowNote": "Se attivata, i file si aprono in una nuova finestra. Altrimenti, si aprono in schede nella finestra corrente.",
+        "closeWindowOnLastTabDetach": "Close window when its last tab is detached",
+        "closeWindowOnLastTabDetachNote": "When enabled, the source window closes after its last tab is detached. When disabled, the source window stays open with a blank tab.",
         "openFoldersInNewWindowNote": "Se attivata, le cartelle si aprono in una nuova finestra. Altrimenti, sostituiscono la cartella nella finestra corrente."
       },
       "startup": {
@@ -1026,7 +1030,11 @@
     },
     "tabs": {
       "close": "Chiudi {name}",
-      "preview": "Scheda di anteprima di {name}"
+      "preview": "Scheda di anteprima di {name}",
+      "transfer": {
+        "duplicate": "This file is already open in the destination window.",
+        "failed": "The tab could not be moved."
+      }
     }
   },
   "readingMode": {

@@ -53,6 +53,11 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.general.window.openFoldersInNewWindow",
     "notes": "preferences.general.window.openFoldersInNewWindowNote"
   },
+  "closeWindowOnLastTabDetach": {
+    "category": "general",
+    "label": "preferences.general.window.closeWindowOnLastTabDetach",
+    "notes": "preferences.general.window.closeWindowOnLastTabDetachNote"
+  },
   "zoom": {
     "category": "appearance",
     "label": "preferences.general.window.zoom"

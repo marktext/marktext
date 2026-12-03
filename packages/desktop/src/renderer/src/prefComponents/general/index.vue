@@ -112,6 +112,14 @@
           :bool="openFolderInNewWindow"
           :on-change="(value) => onSelectChange('openFolderInNewWindow', value)"
         />
+        <bool
+          v-if="show('windowOpening')"
+          id="setting-closeWindowOnLastTabDetach"
+          :description="preferenceLabel('closeWindowOnLastTabDetach')"
+          :notes="preferenceNotes('closeWindowOnLastTabDetach')"
+          :bool="closeWindowOnLastTabDetach"
+          :on-change="(value) => onSelectChange('closeWindowOnLastTabDetach', value)"
+        />
         <cur-select
           v-if="show('windowAppearance')"
           id="setting-zoom"
@@ -278,6 +286,7 @@ const {
   titleBarStyle,
   openFilesInNewWindow,
   openFolderInNewWindow,
+  closeWindowOnLastTabDetach,
   zoom,
   hideScrollbar,
   smoothScrolling,

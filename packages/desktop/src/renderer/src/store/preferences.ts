@@ -23,6 +23,7 @@ export interface PreferencesState {
   titleBarStyle: TitleBarStyle | string
   openFilesInNewWindow: boolean
   openFolderInNewWindow: boolean
+  closeWindowOnLastTabDetach: boolean
   zoom: number
   hideScrollbar: boolean
   smoothScrolling: boolean
@@ -149,6 +150,7 @@ export const usePreferencesStore = defineStore('preferences', {
     titleBarStyle: 'custom',
     openFilesInNewWindow: false,
     openFolderInNewWindow: false,
+    closeWindowOnLastTabDetach: true,
     zoom: 1.0,
     hideScrollbar: false,
     smoothScrolling: true,
