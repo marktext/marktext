@@ -78,7 +78,12 @@
       "taskList": "Lista zadań",
       "looseListItem": "Luźny element listy",
       "horizontalRule": "Linia pozioma",
-      "frontMatter": "Front Matter"
+      "frontMatter": "Front Matter",
+      "documentDirection": "Kierunek dokumentu",
+      "blockDirection": "Kierunek bloku",
+      "rtl": "Od prawej do lewej (RTL)",
+      "ltr": "Od lewej do prawej (LTR)",
+      "directionNone": "Zgodnie z dokumentem"
     },
     "window": {
       "title": "Okno",
@@ -566,9 +571,9 @@
       "misc": {
         "title": "Różne",
         "textDirection": {
-          "title": "Kierunek tekstu",
           "ltr": "Od lewej do prawej",
-          "rtl": "Od prawej do lewej"
+          "rtl": "Od prawej do lewej",
+          "deprecation": "Kierunek tekstu ustawia się teraz dla każdego dokumentu w menu Akapit."
         },
         "hideQuickInsertHint": "Ukryj podpowiedź szybkiego wstawiania",
         "hideLinkPopup": "Ukryj okienko linku",

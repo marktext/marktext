@@ -78,7 +78,12 @@
       "taskList": "Görev Listesi",
       "looseListItem": "Gevşek Liste Öğesi",
       "horizontalRule": "Yatay Çizgi",
-      "frontMatter": "Ön Bilgi"
+      "frontMatter": "Ön Bilgi",
+      "documentDirection": "Belge yönü",
+      "blockDirection": "Blok yönü",
+      "rtl": "Sağdan sola (RTL)",
+      "ltr": "Soldan sağa (LTR)",
+      "directionNone": "Belge yönünü takip et"
     },
     "window": {
       "title": "Pencere",
@@ -566,9 +571,9 @@
       "misc": {
         "title": "Çeşitli",
         "textDirection": {
-          "title": "Metin Yönü",
           "ltr": "Soldan Sağa",
-          "rtl": "Sağdan Sola"
+          "rtl": "Sağdan Sola",
+          "deprecation": "Metin yönü artık Paragraf menüsünden belge bazında yapılandırılıyor."
         },
         "hideQuickInsertHint": "Hızlı ekleme ipucunu gizle",
         "hideLinkPopup": "Bağlantı açılır penceresini gizle",
