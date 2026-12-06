@@ -1,18 +1,18 @@
 // Convert extension markers to numbered references and footnotes with backrefs.
 // Both export paths must run this before DOMPurify strips data-identifier.
 
-const FOOTNOTE_DEF_RE = /<div class="footnote-block" data-identifier="([^"]*)">([\s\S]*?)<\/div>\s*/g;
+const FOOTNOTE_DEF_OPEN_RE = /<div class="footnote-block" data-identifier="([^"]*)">/g;
+const DIV_TAG_RE = /<(\/?)div\b[^>]*>/gi;
 
 // The parser already resolves escapes and code spans; only surviving markers are references.
 const FOOTNOTE_REF_RE = /<span class="footnote-ref" data-identifier="([^"]*)"><\/span>/g;
 
 export function transformFootnotes(html: string): string {
     const definitions = new Map<string, string>();
-    let body = html.replace(FOOTNOTE_DEF_RE, (_, id: string, inner: string) => {
+    let body = extractDefinitions(html, (id, inner) => {
         // The first definition wins for duplicate identifiers.
         if (!definitions.has(id))
             definitions.set(id, inner);
-        return '';
     });
 
     if (definitions.size === 0)
@@ -51,6 +51,41 @@ export function transformFootnotes(html: string): string {
 
     const section = `\n<section class="footnotes">\n<ol>\n${items.join('\n')}\n</ol>\n</section>\n`;
     return `${body.replace(/\s+$/, '')}\n${section}`;
+}
+
+// A note body can hold its own divs (raw HTML, GitHub alerts), so the
+// definition ends at the `</div>` that balances its opening tag.
+function extractDefinitions(html: string, onDefinition: (id: string, inner: string) => void): string {
+    let body = '';
+    let last = 0;
+    for (const open of html.matchAll(FOOTNOTE_DEF_OPEN_RE)) {
+        if (open.index < last)
+            continue;
+        const innerStart = open.index + open[0].length;
+        // Unbalanced raw HTML keeps the old cut at the first `</div>`.
+        const balanced = matchingDivClose(html, innerStart);
+        const closeStart = balanced >= 0 ? balanced : html.indexOf('</div>', innerStart);
+        if (closeStart < 0)
+            break;
+
+        onDefinition(open[1], html.slice(innerStart, closeStart));
+        body += html.slice(last, open.index);
+        last = html.indexOf('>', closeStart) + 1;
+        while (/\s/.test(html[last] ?? ''))
+            last++;
+    }
+
+    return body + html.slice(last);
+}
+
+function matchingDivClose(html: string, from: number): number {
+    let depth = 1;
+    for (const tag of html.slice(from).matchAll(DIV_TAG_RE)) {
+        depth += tag[1] ? -1 : 1;
+        if (depth === 0)
+            return from + tag.index;
+    }
+    return -1;
 }
 
 // Identifiers arrive entity-escaped; keep them escaped when restoring literal [^id] text.

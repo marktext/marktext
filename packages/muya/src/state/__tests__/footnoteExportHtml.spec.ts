@@ -51,4 +51,19 @@ describe('footnote post-processing in MarkdownToHtml export', () => {
         expect(out).toMatch(/<a href="#fnref-1" class="footnote-backref">↩<\/a>/);
         expect(out).not.toContain('footnote-block');
     });
+
+    it('keeps a note body that contains a <div> inside its footnote', async () => {
+        const out = await renderExport([
+            'Claim[^1].',
+            '',
+            '[^1]: <div>boxed</div>',
+            '',
+            '    after the box',
+            '',
+        ].join('\n'));
+
+        const [body, section] = out.split('<section class="footnotes">');
+        expect(body).not.toContain('after the box');
+        expect(section).toMatch(/<li id="fn-1">[\s\S]*boxed[\s\S]*after the box[\s\S]*<\/li>/);
+    });
 });
