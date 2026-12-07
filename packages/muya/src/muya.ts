@@ -654,11 +654,12 @@ export class Muya {
     replaceCurrentWordInlineUnsafe(word: string, replacement: string): boolean {
         if (!this.canMutate)
             return false;
-        const block = this.editor.activeContentBlock;
-        if (!block)
+        // A right-click moves the caret without updating `activeContentBlock` (#6171).
+        const selection = this.editor.selection.getTextSelection();
+        if (!selection?.isSelectionInSameBlock)
             return false;
 
-        return block.replaceCurrentWordInlineUnsafe(word, replacement);
+        return selection.anchor.block.replaceCurrentWordInlineUnsafe(word, replacement);
     }
 
     getSelection() {

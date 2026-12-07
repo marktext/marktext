@@ -106,9 +106,12 @@ describe('muya.replaceCurrentWordInlineUnsafe()', () => {
         expect(muya.getMarkdown()).toContain('teh quick');
     });
 
-    it('returns false when there is no active content block', () => {
-        const muya = bootMuya('teh quick\n');
-        muya.editor.activeContentBlock = null;
+    it('returns false when the selection spans two blocks', () => {
+        const muya = bootMuya('teh quick\n\nteh end\n');
+        const first = placeCursorAt(muya, 0);
+        const second = first.nextContentInContext()!;
+        const textNode = (node: Node) => document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;
+        document.getSelection()!.setBaseAndExtent(textNode(first.domNode!), 1, textNode(second.domNode!), 1);
 
         expect(muya.replaceCurrentWordInlineUnsafe('teh', 'the')).toBe(false);
     });
@@ -121,5 +124,21 @@ describe('muya.replaceCurrentWordInlineUnsafe()', () => {
         muya.setSelection(null);
 
         expect(muya.replaceCurrentWordInlineUnsafe('teh', 'the')).toBe(false);
+    });
+
+    it('replaces in the block holding the caret when another block is still active (#6171)', async () => {
+        const muya = bootMuya('first line\n\nteh end\n');
+        const first = placeCursorAt(muya, 0);
+        const second = first.nextContentInContext()!;
+        // A right-click moves the native caret without any event the editor tracks.
+        const text = document.createTreeWalker(second.domNode!, NodeFilter.SHOW_TEXT).nextNode()!;
+        document.getSelection()!.collapse(text, 1);
+
+        expect(muya.replaceCurrentWordInlineUnsafe('teh', 'the')).toBe(true);
+
+        await vi.waitFor(() => {
+            expect(muya.getMarkdown()).toBe('first line\n\nthe end\n');
+        });
+        expect(muya.editor.activeContentBlock).toBe(second);
     });
 });
