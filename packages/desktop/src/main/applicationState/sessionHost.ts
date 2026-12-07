@@ -523,6 +523,9 @@ export class SessionHost {
       this._accessor.preferences.getAll()
     )
     const prepared = await this._preparePlan(plan, [])
+    // A requested folder must be visible, as with Open Folder inside the app (#6207).
+    prepared.snapshot.layout.sidebar.visible = true
+    prepared.snapshot.layout.sidebar.activeView = 'files'
     const readOnlyOverrides = new Map<string, boolean>()
     for (const [pathname, optionsForFile] of Object.entries(options)) {
       if (optionsForFile.readOnly !== undefined)
