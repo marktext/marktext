@@ -69,9 +69,6 @@ export class InlineFormatToolbar extends BaseFloat {
     /** Previous virtual node for patching */
     private _oldVNode: VNode | null = null;
 
-    /** The block containing the selected text */
-    private _block: Format | null = null;
-
     /** Currently applied formats in the selection */
     private _formats: Token[] = [];
 
@@ -179,7 +176,6 @@ export class InlineFormatToolbar extends BaseFloat {
             this.hide();
             return;
         }
-        this._block = anchorBlock;
         this._formats = [...formats];
         const native = document.getSelection();
         const range = native?.rangeCount ? native.getRangeAt(0).cloneRange() : null;
@@ -333,36 +329,18 @@ export class InlineFormatToolbar extends BaseFloat {
         event.preventDefault();
         event.stopPropagation();
 
-        const { selection } = this.muya.editor;
-        const { anchor, focus, anchorBlock, anchorPath, focusBlock, focusPath } = selection;
-
-        if (!anchor || !focus || !anchorBlock || !focusBlock)
+        const block = this._restoreSelection();
+        if (!block)
             return;
 
-        // Restore selection before formatting
-        selection.setSelection(
-            createTextSelectionState(
-                {
-                    offset: anchor.offset,
-                    block: anchorBlock,
-                    path: anchorPath,
-                },
-                {
-                    offset: focus.offset,
-                    block: focusBlock,
-                    path: focusPath,
-                },
-            ),
-        );
-
-        this._block!.format(item.type);
+        block.format(item.type);
 
         // Hide toolbar for link and image, re-render for other formats
         if (/link|image/.test(item.type)) {
             this.hide();
         }
         else {
-            this._formats = this._block!.getFormatsInRange().formats;
+            this._formats = block.getFormatsInRange().formats;
             this._render();
         }
     }
@@ -557,30 +535,20 @@ export class InlineFormatToolbar extends BaseFloat {
         );
     }
 
-    private _restoreSelection(): boolean {
+    private _restoreSelection(): Format | null {
         const { selection } = this.muya.editor;
-        const { anchor, focus, anchorBlock, anchorPath, focusBlock, focusPath }
-            = selection;
+        // A native drag updates the current selection before a new range is applied by the editor.
+        const current = selection.getTextSelection();
+        if (!current || current.isCollapsed || !current.isSelectionInSameBlock)
+            return null;
 
-        if (!anchor || !focus || !anchorBlock || !focusBlock || !this._block)
-            return false;
+        const { anchor, focus } = current;
+        const { block } = anchor;
+        if (!(block instanceof Format))
+            return null;
 
-        selection.setSelection(
-            createTextSelectionState(
-                {
-                    offset: anchor.offset,
-                    block: anchorBlock,
-                    path: anchorPath,
-                },
-                {
-                    offset: focus.offset,
-                    block: focusBlock,
-                    path: focusPath,
-                },
-            ),
-        );
-
-        return true;
+        const restored = selection.setSelection(createTextSelectionState(anchor, focus));
+        return restored ? block : null;
     }
 
     private _selectSwatch(
@@ -591,19 +559,20 @@ export class InlineFormatToolbar extends BaseFloat {
         event.preventDefault();
         event.stopPropagation();
 
-        if (!this._restoreSelection())
+        const block = this._restoreSelection();
+        if (!block)
             return;
 
-        this._block!.formatColor(type, value);
-        this._refreshColorPanel(event);
+        block.formatColor(type, value);
+        this._refreshColorPanel(block, event);
     }
 
     /** Re-render, keeping the picker open when the pointer is still on it. */
-    private _refreshColorPanel(event: Event) {
+    private _refreshColorPanel(block: Format, event: Event) {
         const li = (event.target as HTMLElement | null)?.closest?.('li.item.color');
         const keepOpen = !!li?.classList.contains('mu-color-open');
 
-        this._formats = this._block!.getFormatsInRange().formats;
+        this._formats = block.getFormatsInRange().formats;
         this._render();
 
         if (!keepOpen)
@@ -620,11 +589,12 @@ export class InlineFormatToolbar extends BaseFloat {
         event.preventDefault();
         event.stopPropagation();
 
-        if (!this._restoreSelection())
+        const block = this._restoreSelection();
+        if (!block)
             return;
 
-        this._block!.formatColor('color', null);
-        this._block!.formatColor('bg_color', null);
-        this._refreshColorPanel(event);
+        block.formatColor('color', null);
+        block.formatColor('bg_color', null);
+        this._refreshColorPanel(block, event);
     }
 }
