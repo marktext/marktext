@@ -105,6 +105,10 @@ class Clipboard {
                     event.preventDefault();
                     deleteTableSelection(this);
                 }
+                else if (this.selection.table.isSingleCellSelected() && key !== 'Enter' && shouldCrossBlockCut(key, metaKey, event.ctrlKey)) {
+                    // Not prevented: the native input replaces the selected text (#1556).
+                    this.selection.table.selectCellText();
+                }
                 return;
             }
 
