@@ -2203,11 +2203,6 @@ onBeforeUnmount(() => {
   text-align: left !important;
 }
 
-/* Explicit Markdown table alignment remains authoritative. */
-.editor-component .mu-container [data-marktext-auto-dir][data-align]:not([data-align='none']) {
-  text-align: inherit;
-}
-
 /* Keep inline technical fragments and block-level code/math LTR in RTL prose. */
 .editor-component .mu-container [data-marktext-auto-dir] :is(code, .mu-math, .mu-ruby) {
   direction: ltr !important;
