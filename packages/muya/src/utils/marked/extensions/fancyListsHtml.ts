@@ -1,8 +1,8 @@
 import type { MarkedExtension, Tokens } from 'marked';
 import type { ListDelimiter, ListStyle } from '../../listMarker';
 import type { ListToken } from '../types';
-import { Lexer } from 'marked';
 import { toListDelimiter } from '../../listMarker';
+import { createBlockLexer } from '../blockLexer';
 import compactNestedLists from '../compactNestedLists';
 import fancyListsExtension, { endListItemsAtFancyMarkers } from './fancyLists';
 
@@ -45,7 +45,7 @@ export default function fancyListsHtmlExtension(): MarkedExtension {
         hooks: {
             provideLexer() {
                 return (src, options) => {
-                    const lexer = new Lexer(options);
+                    const lexer = createBlockLexer(src, options);
                     endListItemsAtFancyMarkers(lexer);
 
                     return lexer.lex(src);

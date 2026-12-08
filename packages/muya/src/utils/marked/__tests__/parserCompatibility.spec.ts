@@ -44,6 +44,23 @@ describe('markdown parser compatibility', () => {
         }]);
     });
 
+    it('preserves Unicode whitespace around fenced code metadata on save', () => {
+        const source = '~~~\u00A0js meta\u2003\nx\n~~~\n';
+        expect(roundTrip(source)[0]).toMatchObject({ meta: { lang: '\u00A0js meta\u2003' } });
+        expect(new ExportMarkdown().generate(parse(source))).toBe(source);
+    });
+
+    it('preserves Unicode whitespace in table headers and body cells on save', () => {
+        const source = '| \u00A0head\u00A0 |\n| --- |\n| \u2003body\u2003 |\n';
+        expect(roundTrip(source)).toMatchObject([{
+            name: 'table',
+            children: [
+                { children: [{ text: '\u00A0head\u00A0' }] },
+                { children: [{ text: '\u2003body\u2003' }] },
+            ],
+        }]);
+    });
+
     it.each(['-', '1.'])('preserves checked state and body after checkbox tabs: %s', (marker) => {
         const states = roundTrip(`${marker} [x]\tDone\n${marker} [ ]\tTodo\n`);
         expect(states).toMatchObject([{
@@ -55,7 +72,19 @@ describe('markdown parser compatibility', () => {
         }]);
     });
 
+    const legacyHeadingSources = ['paragraph', '- item', '> quote', '| cell |\n| --- |', '[ref]: /url']
+        .map(previous => `${previous}\n##\u00A0title ##\n`);
+
+    it.each(legacyHeadingSources)('round-trips a Unicode-separated ATX heading at a block boundary: %j', (source) => {
+        expect(roundTrip(source).at(-1)).toMatchObject({ name: 'atx-heading', text: '##\u00A0title ##' });
+    });
+
     for (const [name, render] of [['clipboard', getClipBoardHtml], ['export', getHighlightHtml]] as const) {
+        it.each([false, true])(`${name}: keeps legacy heading separators at block boundaries with fancy lists=%s`, (fancyLists) => {
+            for (const source of legacyHeadingSources)
+                expect(render(source, { ...options, fancyLists })).toContain('<h2>title</h2>');
+        });
+
         it(`${name}: renders headings with trailing underline tabs`, () => {
             expect(render('Heading\n===\t\n', options)).toBe('<h1>Heading</h1>\n');
         });

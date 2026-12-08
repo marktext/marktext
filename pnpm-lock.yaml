@@ -325,11 +325,11 @@ importers:
         specifier: ^0.19.1
         version: 0.19.1
       marked:
-        specifier: ^18.2.0
-        version: 18.2.0
+        specifier: ^18.4.1
+        version: 18.4.1
       marked-highlight:
         specifier: ^2.2.4
-        version: 2.2.4(marked@18.2.0)
+        version: 2.2.4(marked@18.4.1)
       mermaid:
         specifier: ^12.2.0
         version: 12.2.0
@@ -7071,8 +7071,8 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
-  marked@18.2.0:
-    resolution: {integrity: sha512-KaeL+tAbtvI930q7HE2PN5lYXYdT8EiSmxHlN6F3rsfb57wd5mp5W5TLazpdj4inTQBJdgjYwbs40W/0VUGU+Q==}
+  marked@18.4.1:
+    resolution: {integrity: sha512-t0LCLuEv9HH38OZDnLhwUQZ/bwCeg0tK8eY3ssZHKEtiYW0nS5CKWqwETSt/pP6OC46Zwa26S1m5bwbjKTJgPA==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -16898,13 +16898,13 @@ snapshots:
 
   markdown-table@3.0.4: {}
 
-  marked-highlight@2.2.4(marked@18.2.0):
+  marked-highlight@2.2.4(marked@18.4.1):
     dependencies:
-      marked: 18.2.0
+      marked: 18.4.1
 
   marked@16.4.2: {}
 
-  marked@18.2.0: {}
+  marked@18.4.1: {}
 
   matcher@3.0.0:
     dependencies:
