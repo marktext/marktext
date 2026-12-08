@@ -158,7 +158,8 @@ export const observeRtlContent = (root: HTMLElement): (() => void) => {
       }
 
       if (node.nodeType === Node.ELEMENT_NODE) {
-        ;(node as Element).querySelectorAll(BLOCK_SELECTOR).forEach((descendant) => {
+        const addedElement = node as Element
+        addedElement.querySelectorAll(BLOCK_SELECTOR).forEach((descendant) => {
           if (isContentBlock(descendant, root)) changed.add(descendant as HTMLElement)
         })
       }
