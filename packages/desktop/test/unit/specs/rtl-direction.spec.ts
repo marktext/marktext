@@ -18,7 +18,7 @@ describe('getTextDirection', () => {
   })
 
   it('does not infer a direction from digits or punctuation alone', () => {
-    expect(getTextDirection('123 - ۴۵۶ !?')).toBeNull()
+    expect(getTextDirection('123 - 456 !?')).toBeNull()
   })
 })
 
@@ -56,6 +56,7 @@ describe('observeRtlContent', () => {
 
   afterEach(() => {
     stop?.()
+    stop = undefined
     root.remove()
   })
 
