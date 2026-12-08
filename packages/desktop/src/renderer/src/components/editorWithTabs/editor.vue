@@ -2220,6 +2220,11 @@ onBeforeUnmount(() => {
   left: auto;
 }
 
+.editor-component .mu-container blockquote[data-marktext-auto-dir='rtl'] blockquote {
+  padding-right: 30px;
+  padding-left: 0;
+}
+
 /* Mirror heading controls into the outer margin for RTL headings. */
 .editor-component .mu-container :is(h1, h2, h3, h4, h5, h6)[data-marktext-auto-dir='rtl'] > .mu-copy-header-link {
   right: -67px;
