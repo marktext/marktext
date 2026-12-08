@@ -101,7 +101,6 @@ describe('heading source round trips', () => {
         '# body#\n',
         '# body \\#\n',
         '# title # #\n',
-        '#\u00A0title\n',
         '  Title  \n  ========  \n',
         'first  \nsecond\n---  \n',
         '  first\n second\n  =====\n',
@@ -110,6 +109,13 @@ describe('heading source round trips', () => {
         expect(state).toHaveLength(1);
         expect(state[0].name).toMatch(/heading$/);
         expect(printer.generate(state)).toBe(source);
+    });
+
+    it.each(['\u00A0', '\u2003'])('preserves a hash followed by Unicode whitespace as paragraph text: %j', (space) => {
+        const text = `#${space}title`;
+        const state = parser.generate(`${text}\n`);
+        expect(state).toEqual([{ name: 'paragraph', text }]);
+        expect(printer.generate(state)).toBe(`${text}\n`);
     });
 
     it('owns the entire ATX line in text without a second source form', () => {
@@ -132,6 +138,8 @@ describe('heading source round trips', () => {
     it.each([
         ['  ##\t title rest  ####  ', 11, { head: '  ##\t title', tail: ' rest', suffix: '  ####  ' }],
         ['# title # #', 7, { head: '# title', tail: ' #', suffix: ' #' }],
+        ['# X ##\u00A0', 3, { head: '# X', tail: ' ##\u00A0', suffix: '' }],
+        ['# X\u2003##', 3, { head: '# X', tail: '\u2003##', suffix: '' }],
         ['# title \\#', 7, { head: '# title', tail: ' \\#', suffix: '' }],
     ])('separates only actual closing syntax during a structural edit: %j', (text, offset, expected) => {
         expect(splitAtxHeading(text, offset, offset)).toEqual(expected);

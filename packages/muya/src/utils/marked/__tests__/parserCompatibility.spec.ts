@@ -44,6 +44,23 @@ describe('markdown parser compatibility', () => {
         }]);
     });
 
+    it('preserves Unicode whitespace around fenced code metadata on save', () => {
+        const source = '~~~\u00A0js meta\u2003\nx\n~~~\n';
+        expect(roundTrip(source)[0]).toMatchObject({ meta: { lang: '\u00A0js meta\u2003' } });
+        expect(new ExportMarkdown().generate(parse(source))).toBe(source);
+    });
+
+    it('preserves Unicode whitespace in table headers and body cells on save', () => {
+        const source = '| \u00A0head\u00A0 |\n| --- |\n| \u2003body\u2003 |\n';
+        expect(roundTrip(source)).toMatchObject([{
+            name: 'table',
+            children: [
+                { children: [{ text: '\u00A0head\u00A0' }] },
+                { children: [{ text: '\u2003body\u2003' }] },
+            ],
+        }]);
+    });
+
     it.each(['-', '1.'])('preserves checked state and body after checkbox tabs: %s', (marker) => {
         const states = roundTrip(`${marker} [x]\tDone\n${marker} [ ]\tTodo\n`);
         expect(states).toMatchObject([{
@@ -56,6 +73,11 @@ describe('markdown parser compatibility', () => {
     });
 
     for (const [name, render] of [['clipboard', getClipBoardHtml], ['export', getHighlightHtml]] as const) {
+        it.each([false, true])(`${name}: requires an ASCII separator after ATX markers with fancy lists=%s`, (fancyLists) => {
+            const source = 'first\n##\u00A0title\n\n##\ttitle\n';
+            expect(render(source, { ...options, fancyLists })).toBe('<p>first\n##\u00A0title</p>\n<h2>title</h2>\n');
+        });
+
         it(`${name}: renders headings with trailing underline tabs`, () => {
             expect(render('Heading\n===\t\n', options)).toBe('<h1>Heading</h1>\n');
         });

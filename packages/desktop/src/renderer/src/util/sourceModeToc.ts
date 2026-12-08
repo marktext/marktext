@@ -43,7 +43,7 @@ export function findMarkdownHeadingLine(markdown: string, headingIndex: number):
 
 export function getMarkdownHeadingLines(markdown: string): number[] {
   const result: number[] = []
-  const lines = markdown.split('\n')
+  const lines = markdown.split(/\r\n|[\r\n]/)
   let fence: string | null = null
 
   for (let i = 0; i < lines.length; i++) {
@@ -58,7 +58,7 @@ export function getMarkdownHeadingLines(markdown: string): number[] {
     }
     if (fence !== null) continue
 
-    if (/^ {0,3}#{1,6}(?:\s|$)/.test(line)) {
+    if (/^ {0,3}#{1,6}(?:[ \t]|$)/.test(line)) {
       result.push(i)
       continue
     }

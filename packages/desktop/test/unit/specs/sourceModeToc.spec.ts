@@ -24,6 +24,13 @@ describe('findMarkdownHeadingLine', () => {
     expect(findMarkdownHeadingLine(doc, 3)).toBe(9)
   })
 
+  it('skips NBSP after a hash and locates tab-separated and empty headings', () => {
+    const source = '#\u00A0text\r\n##\tHeading\r\n###\r\n'
+    expect(findMarkdownHeadingLine(source, 0)).toBe(1)
+    expect(findMarkdownHeadingLine(source, 1)).toBe(2)
+    expect(findMarkdownHeadingLine(source, 2)).toBe(-1)
+  })
+
   it('returns -1 for an out-of-range index', () => {
     expect(findMarkdownHeadingLine(doc, 4)).toBe(-1)
     expect(findMarkdownHeadingLine(doc, -1)).toBe(-1)

@@ -9,7 +9,7 @@ export const beginRules = {
     // and content from whichever alternative matched.
     // eslint-disable-next-line regexp/no-super-linear-backtracking
     code_fence: /^(`{3,})([^`]*)$|^(~{3,})(.*)$/,
-    header: /(^ {0,3}#{1,6}(\s+|$))/,
+    header: /^( {0,3}#{1,6}([ \t]+|(?=\n|$)))/,
     reference_definition:
     // eslint-disable-next-line regexp/no-super-linear-backtracking, regexp/no-misleading-capturing-group
     /^( {0,3}\[)((?:\\.|[^[\]\\]){1,999}?)(\\*)(\]:[ \t]*)(<?)([^\s>]+)(>?)(?:([ \t]+)(["'(]?)([^\n"'()]+)\9)?([ \t]*)$/,
@@ -19,7 +19,7 @@ export const beginRules = {
 };
 
 export const endRules = {
-    tail_header: /^(\s+#+)(\s*)$/,
+    tail_header: /^([ \t]+#+)([ \t]*)$/,
 };
 
 export type BeginRules = typeof beginRules;

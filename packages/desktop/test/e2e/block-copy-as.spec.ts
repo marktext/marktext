@@ -7,8 +7,17 @@ test('the block menu copies a whole block as Markdown, HTML or Rich Text (#5808)
   await backupClipboard(app)
   try {
     const copyAs = async(target: string, format: string) => {
-      await page.locator(target).first().hover()
-      await page.locator('.mu-front-button').click()
+      const block = page.locator(target).first()
+      const handle = page.locator('.mu-front-button')
+      await block.hover()
+      // Hover tracking is throttled, so the visible handle can still belong to the previous block.
+      await expect.poll(async() => {
+        const [blockBox, handleBox] = await Promise.all([block.boundingBox(), handle.boundingBox()])
+        if (!blockBox || !handleBox) return false
+        const centerY = handleBox.y + handleBox.height / 2
+        return centerY >= blockBox.y && centerY <= blockBox.y + blockBox.height
+      }).toBe(true)
+      await handle.click()
       const menu = page.locator('.mu-front-menu')
       await menu.locator('li.copy-as').hover()
       await menu.locator(`li.copy-as-${format}`).click()
