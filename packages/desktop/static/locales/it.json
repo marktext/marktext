@@ -18,8 +18,8 @@
       "save": "Salva",
       "saveAs": "Salva con nome…",
       "autoSave": "Salvataggio automatico",
-      "moveTo": "Sposta in",
-      "rename": "Rinomina",
+      "moveTo": "Sposta…",
+      "rename": "Rinomina…",
       "export": "Esporta",
       "exportHtml": "Esporta in HTML",
       "exportPdf": "Esporta in PDF",
@@ -145,7 +145,7 @@
     "theme": {
       "theme": "&Tema",
       "dark": "Scuro",
-      "followThemDisabled": "Quando si segue il tema di sistema, la selezione dei temi sottostanti è disabilitata",
+      "followThemDisabled": "Quando si segue il tema di sistema, la selezione dei temi sottostanti è disattivata",
       "lightThemes": "— Temi Chiari —",
       "darkThemes": "— Temi Scuri —",
       "ayuDark": "Ayu scuro",
@@ -190,7 +190,7 @@
     "copyAsRich": "Copia come RTF",
     "copyAsHtml": "Copia come HTML",
     "pasteAsPlainText": "Incolla in formato Testo",
-    "lookUp": "Cerca \"{selection}\"",
+    "lookUp": "Cerca «{selection}»",
     "insertParagraphBefore": "Inserisci paragrafo prima",
     "insertParagraphAfter": "Inserisci paragrafo dopo",
     "spelling": "Controllo ortografico",
@@ -227,8 +227,8 @@
     "replacementPlaceholder": "Sostituisci",
     "replaceAll": "Sostituisci tutto",
     "replaceSingle": "Sostituzione singola",
-    "invalidRegex": "\"{pattern}\": espressione regolare non valida",
-    "regexMatchEmpty": "\"{pattern}\": espressione regolare corrispondente a una stringa vuota",
+    "invalidRegex": "«{pattern}»: espressione regolare non valida",
+    "regexMatchEmpty": "«{pattern}»: espressione regolare corrispondente a una stringa vuota",
     "searchResultInfo": "{matchCount} corrispondenze in {fileCount} file",
     "searchLimited": "Ricerca limitata ai primi {count} risultati"
   },
@@ -277,7 +277,7 @@
     "move": {
       "title": "Spostamento file o cartella",
       "confirm": "Sposta",
-      "question": "Spostare \"{name}\"?",
+      "question": "Spostare «{name}»?",
       "detail": "Da: {source}\nA: {destination}\n\nCiò modifica la localizzazione corrente del file e può comportare modifiche anche dei link relativi e dei percorsi (paths) delle immagini.",
       "directoryContents": "La cartella e tutto il suo contenuto verranno spostati.",
       "completed": "Spostamento effettuato con successo.",
@@ -344,7 +344,7 @@
     },
     "theme": {
       "label": "Tema",
-      "description": "È possibile modificare l’aspetto del documento scegliendo un tema dall’elenco sottostante o creandone uno manualmente.",
+      "description": "È possibile modificare l’aspetto del documento scegliendo un tema dall’elenco sottostante o crearne uno manualmente.",
       "theme": "Tema"
     },
     "headerFooter": {
@@ -364,7 +364,7 @@
     },
     "toc": {
       "description": "Per mostrare il sommario nel documento esportato, inserire [TOC] in una riga a sé stante nel corpo del documento. Il sommario apparirà a tale livello.",
-      "includeTopHeading": "Include l’intestazione principale (H1)",
+      "includeTopHeading": "Inclusione dell’intestazione principale (H1)",
       "includeTopHeadingDetail": "Include nel sommario tutte le intestazioni principali (H1)",
       "label": "Sommario",
       "title": "Sommario"
@@ -441,7 +441,7 @@
         "openFilesInNewWindow": "Apri i file in una nuova finestra",
         "openFoldersInNewWindow": "Apri le cartelle in una nuova finestra",
         "zoom": "Zoom",
-        "openFilesInNewWindowNote": "Se attivata, i file si aprono in una nuova finestra. Altrimenti, si aprono in schede nella finestra corrente.",
+        "openFilesInNewWindowNote": "Se attivata, i file si aprono in una nuova finestra. Altrimenti, si aprono in schede della finestra corrente.",
         "openFoldersInNewWindowNote": "Se attivata, le cartelle si aprono in una nuova finestra. Altrimenti, sostituiscono la cartella nella finestra corrente."
       },
       "startup": {
@@ -450,20 +450,20 @@
         "openLastFolder": "Apri l’ultimo spazio di lavoro",
         "restoreAll": "Ripristina tutte le finestre",
         "selectFolder": "Seleziona una cartella",
-        "openBlankPage": "Nuovo documento vuoto",
+        "openBlankPage": "Crea un nuovo documento vuoto",
         "action": "All’avvio",
         "restoreLastWindow": "Ripristina l’ultima finestra attiva",
-        "restoreLayoutState": "Ripristina la disposizione delle finestre",
+        "restoreLayoutState": "Ripristino della disposizione delle finestre",
         "restoreLayoutStateNote": "Al riavvio ripristina dimensioni, posizione e disposizione degli elementi (per es. la barra laterale).",
-        "restoreEditors": "Ripristina i file aperti",
-        "restoreEditorsNote": "Al riavvio riapre le schede dei file precedenti.",
-        "restoreViewState": "Ripristina le posizioni di lettura e le selezioni",
-        "restoreViewStateNote": "Ripristina l’ultima posizione di lettura e la selezione quando viene ripristinato un file.",
+        "restoreEditors": "Ripristino dei file aperti",
+        "restoreEditorsNote": "Al riavvio vengono riaperte le schede dei file aperti in precedenza.",
+        "restoreViewState": "Ripristino delle posizioni di lettura e delle selezioni",
+        "restoreViewStateNote": "Quando viene ripristinato un file al riavvio, ne vengono ripristinate l’ultima posizione di lettura e la selezione.",
         "failure": "Impossibile salvare le impostazioni. Restano in uso quelle precedenti."
       },
       "pandoc": {
         "title": "Conversione Pandoc",
-        "description": "Abilita la conversione Pandoc",
+        "description": "Attivazione della conversione Pandoc",
         "detailedDescription": "Mostra i comandi di conversione nel menu. Richiede l’installazione di Pandoc.",
         "found": "Trovato in: {path}",
         "notFound": "Non trovato"
@@ -478,12 +478,12 @@
         "autoReveal": "Mostra il file attivo nella barra laterale",
         "openFilesInPreviewMode": "Apri i file della barra laterale in schede di anteprima. La modifica o il doppio clic mantengono aperta la scheda",
         "excludePatterns": "Regole di esclusione dall’albero dei file",
-        "excludePatternsNotes": "I percorsi (path) che corrispondono a una qualsiasi regola \"glob\" vengono esclusi dall’albero dei file. Premere ‘Invio’ per aggiungere una regola e fare clic su × per rimuoverla; le virgole all’interno di una regola vengono mantenute. Riaprire la cartella per applicare tutte le modifiche.",
+        "excludePatternsNotes": "I percorsi (path) che corrispondono a una qualsiasi regola «glob» vengono esclusi dall’albero dei file. Premere «Invio» per aggiungere una regola e fare clic su × per rimuoverla; le virgole all’interno di una regola vengono mantenute. Riaprire la cartella per applicare tutte le modifiche.",
         "removePattern": "Rimuovi",
         "newPattern": "Nuova regola di esclusione",
         "patternExample": "Ad esempio: **/drafts/** o *.tmp",
         "patternSaveError": "Impossibile salvare le regole di esclusione. Le regole salvate sono state mantenute. Riprova.",
-        "patternHelp": "Sintassi dei pattern \"glob\"",
+        "patternHelp": "Sintassi dei pattern «glob»",
         "fileSortBy": {
           "title": "File ordinati per",
           "creationTime": "Orario di creazione",
@@ -528,13 +528,13 @@
         "maxWidth": "Larghezza massima del contenuto dell’editor",
         "maxWidthNotes": "Larghezza massima del contenuto dell’editor. Inserire un numero seguito da: px (pixel), ch (caratteri) o % (percentuale). Per esempio: 800px, 80ch o 60%. Se la casella rimane vuota, viene usata la larghezza predefinita.",
         "maxWidthInvalid": "Inserisci un numero seguito da px, ch o %. Per esempio: 800px.",
-        "codeFontFamily": "Famiglia di caratteri per la rappresentazione di codice",
+        "codeFontFamily": "Famiglia di caratteri per rappresentare codice",
         "codeFontFamilyNotes": "Si applica sia al codice in linea che a blocchi di codice."
       },
       "codeBlock": {
         "title": "Blocco di codice",
         "fontSize": "Dimensione caratteri dei blocchi di codice",
-        "showLineNumbers": "Mostra il numero di linea",
+        "showLineNumbers": "Visualizzazione del numero di linea",
         "removeEmptyLines": "Rimozione delle linee vuote"
       },
       "writingBehavior": {
@@ -546,9 +546,9 @@
       "fileRepresentation": {
         "title": "Rappresentazione dei file",
         "tabWidth": "Uso del tasto Tab (tabulazione)",
-        "tabInputNotes": "Per inserire una tabulazione scegliere se usare il carattere \"Spazio\" o il tasto di tabulazione (Tab). Infatti le tabulazioni possono essere simulate utilizzando 1-4 spazi. Inoltre il tasto Tab usato negli elenchi, ne determina il livello di nidificazione, mentre all’interno delle tabelle consente lo spostamento del cursore da una cella all’altra.",
-        "lineSeparator": "Fine riga dei file",
-        "defaultEncoding": "Codifica predefinita",
+        "tabInputNotes": "Per inserire una tabulazione scegliere se usare il carattere «Spazio» o il tasto di tabulazione (Tab). Infatti le tabulazioni possono essere simulate utilizzando 1-4 spazi. Inoltre il tasto Tab usato negli elenchi, ne determina il livello di nidificazione, mentre all’interno delle tabelle consente lo spostamento del cursore da una cella all’altra.",
+        "lineSeparator": "Tipo di fine riga dei file",
+        "defaultEncoding": "Codifica predefinita dei caratteri",
         "autoDetectEncoding": "Rilevamento automatico della codifica",
         "trailingNewlines": {
           "title": "Caratteri di fine riga",
@@ -570,27 +570,27 @@
           "ltr": "Sinistra → Destra",
           "rtl": "Destra → Sinistra"
         },
-        "hideQuickInsertHint": "Nasconde il suggerimento per l’inserimento rapido",
-        "hideLinkPopup": "Nasconde il pop-up del link",
-        "autoCheck": "Collega attività principali e secondarie",
-        "autoNormalizeLineEndings": "All’apertura converte automaticamente i caratteri di fine riga in LF",
-        "wrapCodeBlocks": "Nei blocchi di codice è possibile andare a capo (word wrap)",
-        "sourceCodeLineNumbers": "Mostra i numeri di linea in modalità codice-sorgente"
+        "hideQuickInsertHint": "Soppressione del suggerimento per l’inserimento rapido",
+        "hideLinkPopup": "Occultamento del pop-up del link",
+        "autoCheck": "Collegamento delle attività principali e secondarie",
+        "autoNormalizeLineEndings": "Conversione automatica dei caratteri di fine riga in LF all’apertura",
+        "wrapCodeBlocks": "Possibilità di andare a capo (word wrap) nei blocchi di codice",
+        "sourceCodeLineNumbers": "Visualizza i numeri di linea in modalità codice-sorgente"
       }
     },
     "image": {
       "title": "Immagini",
       "actions": {
-        "upload": "Carica l’immagine nel cloud",
-        "folder": "Copia l’immagine nella cartella predefinita",
-        "path": "Usa l’immagine da un percorso (path) assoluto"
+        "upload": "Caricamento dell’immagine nel cloud",
+        "folder": "Copia dell’immagine nella cartella predefinita",
+        "path": "Uso dell’immagine da un percorso (path) assoluto"
       },
       "folderSetting": {
         "title": "Impostazione cartella",
         "globalFolder": "Cartella globale per le immagini",
         "open": "Scegli cartella…",
         "showInFolder": "Mostra nella cartella",
-        "preferRelative": "Preferenza per una destinazione ‘relativa’ delle immagini",
+        "preferRelative": "Preferenza per una destinazione «relativa» delle immagini",
         "relativeCopyLocation": "Copia l’immagine relativamente",
         "copyRelativeToFile": "Al file",
         "copyRelativeToFolder": "Alla cartella-principale (root) del progetto",
@@ -620,7 +620,7 @@
         },
         "lastSuccessTime": "Ultima esecuzione riuscita",
         "scriptDescription": "Descrizione script",
-        "scriptLocation": "Localizzazione script",
+        "scriptLocation": "Posizionamento dello script",
         "services": {
           "picgo": "PicGo-Core",
           "cliScript": " Script CLI"
@@ -679,15 +679,15 @@
       },
       "compatibility": {
         "cjkEmphasis": "Compatibilità enfasi CJK",
-        "cjkEmphasisNote": "Si tratta di un’estensione della sintassi CommonMark che rende più flessibile la definizione dei confini di lemmi/frasi in enfasi in cinese, giapponese e coreano (CJK) nonché delle etichette in grassetto che terminano con \"：\".",
-        "enableHtml": "Abilita supporto HTML",
-        "softNewlineAsSpace": "Tratta come spazi i caratteri di fine riga ‘morbidi’ (soft newlines)",
+        "cjkEmphasisNote": "Si tratta di un’estensione della sintassi CommonMark che rende più flessibile la definizione dei confini di lemmi/frasi in enfasi in cinese, giapponese e coreano (CJK) nonché delle etichette in grassetto che terminano con «：».",
+        "enableHtml": "Abilitazione del supporto HTML",
+        "softNewlineAsSpace": "Tratta come spazi i caratteri di fine riga «morbidi» (soft newlines)",
         "title": "Compatibilità"
       },
       "lists": {
         "bulletListMarker": "Simbolo per elenchi puntati",
         "listIndentation": {
-          "title": "Rientro dell’elenco",
+          "title": "Rientri negli elenchi",
           "dfm": "Stile DFM",
           "fourSpaces": "Quattro spazi",
           "oneSpace": "Uno spazio",
@@ -696,14 +696,14 @@
           "twoSpaces": "Due spazi"
         },
         "orderListDelimiter": "Delimitatore di elenchi ordinati",
-        "preferLooseListItem": "Preferenza per elenchi a elementi sciolti",
+        "preferLooseListItem": "Preferenza per elenchi a elementi «sciolti»",
         "title": "Elenchi"
       }
     },
     "theme": {
       "title": "Tema",
-      "followSystemTheme": "Segui l’aspetto del sistema",
-      "followSystemNote": "Scegli qui sotto tra i temi distinti per modalità (scura e chiara).",
+      "followSystemTheme": "Segue il sistema",
+      "followSystemNote": "Scegliere qui sotto tra i temi, distinti per modalità scura (dark) e chiara (light).",
       "lightModeTheme": "Tema chiaro",
       "darkModeTheme": "Tema scuro",
       "customCss": "CSS personalizzato",
@@ -736,7 +736,7 @@
       "editShortcut": "Modifica scorciatoia per {name}",
       "unbound": "Non assegnata",
       "recorder": {
-        "placeholder": "Premere la combinazione di tasti",
+        "placeholder": "Premi combinazione",
         "invalidKeybinding": "Combinazione di tasti non valida"
       }
     },
@@ -756,14 +756,14 @@
         "word": "Lemma"
       },
       "defaultLanguage": "Lingua predefinita",
-      "enableSpellChecking": "Abilita il controllo ortografico",
-      "hideMarksForErrors": "Nascondi i marcatori degli errori ortografici",
+      "enableSpellChecking": "Attivazione del controllo ortografico",
+      "hideMarksForErrors": "Occultamento dei marcatori degli errori ortografici",
       "title": "Controllo ortografico"
     },
     "explanations": {
       "taskCascade": "Selezionando un’attività principale vengono aggiornate le sotto-attività; modificando queste ultime, viene aggiornata l’attività principale.",
-      "markdownPairs": "Completa le coppie di marcatori Markdown, come asterischi, trattini bassi e accenti gravi, direttamente durante la digitazione.",
-      "lineEndings": "Usato per nuovi file e per i file a terminazione mista o non rilevata. I file con LF o con CRLF mantengono il formato rilevato."
+      "markdownPairs": "Completa le coppie di marcatori Markdown, quali asterischi, trattini bassi e accenti gravi, direttamente durante la digitazione.",
+      "lineEndings": "Usato per i nuovi file e nel caso di file a terminazione mista o non rilevata. I file a terminazione omogenea (LF o CRLF) mantengono il loro formato."
     },
     "commandDetection": {
       "checking": "Verifica in corso…",
@@ -841,7 +841,7 @@
       "codeFence": "Delimitatore di codice",
       "quoteBlock": "Blocco di citazione",
       "mathFormula": "Formula matematica",
-      "htmlBlock": "Blocco di HTML",
+      "htmlBlock": "Blocco HTML",
       "orderList": "Elenco ordinato",
       "bulletList": "Elenco puntato",
       "taskList": "Elenco attività",
@@ -925,7 +925,7 @@
     "ok": "OK"
   },
   "dialog": {
-    "moveToTrash": "Si vuole veramente spostare \"{name}\" nel cestino?",
+    "moveToTrash": "Si vuole veramente spostare «{name}» nel cestino?",
     "cancel": "Annulla",
     "changesWillBeLost": "Le modifiche andranno perse",
     "close": "Chiudi",
@@ -940,7 +940,7 @@
     "saveChanges": "Salva modifiche",
     "unsafeFileTitle": "File potenzialmente non sicuro",
     "unsafeFileMessage": "Questo link apre un file che può eseguire codice",
-    "unsafeFileDetail": "\"{name}\" è un programma eseguibile o uno script. Se lo si apre può essere eseguito sul PC. Continuare solo se lo si considera attendibile!",
+    "unsafeFileDetail": "«{name}» è un programma eseguibile o uno script. Se lo si apre può essere eseguito sul PC. Continuare solo se lo si considera attendibile!",
     "openAnyway": "Aprilo in ogni caso!"
   },
   "error": {
@@ -963,15 +963,15 @@
       "tocItemNotFound": "Sommario {key} non trovato",
       "errorLoadingTabTitle": "Errore durante il caricamento di una scheda",
       "errorLoadingTabMessage": "Errore durante il caricamento delle modifiche al file per l’impossibilità di reperire la scheda",
-      "mixedLineEndingsNormalized": "\"{name}\" ha i caratteri di fine riga di tipo misto che vengono automaticamente ricondotti a {lineEnding}",
+      "mixedLineEndingsNormalized": "«{name}» ha i caratteri di fine riga di tipo misto che vengono automaticamente ricondotti a {lineEnding}",
       "imageDeletionUrlTitle": "URL dell’immagine da eliminare",
-      "imageDeletionUrlMessage": "Fare clic per copiare negli ‘Appunti’ l’URL dell’immagine da eliminare {url}",
+      "imageDeletionUrlMessage": "Fare clic per copiare negli «Appunti» l’URL dell’immagine da eliminare {url}",
       "errorWhileSaving": "Errore durante il salvataggio: {msg}",
       "exportSuccessTitle": "Esportazione riuscita",
-      "exportSuccessMessage": "Esportazione di \"{name}\" riuscita!",
-      "exportLinkedMediaMessage": "\"{name}\" esportato. Questo formato collega le immagini invece di incorporarle, mantenendole così accanto al file e condividendo l’intera cartella.",
-      "fileRemovedOnDisk": "\"{name}\" rimosso dal disco.",
-      "fileChangedOnDisk": "\"{name}\" modificato sul disco. Lo si vuole ricaricare?"
+      "exportSuccessMessage": "Esportazione di «{name}» riuscita!",
+      "exportLinkedMediaMessage": "«{name}» esportato. Questo formato collega le immagini invece di incorporarle, mantenendole così accanto al file e condividendo l’intera cartella.",
+      "fileRemovedOnDisk": "«{name}» rimosso dal disco.",
+      "fileChangedOnDisk": "«{name}» modificato sul disco. Lo si vuole ricaricare?"
     }
   },
   "spellchecker": {
@@ -1013,7 +1013,7 @@
       "notificationNotFound": "Notifica non trovata"
     },
     "print": {
-      "error": "\"{title}\": errore di stampa",
+      "error": "«{title}»: errore di stampa",
       "failed": "Stampa non riuscita"
     },
     "sourceCode": {},
@@ -1030,8 +1030,8 @@
     }
   },
   "readingMode": {
-    "title": "Modalità Lettura",
-    "edit": "Modalità Modifica",
+    "title": "Modalità lettura",
+    "edit": "Modalità modifica",
     "lock": "Attiva la modalità lettura",
     "unlock": "Passa alla modalità modifica",
     "defaultMode": "Modalità predefinita per i file aperti",
