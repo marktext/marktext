@@ -138,6 +138,8 @@ describe('heading source round trips', () => {
     it.each([
         ['  ##\t title rest  ####  ', 11, { head: '  ##\t title', tail: ' rest', suffix: '  ####  ' }],
         ['# title # #', 7, { head: '# title', tail: ' #', suffix: ' #' }],
+        ['# X ##\u00A0', 3, { head: '# X', tail: ' ##\u00A0', suffix: '' }],
+        ['# X\u2003##', 3, { head: '# X', tail: '\u2003##', suffix: '' }],
         ['# title \\#', 7, { head: '# title', tail: ' \\#', suffix: '' }],
     ])('separates only actual closing syntax during a structural edit: %j', (text, offset, expected) => {
         expect(splitAtxHeading(text, offset, offset)).toEqual(expected);

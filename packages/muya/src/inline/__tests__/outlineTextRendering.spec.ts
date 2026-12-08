@@ -60,4 +60,8 @@ describe('outline text and HTML keep the same visible content', () => {
         expect(tokensToPlainText(tokens)).toBe('# title #');
         expect(tokensToInlineHtml(tokens)).toBe('# title #');
     });
+
+    it.each(['# X\u00A0##', '# X ##\u00A0', '# ##\u2003'])('keeps literal hashes beside Unicode whitespace in %j', (source) => {
+        expect(tokenizer(source).some(token => token.type === 'tail_header')).toBe(false);
+    });
 });

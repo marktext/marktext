@@ -19,7 +19,7 @@ export const beginRules = {
 };
 
 export const endRules = {
-    tail_header: /^(\s+#+)(\s*)$/,
+    tail_header: /^([ \t]+#+)([ \t]*)$/,
 };
 
 export type BeginRules = typeof beginRules;
