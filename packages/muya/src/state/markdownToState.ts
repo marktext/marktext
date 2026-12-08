@@ -466,8 +466,6 @@ export class MarkdownToState {
         trimUnnecessaryCodeBlockEmptyLines: boolean,
     ): TState {
         const { codeBlockStyle, text, lang: info = '', raw = '' } = token;
-        // The serializer supplies the final line break for indented code.
-        const codeText = codeBlockStyle === 'indented' ? text.replace(/\n$/, '') : text;
         // Read the opening fence itself so its character (` or ~) and
         // run length both survive the round trip (CommonMark §4.5).
         const fence = parseFenceLine(raw);
@@ -475,7 +473,8 @@ export class MarkdownToState {
         // Preserve info-string attributes; diagram detection uses only the first word.
         const lang = firstWordOfInfo(info);
 
-        let value = codeText;
+        // The Markdown serializer supplies the final line break for each code block.
+        let value = text.replace(/\n$/, '');
         // Fix: #1265.
         if (
             trimUnnecessaryCodeBlockEmptyLines

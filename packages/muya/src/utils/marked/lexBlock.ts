@@ -1,6 +1,6 @@
 import type { Token } from 'marked';
 import type { IFrontmatterToken, ILexOption, TLexedToken } from './types';
-import { Marked, Tokenizer } from 'marked';
+import { Marked } from 'marked';
 import compatibleTaskList from './compatibleTaskList';
 import fancyListsExtension, { endListItemsAtFancyMarkers } from './extensions/fancyLists';
 import footnoteExtension from './extensions/footnote';
@@ -22,17 +22,7 @@ export function lexBlock(
     let tokens: (Token | IFrontmatterToken)[] = [];
 
     // Per-call Marked instances prevent enabled extensions leaking into later calls.
-    const m = new Marked(referenceDefinitionTabs(), {
-        tokenizer: {
-            fences(src) {
-                const token = Tokenizer.prototype.fences.call(this, src);
-                // The editor stores lines without the newline supplied by the closing fence.
-                if (token?.text.endsWith('\n'))
-                    token.text = token.text.slice(0, -1);
-                return token;
-            },
-        },
-    });
+    const m = new Marked(referenceDefinitionTabs());
 
     if (texMathDollars) {
         m.use(
