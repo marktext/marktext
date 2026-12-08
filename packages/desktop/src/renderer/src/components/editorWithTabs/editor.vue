@@ -123,6 +123,7 @@ import { createMuyaShortcutResolvers } from '@/util/muyaShortcuts'
 import { useCommandCenterStore } from '@/store/commandCenter'
 import { exportStyledHTML, type HeaderFooterPart } from '@/util/exportHtml'
 import { applyCursor, isIndexCursor } from '@/util/cursor'
+import { observeRtlContent } from '@/util/rtl'
 import EditorSearch from '../search/index.vue'
 import MediaViewer from '../mediaViewer/index.vue'
 import bus from '@/bus'
@@ -280,6 +281,7 @@ const viewerOpen = ref(false)
 const rowInput = ref<InputNumberInstance | null>(null)
 
 let printer: Printer | null = null
+let stopRtlObservation: (() => void) | null = null
 let spellchecker: SpellChecker | null = null
 let switchLanguageCommand: SpellcheckerLanguageCommand | null = null
 // The engine has no `scroll` event; we listen on the scroll container directly.
@@ -1814,6 +1816,7 @@ onMounted(() => {
   // Keep the engine outside Vue proxies: DOM/block identity is required by rendering.
   const muya = markRaw(new Muya(ele, options))
   muya.init({ focus: editorStore.TAKE_OPEN_INTENT(currentFile.value?.pathname) !== false })
+  stopRtlObservation = observeRtlContent(muya.domNode)
   editor.value = muya
   muya.on('image-drop-error', () => {
     void notice.notify({ title: t('editor.imageDrop.failed'), type: 'error' })
@@ -2112,6 +2115,9 @@ onBeforeUnmount(() => {
 
   resizeObserverForEditor.disconnect()
 
+  stopRtlObservation?.()
+  stopRtlObservation = null
+
   if (editor.value) {
     editor.value.destroy()
     editor.value = null
@@ -2176,6 +2182,58 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   cursor: default;
   overflow-anchor: none !important;
+}
+
+/* Per-block direction follows the text, not the application's UI locale. */
+.editor-component .mu-container [data-marktext-auto-dir='rtl'] {
+  direction: rtl !important;
+}
+
+.editor-component .mu-container [data-marktext-auto-dir='ltr'] {
+  direction: ltr !important;
+}
+
+.editor-component .mu-container [data-marktext-auto-dir='rtl']:not([data-align]),
+.editor-component .mu-container [data-marktext-auto-dir='rtl'][data-align='none'] {
+  text-align: right !important;
+}
+
+.editor-component .mu-container [data-marktext-auto-dir='ltr']:not([data-align]),
+.editor-component .mu-container [data-marktext-auto-dir='ltr'][data-align='none'] {
+  text-align: left !important;
+}
+
+/* Keep inline technical fragments and block-level code/math LTR in RTL prose. */
+.editor-component .mu-container [data-marktext-auto-dir] :is(code, .mu-math, .mu-ruby) {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+}
+
+.editor-component .mu-container :is(.mu-code-block, .mu-frontmatter, .mu-math-block, .mu-math-container, .mu-diagram-block, .mu-diagram-container),
+.editor-component .mu-container :is(.mu-code-block, .mu-frontmatter, .mu-math-block, .mu-math-container, .mu-diagram-block, .mu-diagram-container) * {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+.editor-component .mu-container blockquote[data-marktext-auto-dir='rtl']::before {
+  right: 15px;
+  left: auto;
+}
+
+.editor-component .mu-container blockquote[data-marktext-auto-dir='rtl'] blockquote {
+  padding-right: 30px;
+  padding-left: 0;
+}
+
+/* Mirror heading controls into the outer margin for RTL headings. */
+.editor-component .mu-container :is(h1, h2, h3, h4, h5, h6)[data-marktext-auto-dir='rtl'] > .mu-copy-header-link {
+  right: -67px;
+  left: auto;
+}
+
+.editor-component .mu-container :is(h1, h2, h3, h4, h5, h6)[data-marktext-auto-dir='rtl'] > .mu-fold-toggle {
+  right: -20px;
+  left: auto;
 }
 
 .editor-component .mu-container {
