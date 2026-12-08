@@ -32,6 +32,7 @@ describe('observeRtlContent', () => {
     root.innerHTML = [
       '<div class="mu-container">',
       '<p id="persian">متن فارسی برای آزمایش</p>',
+      '<h1 id="persian-heading">عنوان فارسی</h1>',
       '<h2 id="english">A heading in English</h2>',
       '<p id="mixed">راست‌چین <code>const message = "سلام"</code></p>',
       '<p id="code-only"><code>سلام</code></p>',
@@ -40,6 +41,7 @@ describe('observeRtlContent', () => {
       '<li id="persian-item"><p>مورد فارسی</p><ul><li id="nested-english">Nested English item</li></ul></li>',
       '</ul>',
       '<table><tbody><tr>',
+      '<th id="header-cell" data-align="none">سرستون فارسی</th>',
       '<td id="default-cell" data-align="none">سلول فارسی</td>',
       '<td id="explicit-cell" data-align="left">Left-aligned cell</td>',
       '</tr></tbody></table>',
@@ -64,6 +66,7 @@ describe('observeRtlContent', () => {
       root.querySelector('#' + id)?.getAttribute('data-marktext-auto-dir')
 
     expect(direction('persian')).toBe('rtl')
+    expect(direction('persian-heading')).toBe('rtl')
     expect(direction('english')).toBe('ltr')
     expect(direction('mixed')).toBe('rtl')
     expect(direction('code-only')).toBeNull()
@@ -71,6 +74,7 @@ describe('observeRtlContent', () => {
     expect(direction('list')).toBe('rtl')
     expect(direction('persian-item')).toBe('rtl')
     expect(direction('nested-english')).toBe('ltr')
+    expect(direction('header-cell')).toBe('rtl')
     expect(direction('default-cell')).toBe('rtl')
     expect(direction('explicit-cell')).toBe('ltr')
     expect(direction('math-content')).toBeNull()
