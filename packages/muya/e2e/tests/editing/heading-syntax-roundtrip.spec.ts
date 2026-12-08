@@ -139,11 +139,15 @@ test('an empty closed ATX heading stays empty in rendering and outline', async (
     await expect(page.locator(editor.paragraph)).toBeVisible();
 });
 
-test('NBSP accepted by marked imports without a second parser rejecting it', async ({ page }) => {
-    await loadMarkdown(page, '#\u00a0title\n');
-    await expect(page.locator(editor.atxHeading)).toBeVisible();
-    expect(await getMarkdown(page)).toBe('#\u00a0title\n');
-    expect(await page.evaluate(() => window.muya!.getTOC()[0].content)).toBe('title');
+test('a hash followed by NBSP stays literal when imported and edited', async ({ page }) => {
+    const text = '#\u00A0title';
+    await loadMarkdown(page, `${text}\n`);
+    await expect(page.locator(editor.paragraph)).toHaveText(text);
+    await seat(page, text.length);
+    await page.keyboard.type('!');
+    await expect.poll(() => getMarkdown(page)).toBe(`${text}!\n`);
+    await expect(page.locator(editor.paragraph)).toHaveText(`${text}!`);
+    expect(await page.evaluate(() => window.muya!.getTOC())).toEqual([]);
 });
 
 for (const source of ['# title ###\n', '  ##   title  ###  \n']) {

@@ -72,17 +72,10 @@ describe('markdown parser compatibility', () => {
         }]);
     });
 
-    const legacyHeadingSources = ['paragraph', '- item', '> quote', '| cell |\n| --- |', '[ref]: /url']
-        .map(previous => `${previous}\n##\u00A0title ##\n`);
-
-    it.each(legacyHeadingSources)('round-trips a Unicode-separated ATX heading at a block boundary: %j', (source) => {
-        expect(roundTrip(source).at(-1)).toMatchObject({ name: 'atx-heading', text: '##\u00A0title ##' });
-    });
-
     for (const [name, render] of [['clipboard', getClipBoardHtml], ['export', getHighlightHtml]] as const) {
-        it.each([false, true])(`${name}: keeps legacy heading separators at block boundaries with fancy lists=%s`, (fancyLists) => {
-            for (const source of legacyHeadingSources)
-                expect(render(source, { ...options, fancyLists })).toContain('<h2>title</h2>');
+        it.each([false, true])(`${name}: requires an ASCII separator after ATX markers with fancy lists=%s`, (fancyLists) => {
+            const source = 'first\n##\u00A0title\n\n##\ttitle\n';
+            expect(render(source, { ...options, fancyLists })).toBe('<p>first\n##\u00A0title</p>\n<h2>title</h2>\n');
         });
 
         it(`${name}: renders headings with trailing underline tabs`, () => {

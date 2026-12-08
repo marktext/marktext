@@ -1,9 +1,9 @@
+import { Lexer } from 'marked';
 import { beginRules } from '../inline/parser/rules';
-import { createBlockLexer } from '../utils/marked/blockLexer';
 
 /** The inline Markdown body, without ATX markers or their surrounding whitespace. */
 export function atxHeadingBody(text: string): string {
-    const token = createBlockLexer(text, { gfm: true }).lex(text)[0];
+    const token = Lexer.lex(text, { gfm: true })[0];
     return token?.type === 'heading' ? token.text : text;
 }
 

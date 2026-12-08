@@ -101,7 +101,6 @@ describe('heading source round trips', () => {
         '# body#\n',
         '# body \\#\n',
         '# title # #\n',
-        '#\u00A0title\n',
         '  Title  \n  ========  \n',
         'first  \nsecond\n---  \n',
         '  first\n second\n  =====\n',
@@ -110,6 +109,13 @@ describe('heading source round trips', () => {
         expect(state).toHaveLength(1);
         expect(state[0].name).toMatch(/heading$/);
         expect(printer.generate(state)).toBe(source);
+    });
+
+    it.each(['\u00A0', '\u2003'])('preserves a hash followed by Unicode whitespace as paragraph text: %j', (space) => {
+        const text = `#${space}title`;
+        const state = parser.generate(`${text}\n`);
+        expect(state).toEqual([{ name: 'paragraph', text }]);
+        expect(printer.generate(state)).toBe(`${text}\n`);
     });
 
     it('owns the entire ATX line in text without a second source form', () => {

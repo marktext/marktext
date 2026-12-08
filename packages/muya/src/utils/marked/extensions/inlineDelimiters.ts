@@ -2,7 +2,6 @@ import type { MarkedExtension, Token, Tokens } from 'marked';
 import type { IDelimiterRun, IDelimiterSpan } from '../../delimiters';
 import { Lexer, Tokenizer } from 'marked';
 import { codePointBefore, codePointCharAt, delimiterFlanking, isCjkLabelCloser, pairDelimiters } from '../../delimiters';
-import { createBlockLexer } from '../blockLexer';
 
 interface IBoundaryChars {
     before: string;
@@ -213,7 +212,7 @@ export default function inlineDelimitersExtension(cjkEmphasis = true): MarkedExt
             provideLexer() {
                 const block = this.block;
                 return (source, options) => {
-                    const lexer = block ? createBlockLexer(source, options) : new Lexer(options);
+                    const lexer = new Lexer(options);
                     const inlineTokens = lexer.inlineTokens.bind(lexer);
                     lexer.inlineTokens = (source, tokens = []) => {
                         const edges = boundaries.get(lexer) ?? { before: '\n', after: '\n' };

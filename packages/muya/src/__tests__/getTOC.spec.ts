@@ -4,9 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Muya } from '../muya';
 
 // Regression coverage for PR-15: re-introduces marktext's TOC API as a
-// public muya method (`muya.getTOC()`). Mirrors marktext's `tocCtrl.js`
-// behaviour and the 9cb2cbe8 regex fix (`/^\s*#{1,6}\s{1,}/` to handle
-// non-breaking spaces and tab-prefixed atx markers).
+// public muya method (`muya.getTOC()`).
 //
 //  - Only top-level heading blocks are surfaced (matches marktext
 //    iterating `this.blocks`).
@@ -196,14 +194,7 @@ describe('muya.getTOC()', () => {
         expect(toc[0].githubSlug).toBe('a-link-here');
     });
 
-    it('strips the leading hash run robustly (9cb2cbe8 \\s regex fix)', () => {
-        // Pre-9cb2cbe8 marktext used `/^ *#{1,6} {1,}/` (plain ASCII
-        // space). After the fix it accepts any whitespace before the
-        // markers and between markers and text, so headings authored with
-        // tabs / NBSPs / other unicode whitespace strip cleanly.
-        // CommonMark only accepts ASCII space/tab around atx markers, but
-        // the fix still matters because the underlying `text` is the
-        // source line and we want defensive matching.
+    it('recognizes a tab after the ATX opening hashes', () => {
         const md = `#\tTabbed heading`;
         const muya = bootMuya(md);
         const toc = muya.getTOC();

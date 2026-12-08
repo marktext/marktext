@@ -1,7 +1,6 @@
 import type { Token } from 'marked';
 import type { IFrontmatterToken, ILexOption, TLexedToken } from './types';
 import { Marked, Tokenizer } from 'marked';
-import { createBlockLexer } from './blockLexer';
 import compatibleTaskList from './compatibleTaskList';
 import fancyListsExtension, { endListItemsAtFancyMarkers } from './extensions/fancyLists';
 import footnoteExtension from './extensions/footnote';
@@ -90,7 +89,7 @@ export function lexBlock(
 
     // Lexer must receive this instance’s defaults to see its registered extensions.
     m.use(githubAlertsExtension(options.githubAlerts === true));
-    const lexer = createBlockLexer(src, m.defaults);
+    const lexer = new m.Lexer(m.defaults);
     if (fancyLists)
         endListItemsAtFancyMarkers(lexer);
     const parsed = lexer.blockTokens(src);
