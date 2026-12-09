@@ -106,7 +106,7 @@ export function getHighlightHtml(src: string, options: ILexOption = {}) {
     marked.use(githubAlertsExtension(options.githubAlerts === true));
 
     if (footnote)
-        marked.use(footnoteExtension());
+        marked.use(footnoteExtension({ endnotes: true }));
 
     if (fancyLists)
         marked.use(fancyListsHtmlExtension());

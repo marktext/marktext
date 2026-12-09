@@ -1,4 +1,4 @@
-import type { Lexer, MarkedExtension, Tokens } from 'marked';
+import type { Lexer, MarkedExtension, Token, Tokens } from 'marked';
 
 // Marked binds lexer/parser on hook contexts, but public types omit these internal members.
 interface IFootnoteTokenizerThis {
@@ -44,11 +44,51 @@ interface IFootnoteRefToken {
     identifier: string;
 }
 
-export default function footnoteExtension(): MarkedExtension {
+interface IFootnoteExtensionOptions {
+    // Number the references and gather the definitions into a trailing
+    // `<section class="footnotes">`. Without it each definition renders in
+    // place and each reference as a marker span.
+    endnotes?: boolean;
+}
+
+export default function footnoteExtension({ endnotes = false }: IFootnoteExtensionOptions = {}): MarkedExtension {
     // Disable both hooks inside note bodies: nested notes remain literal.
     let inFootnoteBody = false;
 
+    // Endnote state for one parse, reset by processAllTokens.
+    const definitions = new Map<string, IFootnoteToken>();
+    const refNumber = new Map<string, number>();
+    const refCount = new Map<string, number>();
+    let inEndnotes = false;
+
     return {
+        ...(endnotes && {
+            hooks: {
+                processAllTokens(tokens) {
+                    definitions.clear();
+                    refNumber.clear();
+                    refCount.clear();
+                    // Rendered last, after every body reference has its number.
+                    tokens.push({ type: 'footnotes', raw: '' } as Tokens.Generic as Token);
+                    return tokens;
+                },
+            },
+            // walkTokens runs after every processAllTokens hook, on the final tree.
+            walkTokens(token) {
+                if (token.type === 'footnote') {
+                    const t = token as IFootnoteToken;
+                    // The first definition wins for duplicate identifiers.
+                    if (!definitions.has(t.identifier))
+                        definitions.set(t.identifier, t);
+                }
+                // Alt text is plain text: a reference there stays literal.
+                else if (token.type === 'image') {
+                    token.tokens = token.tokens?.map(child => child.type === 'footnoteRef'
+                        ? { type: 'text', raw: child.raw, text: child.raw, escaped: false }
+                        : child);
+                }
+            },
+        }),
         extensions: [
             {
                 name: 'footnote',
@@ -107,6 +147,8 @@ export default function footnoteExtension(): MarkedExtension {
                 renderer(token) {
                     if (token.type !== 'footnote')
                         return false;
+                    if (endnotes)
+                        return '';
                     const t = token as IFootnoteToken;
                     const { parser } = this as IFootnoteRendererThis;
                     const inner = parser ? parser.parse(t.tokens) : '';
@@ -131,13 +173,80 @@ export default function footnoteExtension(): MarkedExtension {
                     if (token.type !== 'footnoteRef')
                         return false;
                     const t = token as IFootnoteRefToken;
+                    if (!endnotes)
+                        return `<span class="footnote-ref" data-identifier="${escapeAttr(t.identifier)}"></span>`;
 
-                    // Emit a marker: transformFootnotes numbers references after seeing the whole document.
-                    return `<span class="footnote-ref" data-identifier="${escapeAttr(t.identifier)}"></span>`;
+                    // A note body is not a place references resolve — pandoc has no
+                    // nested notes — and unresolved references remain literal.
+                    if (inEndnotes || !definitions.has(t.identifier))
+                        return literalReference(t.identifier);
+                    // Number by first reference order, not definition order.
+                    if (!refNumber.has(t.identifier))
+                        refNumber.set(t.identifier, refNumber.size + 1);
+                    const n = refNumber.get(t.identifier)!;
+                    const occurrence = (refCount.get(t.identifier) ?? 0) + 1;
+                    refCount.set(t.identifier, occurrence);
+
+                    return `<sup class="footnote-ref"><a href="#fn-${n}" id="${refAnchor(n, occurrence)}">${n}</a></sup>`;
+                },
+            },
+            {
+                name: 'footnotes',
+                renderer(token) {
+                    if (token.type !== 'footnotes')
+                        return false;
+                    // Omit definitions that have no references.
+                    if (refNumber.size === 0)
+                        return '';
+                    const { parser } = this as IFootnoteRendererThis;
+                    const items: string[] = [];
+                    inEndnotes = true;
+                    try {
+                        // Map order is insertion order, which is number order.
+                        for (const [id, n] of refNumber) {
+                            const t = definitions.get(id)!;
+                            const inner = parser ? parser.parse(t.tokens) : '';
+                            items.push(`<li id="fn-${n}">${appendBackrefs(inner, n, refCount.get(id) ?? 1)}</li>`);
+                        }
+                    }
+                    finally {
+                        inEndnotes = false;
+                    }
+
+                    return `\n<section class="footnotes">\n<ol>\n${items.join('\n')}\n</ol>\n</section>\n`;
                 },
             },
         ],
     };
+}
+
+function literalReference(identifier: string): string {
+    return `[^${escapeAttr(identifier)}]`;
+}
+
+// `id` has to be unique in a document, so only the first reference to a note
+// can own the plain `fnref-N`; later ones take a suffix. GFM numbers them the
+// same way.
+function refAnchor(n: number, occurrence: number): string {
+    return occurrence === 1 ? `fnref-${n}` : `fnref-${n}-${occurrence}`;
+}
+
+function appendBackrefs(definitionHtml: string, n: number, occurrences: number): string {
+    // Number repeated backrefs so each reference remains distinguishable and reachable.
+    let backrefs = '';
+    for (let k = 1; k <= occurrences; k++) {
+        const label = k === 1 ? '↩' : `↩${k}`;
+        backrefs += ` <a href="#${refAnchor(n, k)}" class="footnote-backref">${label}</a>`;
+    }
+
+    // Inject the backrefs inside the trailing `</p>` so the arrows sit next to
+    // the last word of the last paragraph (pandoc style). If the definition
+    // doesn't end with a paragraph (rare — e.g. ends in a list), tack them
+    // on after the block.
+    const lastClose = definitionHtml.lastIndexOf('</p>');
+    if (lastClose >= 0)
+        return `${definitionHtml.slice(0, lastClose)}${backrefs}${definitionHtml.slice(lastClose)}`;
+    return `${definitionHtml}${backrefs}`;
 }
 
 function escapeAttr(s: string): string {
