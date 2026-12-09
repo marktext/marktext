@@ -66,4 +66,18 @@ describe('footnote post-processing in MarkdownToHtml export', () => {
         expect(body).not.toContain('after the box');
         expect(section).toMatch(/<li id="fn-1">[\s\S]*boxed[\s\S]*after the box[\s\S]*<\/li>/);
     });
+
+    it('puts the backref in the last Markdown paragraph, not in raw HTML after it', async () => {
+        const out = await renderExport([
+            'Claim[^1].',
+            '',
+            '[^1]: Intro paragraph.',
+            '',
+            '    <div><p>boxed</p></div>',
+            '',
+        ].join('\n'));
+
+        expect(out).toContain('Intro paragraph. <a href="#fnref-1" class="footnote-backref">↩</a></p>');
+        expect(out).toContain('<div><p>boxed</p></div>');
+    });
 });

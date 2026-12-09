@@ -44,6 +44,14 @@ interface IFootnoteRefToken {
     identifier: string;
 }
 
+// Stands in a note's body where its back links go, so they are placed on the
+// token tree and not by searching the rendered HTML, which may hold raw HTML.
+interface IFootnoteBackrefsToken {
+    type: 'footnoteBackrefs';
+    raw: '';
+    identifier: string;
+}
+
 interface IFootnoteExtensionOptions {
     // Number the references and gather the definitions into a trailing
     // `<section class="footnotes">`. Without it each definition renders in
@@ -78,8 +86,10 @@ export default function footnoteExtension({ endnotes = false }: IFootnoteExtensi
                 if (token.type === 'footnote') {
                     const t = token as IFootnoteToken;
                     // The first definition wins for duplicate identifiers.
-                    if (!definitions.has(t.identifier))
+                    if (!definitions.has(t.identifier)) {
                         definitions.set(t.identifier, t);
+                        attachBackrefs(t);
+                    }
                 }
                 // Alt text is plain text: a reference there stays literal.
                 else if (token.type === 'image') {
@@ -206,7 +216,7 @@ export default function footnoteExtension({ endnotes = false }: IFootnoteExtensi
                         for (const [id, n] of refNumber) {
                             const t = definitions.get(id)!;
                             const inner = parser ? parser.parse(t.tokens) : '';
-                            items.push(`<li id="fn-${n}">${appendBackrefs(inner, n, refCount.get(id) ?? 1)}</li>`);
+                            items.push(`<li id="fn-${n}">${inner}</li>`);
                         }
                     }
                     finally {
@@ -214,6 +224,19 @@ export default function footnoteExtension({ endnotes = false }: IFootnoteExtensi
                     }
 
                     return `\n<section class="footnotes">\n<ol>\n${items.join('\n')}\n</ol>\n</section>\n`;
+                },
+            },
+            {
+                name: 'footnoteBackrefs',
+                renderer(token) {
+                    if (token.type !== 'footnoteBackrefs')
+                        return false;
+                    const { identifier } = token as IFootnoteBackrefsToken;
+                    const n = refNumber.get(identifier);
+                    // Only the endnote section renders a numbered note's body.
+                    if (n === undefined)
+                        return '';
+                    return backrefsHtml(n, refCount.get(identifier) ?? 1);
                 },
             },
         ],
@@ -231,22 +254,36 @@ function refAnchor(n: number, occurrence: number): string {
     return occurrence === 1 ? `fnref-${n}` : `fnref-${n}-${occurrence}`;
 }
 
-function appendBackrefs(definitionHtml: string, n: number, occurrences: number): string {
-    // Number repeated backrefs so each reference remains distinguishable and reachable.
+// The back links sit next to the last word of the note's last paragraph
+// (pandoc style), or after the body when it has no paragraph.
+function attachBackrefs(note: IFootnoteToken): void {
+    const backrefs: IFootnoteBackrefsToken = { type: 'footnoteBackrefs', raw: '', identifier: note.identifier };
+    const scope = findLastParagraph(note.tokens)?.tokens ?? note.tokens;
+    scope.push(backrefs);
+}
+
+// A paragraph can sit inside a list item, a blockquote or an alert.
+function findLastParagraph(tokens: Tokens.Generic[]): Tokens.Paragraph | undefined {
+    for (let i = tokens.length - 1; i >= 0; i--) {
+        const token = tokens[i];
+        if (token.type === 'paragraph')
+            return token as Tokens.Paragraph;
+        const children: unknown = token.type === 'list' ? token.items : token.tokens;
+        const nested = Array.isArray(children) ? findLastParagraph(children) : undefined;
+        if (nested)
+            return nested;
+    }
+    return undefined;
+}
+
+// Number repeated back links so each reference remains distinguishable and reachable.
+function backrefsHtml(n: number, occurrences: number): string {
     let backrefs = '';
     for (let k = 1; k <= occurrences; k++) {
         const label = k === 1 ? '↩' : `↩${k}`;
         backrefs += ` <a href="#${refAnchor(n, k)}" class="footnote-backref">${label}</a>`;
     }
-
-    // Inject the backrefs inside the trailing `</p>` so the arrows sit next to
-    // the last word of the last paragraph (pandoc style). If the definition
-    // doesn't end with a paragraph (rare — e.g. ends in a list), tack them
-    // on after the block.
-    const lastClose = definitionHtml.lastIndexOf('</p>');
-    if (lastClose >= 0)
-        return `${definitionHtml.slice(0, lastClose)}${backrefs}${definitionHtml.slice(lastClose)}`;
-    return `${definitionHtml}${backrefs}`;
+    return backrefs;
 }
 
 function escapeAttr(s: string): string {
