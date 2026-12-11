@@ -206,7 +206,8 @@
       "rename": "Hernoemen",
       "moveToTrash": "Naar prullenbak",
       "copyPath": "Pad kopiëren",
-      "showInFolder": "Tonen in map"
+      "showInFolder": "Tonen in map",
+      "openInNewWindow": "Openen in nieuw venster"
     },
     "tabs": {
       "close": "Sluiten",

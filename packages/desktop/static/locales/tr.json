@@ -206,7 +206,8 @@
       "rename": "Yeniden Adlandır",
       "moveToTrash": "Çöp Kutusuna Taşı",
       "copyPath": "Yolu Kopyala",
-      "showInFolder": "Klasörde Göster"
+      "showInFolder": "Klasörde Göster",
+      "openInNewWindow": "Yeni pencerede aç"
     },
     "tabs": {
       "close": "Kapat",

@@ -206,7 +206,8 @@
       "rename": "Переименовать",
       "moveToTrash": "Переместить в корзину",
       "copyPath": "Копировать путь",
-      "showInFolder": "Показать в папке"
+      "showInFolder": "Показать в папке",
+      "openInNewWindow": "Открыть в новом окне"
     },
     "tabs": {
       "close": "Закрыть",

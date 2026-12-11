@@ -206,7 +206,8 @@
       "rename": "Umbenennen",
       "moveToTrash": "In Papierkorb verschieben",
       "copyPath": "Pfad kopieren",
-      "showInFolder": "Im Ordner anzeigen"
+      "showInFolder": "Im Ordner anzeigen",
+      "openInNewWindow": "In neuem Fenster öffnen"
     },
     "tabs": {
       "close": "Schließen",

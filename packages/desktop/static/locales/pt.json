@@ -206,7 +206,8 @@
       "rename": "Renomear",
       "moveToTrash": "Mover para Lixeira",
       "copyPath": "Copiar Caminho",
-      "showInFolder": "Mostrar na Pasta"
+      "showInFolder": "Mostrar na Pasta",
+      "openInNewWindow": "Abrir em nova janela"
     },
     "tabs": {
       "close": "Fechar",

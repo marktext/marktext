@@ -206,7 +206,8 @@
       "rename": "이름 바꾸기",
       "moveToTrash": "휴지통으로 이동",
       "copyPath": "경로 복사",
-      "showInFolder": "폴더에서 보기"
+      "showInFolder": "폴더에서 보기",
+      "openInNewWindow": "새 창에서 열기"
     },
     "tabs": {
       "close": "닫기",

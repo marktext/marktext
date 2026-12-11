@@ -35,6 +35,13 @@ export const copyPath = (_menuItem?: MenuItemArg, _browserWindow?: BrowserWindow
   bus.emit('SIDEBAR::copy-path')
 }
 
+export const openInNewWindow = (
+  _menuItem?: MenuItemArg,
+  _browserWindow?: BrowserWindowArg
+): void => {
+  bus.emit('SIDEBAR::open-in-new-window')
+}
+
 export const showInFolder = (_menuItem?: MenuItemArg, _browserWindow?: BrowserWindowArg): void => {
   bus.emit('SIDEBAR::show-in-folder')
 }

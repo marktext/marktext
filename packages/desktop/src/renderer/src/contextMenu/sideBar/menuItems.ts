@@ -71,6 +71,14 @@ export const getCopyPath = () => ({
   }
 })
 
+export const getOpenInNewWindow = () => ({
+  label: t('contextMenu.sideBar.openInNewWindow'),
+  id: 'openInNewWindowMenuItem',
+  click(_menuItem: unknown, _browserWindow: unknown) {
+    contextMenu.openInNewWindow()
+  }
+})
+
 export const getShowInFolder = () => ({
   label: t('contextMenu.sideBar.showInFolder'),
   id: 'showInFolderMenuItem',

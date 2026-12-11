@@ -206,7 +206,8 @@
       "rename": "Renombrar",
       "moveToTrash": "Mover a la Papelera",
       "copyPath": "Copiar Ruta",
-      "showInFolder": "Mostrar en Carpeta"
+      "showInFolder": "Mostrar en Carpeta",
+      "openInNewWindow": "Abrir en una ventana nueva"
     },
     "tabs": {
       "close": "Cerrar",

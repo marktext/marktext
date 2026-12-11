@@ -35,4 +35,17 @@ describe('context menu locale coverage', () => {
       expect(copyPath).not.toBe('')
     }
   })
+
+  it('defines the sidebar Open in New Window label for every supported desktop locale', () => {
+    for (const language of getSupportedLanguages()) {
+      const localePath = path.join(localesDir, `${language}.json`)
+      const locale = JSON.parse(fs.readFileSync(localePath, 'utf8')) as {
+        contextMenu?: { sideBar?: { openInNewWindow?: unknown } }
+      }
+
+      const label = locale.contextMenu?.sideBar?.openInNewWindow
+      expect(label, `${language} contextMenu.sideBar.openInNewWindow`).toEqual(expect.any(String))
+      expect(label).not.toBe('')
+    }
+  })
 })

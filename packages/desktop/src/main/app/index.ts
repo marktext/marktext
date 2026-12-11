@@ -670,6 +670,14 @@ class App {
       }
     })
 
+    // Explicit "Open in New Window" from the sidebar: bypass the
+    // openFilesInNewWindow preference and always create a fresh window.
+    ipcMain.on('mt::open-file-in-new-window', (_e, filePath: string) => {
+      const info = normalizeMarkdownPath(filePath)
+      if (!info || info.isDir) return
+      this._createEditorWindow(null, [info.path])
+    })
+
     ipcMain.on('mt::open-directory-by-window-id', (_e, windowId: number, dirPath: string) => {
       ipcMain.emit('app-open-directory-by-id', windowId, dirPath)
     })

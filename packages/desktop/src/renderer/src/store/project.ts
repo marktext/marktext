@@ -469,6 +469,12 @@ export const useProjectStore = defineStore('project', () => {
       if (typeof pathname !== 'string' || !pathname) return
       window.electron.clipboard.writeText(pathname)
     })
+    on('SIDEBAR::open-in-new-window', () => {
+      const { pathname, isDirectory, isMarkdown } = activeItem.value
+      if (isDirectory || !isMarkdown) return
+      if (typeof pathname !== 'string' || !pathname) return
+      window.electron.ipcRenderer.send('mt::open-file-in-new-window', pathname)
+    })
     on('SIDEBAR::reveal-file', (pathname: unknown) => {
       REVEAL_FILE_IN_SIDE_BAR(typeof pathname === 'string' ? pathname : null)
     })

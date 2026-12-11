@@ -206,7 +206,8 @@
       "rename": "Rename",
       "moveToTrash": "Move To Trash",
       "copyPath": "Copy Path",
-      "showInFolder": "Show In Folder"
+      "showInFolder": "Show In Folder",
+      "openInNewWindow": "Open in New Window"
     },
     "tabs": {
       "close": "Close",

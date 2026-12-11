@@ -206,7 +206,8 @@
       "rename": "名前の変更",
       "moveToTrash": "ごみ箱に移動",
       "copyPath": "パスのコピー",
-      "showInFolder": "フォルダーの表示"
+      "showInFolder": "フォルダーの表示",
+      "openInNewWindow": "新しいウィンドウで開く"
     },
     "tabs": {
       "close": "閉じる",
