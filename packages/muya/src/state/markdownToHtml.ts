@@ -12,7 +12,6 @@ import { renderMermaid } from '../utils/diagram/mermaid';
 import { getHighlightHtml } from '../utils/marked';
 import { sanitizeExportHtml } from '../utils/sanitizeExportHtml';
 import { generateGithubSlug } from '../utils/slug';
-import { transformFootnotes } from './transformFootnotes';
 
 // Inline core styles so exported documents render offline.
 
@@ -196,11 +195,10 @@ export class MarkdownToHtml {
 
     async renderHtmlWithHeadings(): Promise<IHtmlExport> {
         const options: Partial<IMuyaOptions> = this._muya?.options ?? {};
-        const footnote = options.footnote ?? false;
         let html = getHighlightHtml(this.markdown, {
             cjkEmphasis: options.cjkEmphasis ?? true,
             superSubScript: options.superSubScript ?? true,
-            footnote,
+            footnote: options.footnote ?? false,
             texMathGfm: options.texMathGfm ?? false,
             texMathSingleBackslash: options.texMathSingleBackslash ?? false,
             texMathDoubleBackslash: options.texMathDoubleBackslash ?? false,
@@ -211,10 +209,6 @@ export class MarkdownToHtml {
             githubAlerts: options.githubAlerts ?? false,
             fancyLists: options.fancyLists ?? false,
         });
-
-        // Transform footnotes before DOMPurify strips their data-identifier markers.
-        if (footnote)
-            html = transformFootnotes(html);
 
         html = sanitizeExportHtml(html);
 
