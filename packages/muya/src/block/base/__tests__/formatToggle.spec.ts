@@ -325,31 +325,6 @@ describe('format.format(\'clear\') with the caret inside the run', () => {
     });
 });
 
-// The inline-format toolbar (the "format picker") is what calls
-// `content.format('link')` when the user clicks the link button. The toolbar's
-// `_selectItem` collapses the picker after a link/image (you can't keep the
-// floating buttons up while the cursor jumps into the new `[](…)` URL slot).
-// `format()` itself emits NOTHING — the collapse lives in the toolbar — so this
-// drives the real `_selectItem` link branch on a real booted block and pins the
-// hide.
-//
-// Reading the toolbar's private `_selectItem` off the prototype (the
-// linkTools.spec.ts technique): the only collaborators it touches are
-// `this.muya.editor.selection`, `this._block.format(type)` and `this.hide()`.
-interface IFormatToolbarInternals {
-    _block: Format | null;
-    status: boolean;
-    hide: () => void;
-    _selectItem: (event: Event, item: { type: string; icon: string }) => void;
-}
-
-function makeFakeEvent(): Event {
-    return {
-        preventDefault: vi.fn(),
-        stopPropagation: vi.fn(),
-    } as unknown as Event;
-}
-
 // #3196 — the inline format toolbar pops up on any text selection. It must be a
 // passive (non-capturing) float, otherwise the UI keydown gate swallows Enter
 // while it is shown and a selection can no longer be replaced with a line break.
@@ -372,65 +347,23 @@ describe('inline format toolbar is a passive float (#3196)', () => {
     });
 });
 
-describe('format picker collapses after link creation', () => {
-    it('selecting the link button runs content.format(\'link\') and hides the picker', () => {
-        const muya = bootMuya('abc\n');
-        const content = muya.editor.scrollPage!.firstContentInDescendant() as unknown as Format;
-        muya.editor.activeContentBlock = content as never;
-        content.setCursor(0, 0, true);
+describe('format picker after clicking a format', () => {
+    for (const { type, text, staysOpen } of [
+        { type: 'link', text: '[abc]()', staysOpen: false },
+        { type: 'strong', text: '**abc**', staysOpen: true },
+    ]) {
+        it(`${type} ${staysOpen ? 'keeps the picker open' : 'hides the picker'}`, () => {
+            const muya = bootMuya('abc\n');
+            const content = muya.editor.scrollPage!.firstContentInDescendant()!;
+            const toolbar = new InlineFormatToolbar(muya);
+            content.setCursor(0, 3, true);
 
-        const toolbar = new InlineFormatToolbar(muya);
-        const internals = toolbar as unknown as IFormatToolbarInternals;
-        internals._block = content;
-        // `_selectItem` only collapses (`hide()`) once the float is shown.
-        internals.status = true;
-        const hideSpy = vi.spyOn(internals, 'hide');
+            expect(toolbar.status).toBe(true);
+            toolbar.container!.querySelector<HTMLElement>(`li.item.${type}`)!.click();
 
-        (content as unknown as { getCursor: () => unknown }).getCursor = () => ({
-            start: { offset: 0 },
-            end: { offset: 3 },
-            anchor: { offset: 0 },
-            focus: { offset: 3 },
-            isCollapsed: false,
-            isSelectionInSameBlock: true,
-            direction: 'forward',
+            expect(content.text).toBe(text);
+            expect(toolbar.status).toBe(staysOpen);
+            toolbar.destroy();
         });
-
-        internals._selectItem(makeFakeEvent(), { type: 'link', icon: '' });
-
-        expect(content.text).toBe('[abc]()');
-        expect(hideSpy).toHaveBeenCalledTimes(1);
-
-        toolbar.destroy();
-    });
-
-    it('a non-link format (strong) re-renders the picker instead of hiding it', () => {
-        const muya = bootMuya('abc\n');
-        const content = muya.editor.scrollPage!.firstContentInDescendant() as unknown as Format;
-        muya.editor.activeContentBlock = content as never;
-        content.setCursor(0, 0, true);
-
-        const toolbar = new InlineFormatToolbar(muya);
-        const internals = toolbar as unknown as IFormatToolbarInternals;
-        internals._block = content;
-        internals.status = true;
-        const hideSpy = vi.spyOn(internals, 'hide');
-
-        (content as unknown as { getCursor: () => unknown }).getCursor = () => ({
-            start: { offset: 0 },
-            end: { offset: 3 },
-            anchor: { offset: 0 },
-            focus: { offset: 3 },
-            isCollapsed: false,
-            isSelectionInSameBlock: true,
-            direction: 'forward',
-        });
-
-        internals._selectItem(makeFakeEvent(), { type: 'strong', icon: '' });
-
-        expect(content.text).toBe('**abc**');
-        expect(hideSpy).not.toHaveBeenCalled();
-
-        toolbar.destroy();
-    });
+    }
 });
