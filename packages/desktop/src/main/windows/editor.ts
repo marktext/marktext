@@ -30,6 +30,7 @@ class EditorWindow extends BaseWindow {
   private readonly _openedFiles: string[] = []
   public readonly sessionStateId: string
   public sessionReady: Promise<void> = Promise.resolve()
+  public pendingBringToFront = false
 
   constructor(accessor: Accessor, private _preparedSession?: PreparedSessionWindow) {
     super(accessor)
@@ -94,7 +95,10 @@ class EditorWindow extends BaseWindow {
       prepared.snapshot.id = this.sessionStateId
       return host.bindEditor(this, prepared)
     })
-    void this.sessionReady.catch(error => host.report(error, this.sessionStateId))
+    void this.sessionReady.catch(error => {
+      host.report(error, this.sessionStateId)
+      host.cleanupFailedEditor(this)
+    })
 
     if (spellcheckerEnabled && !isOsx) {
       try {
@@ -219,7 +223,11 @@ class EditorWindow extends BaseWindow {
 
   override bringToFront(): void {
     const host = this._accessor.sessionHost
-    if (!host.isRendererInitialized(this.sessionStateId)) return
+    if (!host.isRendererInitialized(this.sessionStateId)) {
+      this.pendingBringToFront = true
+      return
+    }
+    this.pendingBringToFront = false
     super.bringToFront()
   }
 
