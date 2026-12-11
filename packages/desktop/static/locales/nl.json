@@ -247,7 +247,9 @@
     "tree": {
       "openedFiles": "Geopende bestanden",
       "saveAll": "Alles opslaan",
+      "collapse": "Bestandsboom samenvouwen",
       "closeAll": "Alles sluiten",
+      "expand": "Bestandsboom uitvouwen",
       "emptyProject": "Leeg project",
       "createFile": "Bestand aanmaken",
       "openFolder": "Map openen",

@@ -247,7 +247,9 @@
     "tree": {
       "openedFiles": "열린 파일",
       "saveAll": "모두 저장",
+      "collapse": "파일 트리 접기",
       "closeAll": "모두 닫기",
+      "expand": "파일 트리 펼치기",
       "emptyProject": "빈 프로젝트",
       "createFile": "파일 만들기",
       "openFolder": "폴더 열기",
