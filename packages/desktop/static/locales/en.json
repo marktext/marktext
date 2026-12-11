@@ -476,6 +476,7 @@
         "tocRight": "Right",
         "showOpenedFiles": "Show opened files",
         "autoReveal": "Reveal the active file in the sidebar",
+        "collapseOtherFolders": "Collapse other folders when revealing the active file",
         "openFilesInPreviewMode": "Open sidebar files in preview tabs. Editing or double-clicking keeps the tab open.",
         "excludePatterns": "File tree exclusion rules",
         "excludePatternsNotes": "Paths matching any glob rule are excluded from the file tree. Press Enter to add a rule and click × to remove one; commas within a rule are preserved. Reopen the folder to fully apply changes.",

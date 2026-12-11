@@ -73,6 +73,10 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "general",
     "label": "preferences.general.sidebar.autoReveal"
   },
+  "collapseOtherFoldersOnReveal": {
+    "category": "general",
+    "label": "preferences.general.sidebar.collapseOtherFolders"
+  },
   "openFilesInPreviewMode": {
     "category": "general",
     "label": "preferences.general.sidebar.openFilesInPreviewMode"
