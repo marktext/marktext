@@ -172,10 +172,6 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "files",
     "label": "preferences.editor.fileRepresentation.trailingNewlines.title"
   },
-  "textDirection": {
-    "category": "editor",
-    "label": "preferences.editor.misc.textDirection.title"
-  },
   "hideQuickInsertHint": {
     "category": "editor",
     "label": "preferences.editor.misc.hideQuickInsertHint"
