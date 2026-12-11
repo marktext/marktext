@@ -20,4 +20,6 @@ export interface IMatch {
     block: Content;
     match: string;
     subMatches: (string | undefined)[];
+    /** `start`/`end` index the visible text of an HTML block preview, not `block.text`. */
+    preview?: boolean;
 }

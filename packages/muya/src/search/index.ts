@@ -10,6 +10,7 @@ import { comparePaths, contentPath, resolveContent, resolveEndpoint } from '../s
 import { SelectionDirection, SelectionType } from '../selection/types';
 import { buildRegexValue } from '../utils/search';
 import { matchBlock } from './blockMatches';
+import { highlightPreview, htmlPreviewOf, matchPreview, previewRange } from './previewText';
 
 type SearchPosition = Pick<IAnchorFocusInfo, 'block' | 'offset'>;
 
@@ -23,6 +24,7 @@ export class Search {
     private _dirty = false;
     // DOM identity detects highlights cleared by editing/focus even when text is unchanged.
     private _renderedMatches = new Map<Content, { text: string; highlights: IHighlight[]; firstChild: ChildNode | null }>();
+    private _highlightedPreviews = new Set<Content>();
     public matches: IMatch[] = [];
     public index: number = -1;
 
@@ -104,8 +106,24 @@ export class Search {
 
     private _selectMatch(match: IMatch) {
         const restoreFocus = this._captureExternalFocus();
-        match.block.setCursor(match.start, match.end);
+        if (match.preview)
+            this._selectPreviewMatch(match);
+        else
+            match.block.setCursor(match.start, match.end);
         restoreFocus();
+    }
+
+    private _selectPreviewMatch(match: IMatch): void {
+        const preview = htmlPreviewOf(match.block);
+        const range = preview && previewRange(preview, match.start, match.end);
+        if (!range)
+            return;
+
+        // Drop the text selection, or navigation would keep restarting from the old caret.
+        this._muya.editor.selection.setSelection(null);
+        const selection = document.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
     }
 
     private _findMatchIndex(position: SearchPosition, action: 'next' | 'previous', skipEmpty = false): number {
@@ -153,6 +171,7 @@ export class Search {
         this._startPosition = null;
         this._dirty = false;
         this._renderedMatches.clear();
+        this._highlightedPreviews.clear();
     }
 
     // Limit navigation to its old/new blocks; refresh also clears blocks that lost matches.
@@ -179,9 +198,29 @@ export class Search {
             }
         }
 
-        const targets = blocks ?? new Set([...this._renderedMatches.keys(), ...matchesMap.keys()]);
+        const targets = blocks ?? new Set([...this._renderedMatches.keys(), ...this._highlightedPreviews, ...matchesMap.keys()]);
         for (const block of targets)
-            this._renderHighlights(block, matchesMap.get(block) ?? []);
+            this._renderBlock(block, matchesMap.get(block) ?? []);
+    }
+
+    /** While reading, an HTML block shows its preview instead of its source, so highlights go there. */
+    private _renderBlock(block: Content, highlights: IHighlight[]): void {
+        const preview = htmlPreviewOf(block);
+        if (preview && this._muya.isReadOnly) {
+            this._renderPreviewHighlights(block, preview, highlights);
+            return;
+        }
+        if (preview && this._highlightedPreviews.has(block))
+            this._renderPreviewHighlights(block, preview, []);
+        this._renderHighlights(block, highlights);
+    }
+
+    private _renderPreviewHighlights(block: Content, preview: HTMLElement, highlights: IHighlight[]): void {
+        highlightPreview(preview, highlights);
+        if (highlights.length)
+            this._highlightedPreviews.add(block);
+        else
+            this._highlightedPreviews.delete(block);
     }
 
     private _renderHighlights(block: Content, highlights: IHighlight[]): void {
@@ -408,7 +447,11 @@ export class Search {
             this._scrollPage?.depthFirstTraverse((block: TreeNode) => {
                 if (!block.isContent() || !block.text || typeof block.text !== 'string')
                     return;
-                for (const match of matchBlock(block, query, this._options, this._muya.isReadOnly))
+                const preview = this._muya.isReadOnly ? htmlPreviewOf(block) : null;
+                const found = preview
+                    ? matchPreview(block, preview, query, this._options)
+                    : matchBlock(block, query, this._options, this._muya.isReadOnly);
+                for (const match of found)
                     matches.push(match);
             });
         }
