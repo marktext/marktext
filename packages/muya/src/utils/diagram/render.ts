@@ -92,6 +92,49 @@ export function withMermaidInit(code: string, config: Record<string, unknown>): 
         : `${frontmatter}${directive}\n${body}`;
 }
 
+// One whole tag such as `<b>`, `</em>` or `<span style="...">`, as a single word.
+const LABEL_TAG = /^\s*<(\/?)([a-z][\w-]*)(?:\s[^<>]*)?\/?>$/i;
+const BOLD_TAGS = new Set(['b', 'strong']);
+const ITALIC_TAGS = new Set(['i', 'em']);
+
+// Mermaid's SVG-text labels (`htmlLabels: false`) print inline HTML tags as words, one
+// `tspan.text-inner-tspan` each (#6228). Drop those words and render <b>/<strong> as bold
+// and <i>/<em> as italic, as the HTML labels of the preview do. Other tags are dropped
+// with their formatting. A word counts as a tag only when `code`, the diagram source,
+// writes that tag: class diagram generics (`~T~` draws `<T>`) and escaped tags
+// (`#lt;b#gt;`) reach the SVG as the same text and must stay. The label keeps the size
+// and lines Mermaid laid out with the tags in it, so a line that held only tags is empty.
+export function applyLabelTagsToSvgText(svg: Element, code: string): void {
+    const source = code.toLowerCase();
+    for (const text of Array.from(svg.querySelectorAll('text'))) {
+        let bold = 0;
+        let italic = 0;
+        for (const word of Array.from(text.querySelectorAll('tspan.text-inner-tspan'))) {
+            const tag = LABEL_TAG.exec(word.textContent ?? '');
+            const name = tag?.[2].toLowerCase() ?? '';
+            if (tag && new RegExp(`<${tag[1]}${name}[\\s/>]`).test(source)) {
+                const step = tag[1] ? -1 : 1;
+                if (BOLD_TAGS.has(name))
+                    bold = Math.max(0, bold + step);
+                else if (ITALIC_TAGS.has(name))
+                    italic = Math.max(0, italic + step);
+                word.remove();
+                continue;
+            }
+            if (bold)
+                word.setAttribute('font-weight', 'bold');
+            if (italic)
+                word.setAttribute('font-style', 'italic');
+        }
+        // Mermaid writes a space before every word but the first of a line.
+        for (const line of Array.from(text.querySelectorAll('tspan.text-outer-tspan'))) {
+            const first = line.querySelector('tspan.text-inner-tspan');
+            if (first?.textContent?.startsWith(' '))
+                first.textContent = first.textContent.slice(1);
+        }
+    }
+}
+
 export interface IRenderOptions {
     type: string;
     code: string;
@@ -116,6 +159,8 @@ export async function renderDiagramForExport({
         : options.code;
 
     await renderDiagram({ ...options, code });
+    if (options.type === 'mermaid' && !htmlLabels)
+        applyLabelTagsToSvgText(options.target, options.code);
 }
 
 export async function renderDiagram({

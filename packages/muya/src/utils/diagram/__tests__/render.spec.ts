@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { finalizeRenderedDiagram, withMermaidInit } from '../render';
+import { applyLabelTagsToSvgText, finalizeRenderedDiagram, withMermaidInit } from '../render';
 
 const hosts: HTMLElement[] = [];
 
@@ -192,5 +192,100 @@ describe('withMermaidInit', () => {
     it('leaves a `---` that is not frontmatter alone', () => {
         expect(withMermaidInit('graph TD\n---\n', { htmlLabels: false }))
             .toBe('%%{init: {"htmlLabels":false}}%%\ngraph TD\n---\n');
+    });
+});
+
+// Mermaid's SVG-text labels: one outer tspan per line, one inner tspan per word.
+function svgLabel(...rows: string[][]): SVGTextElement {
+    const target = makeTarget(`<svg><text>${rows.map(words =>
+        `<tspan class="text-outer-tspan row">${words.map(word =>
+            `<tspan class="text-inner-tspan" font-weight="normal" font-style="normal">${word}</tspan>`,
+        ).join('')}</tspan>`,
+    ).join('')}</text></svg>`);
+    return target.querySelector('text')!;
+}
+
+function words(text: SVGTextElement) {
+    return [...text.querySelectorAll('tspan.text-inner-tspan')].map(tspan => ({
+        text: tspan.textContent,
+        weight: tspan.getAttribute('font-weight'),
+        style: tspan.getAttribute('font-style'),
+    }));
+}
+
+describe('applyLabelTagsToSvgText', () => {
+    it('drops tag words and shows <b> and <i> as bold and italic', () => {
+        const text = svgLabel(['Start', ' &lt;b&gt;', ' bold', ' &lt;/b&gt;', ' &lt;i&gt;', ' it', ' &lt;/i&gt;', ' end']);
+
+        applyLabelTagsToSvgText(text.ownerSVGElement!, 'A["Start <b>bold</b> <i>it</i> end"]');
+
+        expect(words(text)).toEqual([
+            { text: 'Start', weight: 'normal', style: 'normal' },
+            { text: ' bold', weight: 'bold', style: 'normal' },
+            { text: ' it', weight: 'normal', style: 'italic' },
+            { text: ' end', weight: 'normal', style: 'normal' },
+        ]);
+    });
+
+    it('treats <strong> and <em> like <b> and <i>, and drops other tags', () => {
+        const text = svgLabel(['&lt;strong&gt;', ' a', ' &lt;/strong&gt;', ' &lt;em&gt;', ' b', ' &lt;/em&gt;', ' &lt;span style="color:red"&gt;', ' c', ' &lt;/span&gt;']);
+
+        applyLabelTagsToSvgText(text.ownerSVGElement!, 'A["<strong>a</strong> <em>b</em> <span style=color:red>c</span>"]');
+
+        expect(words(text)).toEqual([
+            { text: 'a', weight: 'bold', style: 'normal' },
+            { text: ' b', weight: 'normal', style: 'italic' },
+            { text: ' c', weight: 'normal', style: 'normal' },
+        ]);
+    });
+
+    it('keeps a tag open across wrapped lines of the same label', () => {
+        const text = svgLabel(['&lt;b&gt;', ' one'], ['two', ' &lt;/b&gt;', ' three']);
+
+        applyLabelTagsToSvgText(text.ownerSVGElement!, 'A["<b>one two</b> three"]');
+
+        expect(words(text).map(word => [word.text, word.weight])).toEqual([
+            ['one', 'bold'],
+            ['two', 'bold'],
+            [' three', 'normal'],
+        ]);
+    });
+
+    it('does not carry an unclosed tag into the next label', () => {
+        const target = makeTarget(`<svg>
+            <text><tspan class="text-outer-tspan"><tspan class="text-inner-tspan">&lt;b&gt;</tspan><tspan class="text-inner-tspan"> a</tspan></tspan></text>
+            <text><tspan class="text-outer-tspan"><tspan class="text-inner-tspan">b</tspan></tspan></text>
+        </svg>`);
+
+        applyLabelTagsToSvgText(target.querySelector('svg')!, 'A["<b>a"] --> B["b"]');
+
+        const [first, second] = target.querySelectorAll('text');
+        expect(words(first)).toEqual([{ text: 'a', weight: 'bold', style: null }]);
+        expect(words(second)).toEqual([{ text: 'b', weight: null, style: null }]);
+    });
+
+    it('leaves text that only looks like a comparison alone', () => {
+        const text = svgLabel(['a', ' &lt;', ' b', ' &gt;', ' c', ' &lt;3&gt;']);
+
+        applyLabelTagsToSvgText(text.ownerSVGElement!, 'A["a < b > c <3>"]');
+
+        expect(words(text).map(word => word.text)).toEqual(['a', ' <', ' b', ' >', ' c', ' <3>']);
+    });
+
+    it('keeps a word that looks like a tag but is not written as one in the source', () => {
+        const text = svgLabel(['+get(x)', ' :', ' &lt;T&gt;'], ['a', ' &lt;b&gt;', ' literal', ' &lt;/b&gt;', ' z']);
+
+        applyLabelTagsToSvgText(text.ownerSVGElement!, 'classDiagram\n  class A {\n    +get(x) ~T~\n    a #lt;b#gt; literal #lt;/b#gt; z\n  }');
+
+        expect(words(text).map(word => [word.text, word.weight])).toEqual([
+            ['+get(x)', 'normal'],
+            [' :', 'normal'],
+            [' <T>', 'normal'],
+            ['a', 'normal'],
+            [' <b>', 'normal'],
+            [' literal', 'normal'],
+            [' </b>', 'normal'],
+            [' z', 'normal'],
+        ]);
     });
 });
