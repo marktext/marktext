@@ -13,7 +13,7 @@ import { setLanguage } from '../i18n.js'
 import type Preference from '../preferences'
 import type Keybindings from '../keyboard/shortcutHandler'
 import type { UserPreferencesPatch } from '@shared/types/preferences'
-import { RecentDocumentsStore, type RecentDocument } from './recentDocuments'
+import { MENU_RECENT_DOCUMENTS_LIMIT, RecentDocumentsStore, type RecentDocument } from './recentDocuments'
 import type { ResourceMove } from 'common/filesystem/resourceMove'
 
 const RECENTLY_USED_DOCUMENTS_FILE_NAME = 'recently-used-documents.json'
@@ -67,6 +67,9 @@ class AppMenu {
   private readonly _preferences: Preference
   private readonly _keybindings: Keybindings
   private readonly _recentDocuments: RecentDocumentsStore
+  private _recentPaths: string[] = []
+  private _recentGeneration = 0
+  private _editorReady = false
   public readonly RECENTS_PATH: string
   public readonly isOsxOrWindows: boolean
   public activeWindowId: number
@@ -90,8 +93,8 @@ class AppMenu {
   addRecentlyUsedDocument(filePath: string): void {
     if (this.isOsxOrWindows) app.addRecentDocument(filePath)
 
-    const documents = this._recentDocuments.add(filePath)
-    this.updateAppMenu(documents.map((document) => document.pathname))
+    this._recentDocuments.add(filePath)
+    if (this._editorReady) this._refreshRecentPaths()
   }
 
   relocateRecentlyUsedDocuments(move: ResourceMove): void {
@@ -108,8 +111,18 @@ class AppMenu {
     return this._recentDocuments.read()
   }
 
-  getRecentlyUsedDocuments(): string[] {
-    return this.getRecentDocuments().map((document) => document.pathname)
+  private _refreshRecentPaths(): void {
+    const generation = ++this._recentGeneration
+    setImmediate(() => {
+      if (generation !== this._recentGeneration) return
+      void this._recentDocuments.menuPaths().then(paths => {
+        // A late volume probe must not undo a clear, move or newer open.
+        if (generation !== this._recentGeneration) return
+        if (paths.length === this._recentPaths.length && paths.every((p, i) => p === this._recentPaths[i]))
+          return
+        this.updateAppMenu(paths)
+      }).catch(error => log.warn('Could not load recent documents', error))
+    })
   }
 
   clearRecentlyUsedDocuments(): void {
@@ -208,8 +221,9 @@ class AppMenu {
   }
 
   updateAppMenu(recentUsedDocuments?: string[]): void {
-    if (!recentUsedDocuments) {
-      recentUsedDocuments = this.getRecentlyUsedDocuments()
+    if (recentUsedDocuments) {
+      this._recentGeneration++
+      this._recentPaths = recentUsedDocuments.slice(0, MENU_RECENT_DOCUMENTS_LIMIT)
     }
 
     // Electron does not support mutating menu objects after setMenu; rebuild them instead.
@@ -218,7 +232,7 @@ class AppMenu {
       const { menu: oldMenu, type } = value
       if (type !== MenuType.EDITOR || !oldMenu) return
 
-      const { menu: newMenu } = this._buildEditorMenu(recentUsedDocuments)
+      const { menu: newMenu } = this._buildEditorMenu()
       if (!newMenu) return
 
       updateMenuItem(oldMenu, newMenu, 'sourceCodeModeMenuItem')
@@ -226,6 +240,9 @@ class AppMenu {
       updateMenuItem(oldMenu, newMenu, 'focusModeMenuItem')
       updateMenuItem(oldMenu, newMenu, 'sideBarMenuItem')
       updateMenuItem(oldMenu, newMenu, 'tabBarMenuItem')
+      updateMenuItem(oldMenu, newMenu, 'crlfLineEndingMenuEntry')
+      updateMenuItem(oldMenu, newMenu, 'lfLineEndingMenuEntry')
+      updateMenuItem(oldMenu, newMenu, 'alwaysOnTopMenuItem')
 
       value.menu = newMenu
     })
@@ -235,14 +252,13 @@ class AppMenu {
 
   /** Rebuild menus so accelerator changes appear in every window and the macOS application menu. */
   updateKeybindings(): void {
-    const recentUsedDocuments = this.getRecentlyUsedDocuments()
     this.windowMenus.forEach((value) => {
       const { menu: oldMenu, type } = value
 
       let newMenu: Menu | null
       if (type === MenuType.EDITOR) {
         if (!oldMenu) return
-        const { menu: rebuilt } = this._buildEditorMenu(recentUsedDocuments)
+        const { menu: rebuilt } = this._buildEditorMenu()
         if (!rebuilt) return
 
         updateMenuItem(oldMenu, rebuilt, 'sourceCodeModeMenuItem')
@@ -328,12 +344,8 @@ class AppMenu {
     })
   }
 
-  _buildEditorMenu(recentUsedDocuments: string[] | null = null): EditorMenuEntry {
-    if (!recentUsedDocuments) {
-      recentUsedDocuments = this.getRecentlyUsedDocuments()
-    }
-
-    const menuTemplate = configureMenu(this._keybindings, this._preferences, recentUsedDocuments)
+  _buildEditorMenu(): EditorMenuEntry {
+    const menuTemplate = configureMenu(this._keybindings, this._preferences, this._recentPaths)
     const menu = Menu.buildFromTemplate(menuTemplate)
     return { menu, type: MenuType.EDITOR }
   }
@@ -403,6 +415,11 @@ class AppMenu {
   }
 
   _listenForIpcMain(): void {
+    ipcMain.on('mt::window-initialized', () => {
+      if (this._editorReady) return
+      this._editorReady = true
+      this._refreshRecentPaths()
+    })
     ipcMain.on('mt::update-document-mode', (event, readOnly: boolean, hasDocument = true) => {
       const win = BrowserWindow.fromWebContents(event.sender)
       if (!win) return
