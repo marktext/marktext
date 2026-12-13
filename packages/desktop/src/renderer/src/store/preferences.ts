@@ -261,6 +261,7 @@ export const usePreferencesStore = defineStore('preferences', {
   actions: {
     SET_USER_PREFERENCE(preference: Partial<PreferencesState> | Record<string, unknown>): void {
       const oldLanguage = this.language
+      if (this.autoSave && preference.autoSave === false) useEditorStore().CANCEL_PENDING_AUTO_SAVES()
 
       Object.keys(preference).forEach((key) => {
         const incoming = (preference as Record<string, unknown>)[key]
@@ -302,6 +303,7 @@ export const usePreferencesStore = defineStore('preferences', {
     },
 
     SET_SINGLE_PREFERENCE({ type, value }: SingleSetPreferencePayload): void {
+      if (type === 'autoSave' && value === false) useEditorStore().CANCEL_PENDING_AUTO_SAVES()
       ;(this as unknown as Record<string, unknown>)[type as string] = value
 
       if (type === 'language' && typeof value === 'string') {
