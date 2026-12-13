@@ -15,7 +15,7 @@ vi.mock('electron', async() => {
     setSheetOffset = vi.fn()
     destroy = (): void => { this.emit('closed') }
   }
-  return { BrowserWindow, ipcMain: { emit: vi.fn() } }
+  return { BrowserWindow, ipcMain: { emit: vi.fn(), on: vi.fn(), handle: vi.fn() } }
 })
 vi.mock('electron-log', () => ({ default: { error: vi.fn() } }))
 vi.mock('common/localShortcut', () => ({ electronLocalshortcut: { register: vi.fn() } }))
@@ -33,8 +33,10 @@ vi.mock('main_renderer/windows/utils', () => ({
 }))
 vi.mock('main_renderer/contextMenu/editor', () => ({ showEditorContextMenu: vi.fn() }))
 vi.mock('main_renderer/spellchecker', () => ({ switchLanguage: vi.fn() }))
+vi.mock('main_renderer/filesystem/watcher', () => ({ default: class {} }))
 
 import { ipcMain } from 'electron'
+import WindowManager from 'main_renderer/app/windowManager'
 import EditorWindow from 'main_renderer/windows/editor'
 import SettingWindow from 'main_renderer/windows/setting'
 
@@ -107,6 +109,45 @@ describe('editor window file bookkeeping', () => {
 
     expect(accessor.menu.updateLineEndingMenu).toHaveBeenCalledExactlyOnceWith(native.id, 'lf')
     editor.destroy()
+  })
+})
+
+describe('routing files across existing editor windows', () => {
+  const makeManager = () => {
+    const manager = new WindowManager({
+      has: () => true,
+      addDefaultMenu: vi.fn(),
+      setActiveWindow: vi.fn(),
+      removeWindowMenu: vi.fn(),
+      updateAlwaysOnTopMenu: vi.fn()
+    }, {} as never)
+    for (const [id, file] of [[1, 'a.md'], [2, 'b.md']] as const) {
+      const editor = new EditorWindow(makeAccessor() as unknown as Accessor)
+      editor.id = id
+      editor.addToOpenedFiles('/project/' + file)
+      manager.add(editor)
+    }
+    return manager
+  }
+
+  it.each([[1, 'a.md'], [2, 'b.md']] as const)(
+    'routes an existing tab to window %i regardless of creation order',
+    (owner, file) => {
+      const manager = makeManager()
+      manager.setActiveWindow(owner === 1 ? 2 : 1)
+      const fileList = ['/project/' + file]
+      expect(manager.findBestWindowToOpenIn(fileList)).toEqual([{ windowId: owner, fileList }])
+    }
+  )
+
+  it('groups a mixed request by owner and uses the active editor for an unrelated path', () => {
+    const manager = makeManager()
+    manager.setActiveWindow(2)
+    expect(manager.findBestWindowToOpenIn(['/project/a.md', '/project/b.md', '/other/new.md']))
+      .toEqual([
+        { windowId: 1, fileList: ['/project/a.md'] },
+        { windowId: 2, fileList: ['/project/b.md', '/other/new.md'] }
+      ])
   })
 })
 
