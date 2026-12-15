@@ -284,6 +284,35 @@ export class DocumentRegistry {
     entry.generation++
   }
 
+  transferOwner(
+    id: string,
+    newOwnerWindowId: string
+  ): { previousOwnerWindowId: string; previousPending: RecoveryRecord['status'] | null } {
+    const entry = this._entry(id)
+    if (!validIdentity(newOwnerWindowId) || entry.ownerWindowId === newOwnerWindowId) {
+      throw new Error('Invalid target document owner')
+    }
+    const previousOwnerWindowId = entry.ownerWindowId
+    const previousPending = entry.pending
+    entry.ownerWindowId = newOwnerWindowId
+    entry.generation++
+    if (entry.snapshot.content.kind === 'recovery') {
+      entry.pending = RecoveryStatus.DIRTY
+    }
+    return { previousOwnerWindowId, previousPending }
+  }
+
+  restoreOwner(
+    id: string,
+    previousOwnerWindowId: string,
+    previousPending: RecoveryRecord['status'] | null
+  ): void {
+    const entry = this._entry(id)
+    entry.ownerWindowId = previousOwnerWindowId
+    entry.pending = previousPending
+    entry.generation++
+  }
+
   observeDisk(id: string, snapshot: DocumentSnapshot | null, markdown = ''): void {
     const entry = this._entry(id)
     if (snapshot === null) {

@@ -19,6 +19,7 @@ import { useProjectStore } from './project'
 
 import { t } from '../i18n'
 import { scheduleWindowCheckpoint } from './checkpoint'
+import type { DetachDocumentOptions } from '@shared/types/applicationState'
 import type { IFileState, FileNotification, FileWordCount, LineEnding, PageOptions, TabOptions } from '@shared/types/files'
 import type { SaveDocumentResult } from '@shared/types/ipc'
 
@@ -29,6 +30,7 @@ export interface SessionActions {
   save(id: string, saveAs?: boolean): Promise<SaveDocumentResult>
   create(markdown: string, selected: boolean): Promise<void>
   close(ids: string[]): Promise<void>
+  detach?(id: string, options?: DetachDocumentOptions): Promise<void>
   saveAll(closeTabs: boolean): Promise<void>
 }
 let actions: SessionActions | null = null
@@ -741,6 +743,13 @@ export const useEditorStore = defineStore('editor', {
       const target = file ?? this.currentFile
       const session = getSessionActions()
       if (target && session) void session.close([target.id]).catch(console.error)
+    },
+
+    DETACH_TAB_TO_NEW_WINDOW(tabId: string, options?: DetachDocumentOptions): void {
+      if (this.tabs.length <= 1) return
+      const target = this.tabs.find((file) => file.id === tabId)
+      const session = getSessionActions()
+      if (target && session?.detach) void session.detach(target.id, options).catch(console.error)
     },
 
     LISTEN_FOR_CLOSE_TAB(): void {

@@ -1,5 +1,8 @@
 <template>
-  <div class="editor-tabs">
+  <div
+    class="editor-tabs"
+    :class="{ 'drop-target': isDropTarget }"
+  >
     <div
       ref="tabContainer"
       class="scrollable-tabs"
@@ -81,7 +84,19 @@ const { currentFile, tabs } = storeToRefs(editorStore)
 
 const tabContainer = ref<HTMLElement | null>(null)
 const tabDropContainer = ref<HTMLElement | null>(null)
-useTabReorder(tabDropContainer, tabContainer, 'horizontal')
+const isDropTarget = ref(false)
+useTabReorder(tabDropContainer, tabContainer, 'horizontal', {
+  canDetach: () => tabs.value.length > 1,
+  onDragHover: (active) => {
+    window.electron.ipcRenderer.send('mt::tab-drag::hover', active)
+  },
+  onDetach: (tabId) => {
+    editorStore.DETACH_TAB_TO_NEW_WINDOW(tabId, {
+      useCursorPosition: true,
+      allowMergeIntoExisting: true
+    })
+  }
+})
 
 const selectFile = (file: IFileState) => {
   if (file.id !== currentFile.value?.id) {
@@ -142,12 +157,22 @@ watch(
   }
 )
 
+let stopDropTargetListener: (() => void) | null = null
+
 onMounted(() => {
   tabContainer.value?.addEventListener('wheel', handleTabScroll)
+  stopDropTargetListener = window.electron.ipcRenderer.on(
+    'mt::tab-drag::target-highlight',
+    (_event, highlighted) => {
+      isDropTarget.value = !!highlighted
+    }
+  )
 })
 
 onBeforeUnmount(() => {
   tabContainer.value?.removeEventListener('wheel', handleTabScroll)
+  stopDropTargetListener?.()
+  stopDropTargetListener = null
 })
 </script>
 

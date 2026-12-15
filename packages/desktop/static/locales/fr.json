@@ -216,7 +216,8 @@
       "rename": "Renommer",
       "copyPath": "Copier le chemin",
       "showInFolder": "Afficher dans le dossier",
-      "showInSideBar": "Afficher dans la barre latérale"
+      "showInSideBar": "Afficher dans la barre latérale",
+      "moveToNewWindow": "Déplacer vers une nouvelle fenêtre"
     }
   },
   "search": {

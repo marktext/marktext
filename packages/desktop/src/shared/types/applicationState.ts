@@ -303,6 +303,17 @@ export type RegisterUntitledResult =
   | { status: 'registered'; document: DocumentSnapshot }
   | { status: 'failed'; reason: PersistenceFailure }
 
+export interface DetachDocumentOptions {
+  /** Use native OS cursor position (DIP) when triggered via drag-and-drop. */
+  useCursorPosition?: boolean
+  /** Allow dropping onto another open editor window's tab bar to move the tab there. */
+  allowMergeIntoExisting?: boolean
+}
+
+export type DetachDocumentResult =
+  | { status: 'detached'; targetWindowId: WindowStateId; mode: 'new-window' | 'existing-window' }
+  | { status: 'canceled' | 'failed'; reason?: string }
+
 /** Request/response operations; the native sender determines window ownership. */
 export interface StateIpcInvokeChannels {
   'mt::state::get-window-initialization': {
@@ -325,6 +336,10 @@ export interface StateIpcInvokeChannels {
   'mt::preferences::choose-directory': { args: []; ret: string | null }
   'mt::state::save-document': { args: [contextToken: string, documentId: string, saveAs: boolean]; ret: ManagedSaveResult }
   'mt::state::close-documents': { args: [contextToken: string, documentIds: string[]]; ret: { status: 'closed' | 'canceled' | 'failed' } }
+  'mt::state::detach-document': {
+    args: [contextToken: string, documentId: string, options?: DetachDocumentOptions]
+    ret: DetachDocumentResult
+  }
 }
 
 /** Native state notifications; renderer revisions guard against out-of-order delivery. */

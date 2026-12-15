@@ -216,7 +216,8 @@
       "rename": "Hernoemen",
       "copyPath": "Pad kopiëren",
       "showInFolder": "Tonen in map",
-      "showInSideBar": "Tonen in zijbalk"
+      "showInSideBar": "Tonen in zijbalk",
+      "moveToNewWindow": "Verplaatsen naar nieuw venster"
     }
   },
   "search": {

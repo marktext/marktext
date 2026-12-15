@@ -23,6 +23,8 @@ import {
 } from '@shared/applicationState/startupPlan'
 import type {
   ApplicationState,
+  DetachDocumentOptions,
+  DetachDocumentResult,
   DocumentSnapshot,
   RecoveryRecord,
   WindowSnapshot,
@@ -62,6 +64,12 @@ const displays = () =>
   screen.getAllDisplays().map((display) => ({ id: String(display.id), workArea: display.workArea }))
 const primary = () => String(screen.getPrimaryDisplay().id)
 
+// Covers custom or native title bar + tab strip at the top of an editor window.
+const TAB_DROP_ZONE_HEIGHT = 96
+const DETACH_WINDOW_OFFSET_PX = 36
+const DETACH_CURSOR_OFFSET_X = 120
+const DETACH_CURSOR_OFFSET_Y = 24
+
 /** Owns native editor lifetimes and checkpoints within the current application session. */
 export class SessionHost {
   private readonly _metadata: ApplicationStateStore
@@ -88,6 +96,8 @@ export class SessionHost {
   private readonly _previewRequests = new Map<string, number>()
   private readonly _previews = new Map<string, string>()
   private readonly _untitledNumbers = new Map<string, number>()
+  private _windowFactory: ((prepared: PreparedSessionWindow) => EditorWindow) | null = null
+  private _highlightedDropWindowId: string | null = null
 
   constructor(private readonly _accessor: {
     preferences: Preference
@@ -127,6 +137,7 @@ export class SessionHost {
         this._previews.delete(id)
         this._previewRequests.delete(id)
         this._untitledNumbers.delete(id)
+        if (this._highlightedDropWindowId === id) this._highlightedDropWindowId = null
       }
     })
     this._registerIpc()
@@ -148,6 +159,10 @@ export class SessionHost {
           this._quitting = false
         })
     })
+  }
+
+  setWindowFactory(factory: (prepared: PreparedSessionWindow) => EditorWindow): void {
+    this._windowFactory = factory
   }
 
   private _owner(): CheckpointService {
@@ -678,6 +693,15 @@ export class SessionHost {
       .then(operation)
     this._windowOperations.set(id, result)
     return result
+  }
+
+  private _enqueueWindowOperations<T>(ids: string[], operation: () => Promise<T>): Promise<T> {
+    const ordered = [...new Set(ids)].sort()
+    if (ordered.length === 0) return operation()
+    if (ordered.length === 1) return this._enqueueWindowOperation(ordered[0], operation)
+    return this._enqueueWindowOperation(ordered[0], () =>
+      this._enqueueWindowOperations(ordered.slice(1), operation)
+    )
   }
 
   openFile(
@@ -1327,6 +1351,291 @@ export class SessionHost {
     }
   }
 
+  private _findTabDropTargetWindow(
+    sourceWindowId: string,
+    cursor: { x: number; y: number }
+  ): EditorWindow | null {
+    if (!this._service) return null
+    const windows = [...this._service.getState().session.windows].sort(
+      (a, b) => b.lastActivatedAtMs - a.lastActivatedAtMs
+    )
+    for (const snapshot of windows) {
+      if (snapshot.id === sourceWindowId) continue
+      const editor = this._editors.get(snapshot.id)
+      const native = editor?.browserWindow
+      if (!editor || !native || native.isDestroyed() || !native.isVisible() || native.isMinimized())
+        continue
+      const bounds = native.getBounds()
+      const withinX = cursor.x >= bounds.x && cursor.x <= bounds.x + bounds.width
+      const withinY =
+        cursor.y >= bounds.y &&
+        cursor.y <= bounds.y + Math.min(bounds.height, TAB_DROP_ZONE_HEIGHT)
+      if (withinX && withinY) return editor
+    }
+    return null
+  }
+
+  private _setDropTargetHighlight(windowId: string | null): void {
+    if (this._highlightedDropWindowId === windowId) return
+    if (this._highlightedDropWindowId) {
+      const prev = this._editors.get(this._highlightedDropWindowId)?.browserWindow
+      if (prev && !prev.isDestroyed()) {
+        prev.webContents.send('mt::tab-drag::target-highlight', false)
+      }
+    }
+    this._highlightedDropWindowId = windowId
+    if (windowId) {
+      const next = this._editors.get(windowId)?.browserWindow
+      if (next && !next.isDestroyed()) {
+        next.webContents.send('mt::tab-drag::target-highlight', true)
+      }
+    }
+  }
+
+  async detachDocument(
+    sourceWindowId: string,
+    documentId: string,
+    options: DetachDocumentOptions = {}
+  ): Promise<DetachDocumentResult> {
+    this._setDropTargetHighlight(null)
+    const cursor = options.useCursorPosition ? screen.getCursorScreenPoint() : null
+    const targetEditor =
+      options.allowMergeIntoExisting && cursor
+        ? this._findTabDropTargetWindow(sourceWindowId, cursor)
+        : null
+    if (targetEditor?.sessionStateId) {
+      return this._moveDocumentToExistingWindow(sourceWindowId, documentId, targetEditor)
+    }
+    return this._detachDocumentToNewWindow(sourceWindowId, documentId, cursor)
+  }
+
+  private async _moveDocumentToExistingWindow(
+    sourceWindowId: string,
+    documentId: string,
+    targetEditor: EditorWindow
+  ): Promise<DetachDocumentResult> {
+    const targetWindowId = targetEditor.sessionStateId
+    if (!targetWindowId || targetWindowId === sourceWindowId) {
+      return { status: 'canceled', reason: 'invalid-target' }
+    }
+    try {
+      return await this._enqueueWindowOperations([sourceWindowId, targetWindowId], async() => {
+        const sourceEditor = this._editors.get(sourceWindowId)
+        if (!sourceEditor || !this._editors.has(targetWindowId)) {
+          return { status: 'failed', reason: 'unknown-window' }
+        }
+        await targetEditor.sessionReady
+        await this._owner().settlePendingSaves([documentId])
+        const sourceSnapshot = await this._requestCheckpoint(sourceWindowId)
+        const targetSnapshot = await this._requestCheckpoint(targetWindowId)
+        if (sourceSnapshot.documents.length <= 1) {
+          return { status: 'canceled', reason: 'single-tab' }
+        }
+        const doc = sourceSnapshot.documents.find((entry) => entry.id === documentId)
+        if (!doc) return { status: 'canceled', reason: 'not-found' }
+
+        if (doc.resource.kind === 'file' && doc.content.kind === 'disk') {
+          const sourceKey = doc.resource.location.key
+          const duplicate = targetSnapshot.documents.find(
+            (entry) =>
+              entry.resource.kind === 'file' && entry.resource.location.key === sourceKey
+          )
+          if (duplicate && duplicate.resource.kind === 'file') {
+            const ended = await this._endDocuments(sourceWindowId, [doc], false)
+            if (ended.status !== 'persisted') {
+              return { status: 'failed', reason: ended.reason }
+            }
+            this._native(targetWindowId).webContents.send(
+              'mt::switch-tab-by-file_path',
+              duplicate.resource.location.path,
+              {}
+            )
+            targetEditor.bringToFront()
+            return { status: 'detached', targetWindowId, mode: 'existing-window' }
+          }
+        }
+
+        const sourceSenderId = this._native(sourceWindowId).webContents.id
+        return documentWrites.withBlockedWrites(sourceSenderId, [documentId], async() => {
+          const transferred = await this._owner().transferDocumentToWindow(
+            sourceWindowId,
+            documentId,
+            targetWindowId
+          )
+          if (transferred.status !== 'persisted') {
+            return { status: 'failed', reason: transferred.reason }
+          }
+
+          const sourceStatuses = this._statuses.get(sourceWindowId) ?? []
+          const movedStatuses = sourceStatuses.filter((status) => status.documentId === documentId)
+          if (movedStatuses.length > 0) {
+            this._statuses.set(
+              sourceWindowId,
+              sourceStatuses.filter((status) => status.documentId !== documentId)
+            )
+            this._statuses.set(targetWindowId, [
+              ...(this._statuses.get(targetWindowId) ?? []).filter(
+                (status) => status.documentId !== documentId
+              ),
+              ...movedStatuses
+            ])
+          }
+
+          if (this._previews.get(sourceWindowId) === documentId) {
+            this._previews.delete(sourceWindowId)
+          }
+
+          if (
+            transferred.document.resource.kind === 'file' &&
+            !transferred.document.resource.pendingCreation
+          ) {
+            sourceEditor.removeFromOpenedFiles(transferred.document.resource.location.path)
+            targetEditor.addToOpenedFiles(transferred.document.resource.location.path)
+          }
+
+          const targetNative = this._native(targetWindowId)
+          await documentWrites.setReadOnly(
+            targetNative.webContents.id,
+            documentId,
+            transferred.document.readOnly
+          )
+          this._native(sourceWindowId).webContents.send('mt::state::documents-ended', [documentId])
+          targetNative.webContents.send('mt::state::document-opened', {
+            document: transferred.document,
+            markdown: transferred.markdown,
+            contentRevision: transferred.contentRevision,
+            selected: true
+          } satisfies ManagedDocumentPayload)
+          targetEditor.bringToFront()
+          return { status: 'detached', targetWindowId, mode: 'existing-window' }
+        })
+      })
+    } catch (error) {
+      this.report(error, sourceWindowId)
+      return { status: 'failed', reason: error instanceof Error ? error.message : String(error) }
+    }
+  }
+
+  private async _detachDocumentToNewWindow(
+    sourceWindowId: string,
+    documentId: string,
+    cursor: { x: number; y: number } | null
+  ): Promise<DetachDocumentResult> {
+    const factory = this._windowFactory
+    if (!factory) return { status: 'failed', reason: 'no-window-factory' }
+    try {
+      return await this._enqueueWindowOperation(sourceWindowId, async() => {
+        const sourceEditor = this._editors.get(sourceWindowId)
+        if (!sourceEditor) return { status: 'failed', reason: 'unknown-window' }
+        await this._owner().settlePendingSaves([documentId])
+        const sourceSnapshot = await this._requestCheckpoint(sourceWindowId)
+        if (sourceSnapshot.documents.length <= 1) {
+          return { status: 'canceled', reason: 'single-tab' }
+        }
+        const doc = sourceSnapshot.documents.find((entry) => entry.id === documentId)
+        if (!doc) return { status: 'canceled', reason: 'not-found' }
+
+        const targetId = createStateId()
+        const sourceBounds = sourceSnapshot.geometry.normalBounds
+        const width = sourceBounds.width || 1200
+        const height = sourceBounds.height || 800
+        const targetDisplay = cursor
+          ? screen.getDisplayNearestPoint(cursor)
+          : screen.getDisplayMatching(sourceBounds)
+        const normalBounds = cursor
+          ? {
+            x: Math.round(cursor.x - DETACH_CURSOR_OFFSET_X),
+            y: Math.round(cursor.y - DETACH_CURSOR_OFFSET_Y),
+            width,
+            height
+          }
+          : {
+            x: sourceBounds.x + DETACH_WINDOW_OFFSET_PX,
+            y: sourceBounds.y + DETACH_WINDOW_OFFSET_PX,
+            width,
+            height
+          }
+        const layout: WindowSnapshot['layout'] = {
+          ...structuredClone(sourceSnapshot.layout),
+          sidebar: {
+            ...structuredClone(sourceSnapshot.layout.sidebar),
+            visible: false
+          },
+          tabBar: { visible: true }
+        }
+        const targetTemplate: WindowSnapshot = {
+          ...this._blankWindow(),
+          id: targetId,
+          workspace: null,
+          geometry: {
+            normalBounds,
+            maximized: false,
+            displayId: String(targetDisplay.id)
+          },
+          layout,
+          projectView: { roots: [] },
+          documents: [],
+          activeDocumentId: null
+        }
+
+        const sourceSenderId = this._native(sourceWindowId).webContents.id
+        return documentWrites.withBlockedWrites(sourceSenderId, [documentId], async() => {
+          const detached = await this._owner().detachDocumentToNewWindow(
+            sourceWindowId,
+            documentId,
+            targetTemplate
+          )
+          if (detached.status !== 'persisted') {
+            return { status: 'failed', reason: detached.reason }
+          }
+
+          this._contexts.set(targetId, detached.context)
+          const sourceStatuses = this._statuses.get(sourceWindowId) ?? []
+          const movedStatuses = sourceStatuses.filter((status) => status.documentId === documentId)
+          if (movedStatuses.length > 0) {
+            this._statuses.set(
+              sourceWindowId,
+              sourceStatuses.filter((status) => status.documentId !== documentId)
+            )
+          }
+          this._statuses.set(targetId, movedStatuses)
+
+          if (this._previews.get(sourceWindowId) === documentId) {
+            this._previews.delete(sourceWindowId)
+          }
+
+          if (
+            detached.document.resource.kind === 'file' &&
+            !detached.document.resource.pendingCreation
+          ) {
+            sourceEditor.removeFromOpenedFiles(detached.document.resource.location.path)
+          }
+
+          this._native(sourceWindowId).webContents.send('mt::state::documents-ended', [documentId])
+
+          const prepared: PreparedSessionWindow = {
+            snapshot: detached.snapshot,
+            contents: [
+              {
+                documentId: detached.document.id,
+                markdown: detached.markdown,
+                contentRevision: detached.contentRevision
+              }
+            ],
+            restoreGeometry: true,
+            statuses: movedStatuses,
+            openable: true
+          }
+          factory(prepared)
+          return { status: 'detached', targetWindowId: targetId, mode: 'new-window' }
+        })
+      })
+    } catch (error) {
+      this.report(error, sourceWindowId)
+      return { status: 'failed', reason: error instanceof Error ? error.message : String(error) }
+    }
+  }
+
   report(error: unknown, windowId?: string): void {
     log.error('Session recovery operation failed', error)
     const native = windowId
@@ -1456,6 +1765,29 @@ export class SessionHost {
       )
         return { status: 'failed' }
       return this._closeDocuments(editor.sessionStateId!, ids)
+    })
+    ipcMain.handle(
+      'mt::state::detach-document',
+      (event, token: string, documentId: string, options?: DetachDocumentOptions) => {
+        const editor = editorFor(event.sender)
+        const id = editor.sessionStateId
+        if (!id || !this._contextMatches(id, token) || typeof documentId !== 'string') {
+          return { status: 'failed', reason: 'stale-context' }
+        }
+        return this.detachDocument(id, documentId, options)
+      }
+    )
+    ipcMain.on('mt::tab-drag::hover', (event, active: boolean) => {
+      const editor = this._findEditor(event.sender)
+      if (!editor?.sessionStateId || !active) {
+        this._setDropTargetHighlight(null)
+        return
+      }
+      const target = this._findTabDropTargetWindow(
+        editor.sessionStateId,
+        screen.getCursorScreenPoint()
+      )
+      this._setDropTargetHighlight(target?.sessionStateId ?? null)
     })
   }
 }

@@ -1,4 +1,4 @@
-import { closeSessionWindow, finishSession } from '@shared/applicationState/session'
+import { activateSessionWindow, closeSessionWindow, finishSession } from '@shared/applicationState/session'
 import { rememberWindowContext } from '@shared/applicationState/workspaceRecents'
 import { RecoveryStatus, SessionLifecycle } from '@shared/types/applicationState'
 import type {
@@ -44,6 +44,26 @@ interface SaveCapture {
 
 type SaveDocumentResult = PersistResult | { status: 'cancelled' }
 class StaleCloseError extends Error {}
+
+export type DetachToNewWindowResult =
+  | {
+    status: 'persisted'
+    context: RuntimeWindowContext
+    snapshot: WindowSnapshot
+    document: DocumentSnapshot
+    markdown: string
+    contentRevision: number
+  }
+  | { status: 'failed'; reason: 'invalid-data' | 'storage-unavailable' }
+
+export type TransferToWindowResult =
+  | {
+    status: 'persisted'
+    document: DocumentSnapshot
+    markdown: string
+    contentRevision: number
+  }
+  | { status: 'failed'; reason: 'invalid-data' | 'storage-unavailable' }
 
 type RendererInitialization = Omit<WindowInitialization, 'preferences'>
 
@@ -307,6 +327,184 @@ export class CheckpointService {
       this._refreshDocuments(windowId)
       return this._persistResult(windowId)
     })
+  }
+
+  /** Atomically transfers one document to a brand-new window, preserving recovery durability. */
+  detachDocumentToNewWindow(
+    sourceWindowId: string,
+    documentId: string,
+    targetTemplate: WindowSnapshot
+  ): Promise<DetachToNewWindowResult> {
+    const template = structuredClone(targetTemplate)
+    return this._enqueue(async(): Promise<DetachToNewWindowResult> => {
+      const candidate = this.getState()
+      const source = candidate.session.windows.find((window) => window.id === sourceWindowId)
+      if (
+        !source ||
+        !this._contexts.has(sourceWindowId) ||
+        source.documents.length <= 1 ||
+        this._contexts.has(template.id) ||
+        candidate.session.windows.some((window) => window.id === template.id) ||
+        this._saveQueues.has(documentId)
+      ) {
+        return { status: 'failed', reason: 'invalid-data' }
+      }
+      const docIndex = source.documents.findIndex((document) => document.id === documentId)
+      if (docIndex < 0) return { status: 'failed', reason: 'invalid-data' }
+
+      const [movedDocument] = source.documents.splice(docIndex, 1)
+      const now = this._now()
+      if (source.activeDocumentId === documentId) {
+        source.activeDocumentId =
+          source.documents[docIndex]?.id ??
+          source.documents[docIndex - 1]?.id ??
+          source.documents[0]?.id ??
+          null
+      }
+      source.updatedAtMs = now
+
+      const targetWindow = parseWindowSnapshot({
+        ...template,
+        updatedAtMs: now,
+        lastActivatedAtMs: now,
+        documents: [movedDocument],
+        activeDocumentId: movedDocument.id
+      })
+      if (!targetWindow || targetWindow.documents.length !== 1) {
+        return { status: 'failed', reason: 'invalid-data' }
+      }
+
+      candidate.session.windows.push(targetWindow)
+      candidate.session.lastWindow = null
+      candidate.session = activateSessionWindow(candidate.session, targetWindow.id, now)
+
+      const previous = this._documents.transferOwner(documentId, targetWindow.id)
+      try {
+        await this._persist(candidate)
+      } catch {
+        this._documents.restoreOwner(
+          documentId,
+          previous.previousOwnerWindowId,
+          previous.previousPending
+        )
+        return { status: 'failed', reason: 'storage-unavailable' }
+      }
+
+      await this._removeTransferredRecovery(
+        sourceWindowId,
+        documentId,
+        this._documents.revision(documentId),
+        now
+      )
+
+      const context = this._rotateContext(targetWindow.id)
+      const persistedWindow = this.getWindow(targetWindow.id) ?? targetWindow
+      return {
+        status: 'persisted',
+        context,
+        snapshot: persistedWindow,
+        document: this._documents.get(documentId),
+        markdown: this._documents.text(documentId),
+        contentRevision: this._documents.revision(documentId)
+      }
+    })
+  }
+
+  /** Atomically transfers one document from an open window into another existing open window. */
+  transferDocumentToWindow(
+    sourceWindowId: string,
+    documentId: string,
+    targetWindowId: string
+  ): Promise<TransferToWindowResult> {
+    return this._enqueue(async(): Promise<TransferToWindowResult> => {
+      if (sourceWindowId === targetWindowId) {
+        return { status: 'failed', reason: 'invalid-data' }
+      }
+      const candidate = this.getState()
+      const source = candidate.session.windows.find((window) => window.id === sourceWindowId)
+      const target = candidate.session.windows.find((window) => window.id === targetWindowId)
+      if (
+        !source ||
+        !target ||
+        !this._contexts.has(sourceWindowId) ||
+        !this._contexts.has(targetWindowId) ||
+        source.documents.length <= 1 ||
+        this._saveQueues.has(documentId) ||
+        target.documents.some((document) => document.id === documentId)
+      ) {
+        return { status: 'failed', reason: 'invalid-data' }
+      }
+      const docIndex = source.documents.findIndex((document) => document.id === documentId)
+      if (docIndex < 0) return { status: 'failed', reason: 'invalid-data' }
+
+      const [movedDocument] = source.documents.splice(docIndex, 1)
+      const now = this._now()
+      if (source.activeDocumentId === documentId) {
+        source.activeDocumentId =
+          source.documents[docIndex]?.id ??
+          source.documents[docIndex - 1]?.id ??
+          source.documents[0]?.id ??
+          null
+      }
+      source.updatedAtMs = now
+
+      target.documents.push(movedDocument)
+      target.activeDocumentId = movedDocument.id
+      target.updatedAtMs = now
+      target.lastActivatedAtMs = now
+      candidate.session = activateSessionWindow(candidate.session, target.id, now)
+
+      const previous = this._documents.transferOwner(documentId, targetWindowId)
+      try {
+        await this._persist(candidate)
+      } catch {
+        this._documents.restoreOwner(
+          documentId,
+          previous.previousOwnerWindowId,
+          previous.previousPending
+        )
+        return { status: 'failed', reason: 'storage-unavailable' }
+      }
+
+      await this._removeTransferredRecovery(
+        sourceWindowId,
+        documentId,
+        this._documents.revision(documentId),
+        now
+      )
+
+      return {
+        status: 'persisted',
+        document: this._documents.get(documentId),
+        markdown: this._documents.text(documentId),
+        contentRevision: this._documents.revision(documentId)
+      }
+    })
+  }
+
+  private async _removeTransferredRecovery(
+    sourceWindowId: string,
+    documentId: string,
+    contentRevision: number,
+    now: number
+  ): Promise<void> {
+    try {
+      await this._recovery.write({
+        schemaVersion: 1,
+        status: RecoveryStatus.DISCARDED,
+        ownerWindowId: sourceWindowId,
+        documentId,
+        contentRevision,
+        updatedAtMs: now
+      })
+      await this._recovery.remove(sourceWindowId, documentId)
+    } catch (error) {
+      try {
+        this._onCleanupError(error)
+      } catch {
+        // Reporting cannot invalidate a completed metadata commit.
+      }
+    }
   }
 
   // Close consent covers only these snapshots; concurrent edits cancel the entire group.
