@@ -308,6 +308,8 @@ export interface DetachDocumentOptions {
   useCursorPosition?: boolean
   /** Allow dropping onto another open editor window's tab bar to move the tab there. */
   allowMergeIntoExisting?: boolean
+  /** Allow spawning a new window when not dropped over another editor window (default: true). */
+  allowNewWindow?: boolean
 }
 
 export type DetachDocumentResult =

@@ -87,13 +87,15 @@ const tabDropContainer = ref<HTMLElement | null>(null)
 const isDropTarget = ref(false)
 useTabReorder(tabDropContainer, tabContainer, 'horizontal', {
   canDetach: () => tabs.value.length > 1,
+  canMerge: () => true,
   onDragHover: (active) => {
     window.electron.ipcRenderer.send('mt::tab-drag::hover', active)
   },
   onDetach: (tabId) => {
     editorStore.DETACH_TAB_TO_NEW_WINDOW(tabId, {
       useCursorPosition: true,
-      allowMergeIntoExisting: true
+      allowMergeIntoExisting: true,
+      allowNewWindow: tabs.value.length > 1
     })
   }
 })

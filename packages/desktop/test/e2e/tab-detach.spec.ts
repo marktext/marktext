@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import * as path from 'node:path'
 import type { ElectronApplication, Page } from 'playwright'
 import {
   getMarkdownContent,
+  launchElectron,
   launchWithMarkdown,
   placeCaretInEditor,
   sendIpcToRenderer,
@@ -13,7 +17,11 @@ const tabSelector = '.tabs-container > li'
 const callDetachAction = (
   page: Page,
   tabId: string,
-  options?: { useCursorPosition?: boolean; allowMergeIntoExisting?: boolean }
+  options?: {
+    useCursorPosition?: boolean
+    allowMergeIntoExisting?: boolean
+    allowNewWindow?: boolean
+  }
 ): Promise<boolean> =>
   page.evaluate(
     ({ id, opts }) => {
@@ -125,6 +133,108 @@ test.describe('Detach tab to new window', () => {
         .toContain('# Tab Two')
     } finally {
       await app.close()
+    }
+  })
+
+  test('re-merges a single-tab detached window back into the original window and closes the empty window', async() => {
+    const launched = await launchWithMarkdown('# Primary Tab\n', {
+      windowLayout: { showTabBar: true },
+      preferences: { language: 'en' }
+    })
+    const app: ElectronApplication = launched.app
+    const page: Page = launched.page
+    try {
+      await sendIpcToRenderer(app, 'mt::new-untitled-tab', true, '')
+      await expect(page.locator(tabSelector)).toHaveCount(2)
+      await placeCaretInEditor(page)
+      await typeIntoEditor(page, 'Round-trip unsaved draft')
+      await expect.poll(() => getMarkdownContent(page, app)).toContain('Round-trip unsaved draft')
+
+      const [, secondTabId] = await readTabIds(page)
+      const newWindowPromise = app.waitForEvent('window')
+      await callDetachAction(page, secondTabId)
+      const detachedPage = await newWindowPromise
+      await detachedPage.waitForLoadState('domcontentloaded')
+      await expect(detachedPage.locator(tabSelector)).toHaveCount(1)
+      await expect(page.locator(tabSelector)).toHaveCount(1)
+
+      // Simulate cursor positioned over window 1's tab bar when dropping window 2's sole tab.
+      await app.evaluate(({ BrowserWindow, screen }) => {
+        const [win1] = BrowserWindow.getAllWindows()
+        const bounds = win1.getBounds()
+        const dropPoint = { x: bounds.x + 120, y: bounds.y + 40 }
+        ;(screen as unknown as { getCursorScreenPoint: () => { x: number; y: number } }).getCursorScreenPoint =
+          () => dropPoint
+      })
+
+      const [detachedTabId] = await readTabIds(detachedPage)
+      await callDetachAction(detachedPage, detachedTabId, {
+        useCursorPosition: true,
+        allowMergeIntoExisting: true,
+        allowNewWindow: false
+      })
+
+      await expect.poll(() => app.windows().length, { timeout: 10000 }).toBe(1)
+      await expect(page.locator(tabSelector)).toHaveCount(2)
+      await expect
+        .poll(() => getMarkdownContent(page, app), { timeout: 10000 })
+        .toContain('Round-trip unsaved draft')
+    } finally {
+      await app.close()
+    }
+  })
+
+  test('restores saved tab bar visibility and window bounds when launching with an explicit Markdown file (#6161)', async() => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'marktext-6161-'))
+    const userDataDir = mkdtempSync(path.join(tmpdir(), 'marktext-6161-user-'))
+    const firstFile = path.join(dir, 'first.md')
+    const secondFile = path.join(dir, 'second.md')
+    writeFileSync(firstFile, '# First\n')
+    writeFileSync(secondFile, '# Second\n')
+
+    try {
+      const firstRun = await launchElectron([], {
+        userDataDir,
+        windowLayout: { showTabBar: true },
+        preferences: {
+          language: 'en',
+          restoreLayoutState: true,
+          openFilesInNewWindow: false
+        }
+      })
+      try {
+        await firstRun.app.evaluate(({ BrowserWindow }) => {
+          const win = BrowserWindow.getAllWindows()[0]
+          win.setBounds({ x: 140, y: 120, width: 960, height: 680 })
+        })
+        await firstRun.page.waitForTimeout(350)
+        await expect(firstRun.page.locator('.editor-tabs')).toBeVisible()
+      } finally {
+        await firstRun.app.close()
+      }
+
+      const secondRun = await launchElectron([secondFile], {
+        userDataDir,
+        preferences: {
+          language: 'en',
+          restoreLayoutState: true,
+          openFilesInNewWindow: false
+        }
+      })
+      try {
+        await expect(secondRun.page.locator('.editor-tabs')).toBeVisible()
+        await expect(secondRun.page.locator(tabSelector)).toHaveCount(1)
+        const bounds = await secondRun.app.evaluate(({ BrowserWindow }) =>
+          BrowserWindow.getAllWindows()[0].getBounds()
+        )
+        expect(bounds.width).toBe(960)
+        expect(bounds.height).toBe(680)
+      } finally {
+        await secondRun.app.close()
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+      rmSync(userDataDir, { recursive: true, force: true })
     }
   })
 })

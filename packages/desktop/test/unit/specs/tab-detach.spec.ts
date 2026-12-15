@@ -7,7 +7,11 @@ import { join } from 'node:path'
 import { CheckpointService } from '../../../src/main/applicationState/checkpointService'
 import { DocumentRegistry } from '../../../src/main/applicationState/documentRegistry'
 import { ApplicationStateStore, RecoveryStore } from '../../../src/main/applicationState/storage'
-import { createFileLocation, createStateId } from '../../../src/main/applicationState/identity'
+import {
+  createFileLocation,
+  createStateId,
+  createWorkspaceDescriptor
+} from '../../../src/main/applicationState/identity'
 import { contentSha256 } from 'common/filesystem'
 import { applicationState, dirtyRecord, windowSnapshot } from '../fixtures/startupState'
 import type { DocumentSnapshot, WindowSnapshot } from '../../../src/shared/types/applicationState'
@@ -212,6 +216,7 @@ describe('CheckpointService tab detach & cross-window transfer', () => {
     if (transferred.status !== 'persisted') return
 
     expect(transferred.markdown).toBe('Unsaved draft body')
+    expect(transferred.sourceWindowClosed).toBe(false)
     expect(f.service.getWindow(f.winA.id)?.documents.map((d) => d.id)).toEqual([f.docA1.id])
     expect(f.service.getWindow(winB.id)?.documents.map((d) => d.id)).toEqual([docB1.id, f.docA2.id])
     expect(f.service.getWindow(winB.id)?.activeDocumentId).toBe(f.docA2.id)
@@ -225,5 +230,71 @@ describe('CheckpointService tab detach & cross-window transfer', () => {
         markdown: 'Unsaved draft body'
       }
     ])
+  })
+
+  it('re-merges the sole tab of a detached window into another window and closes the empty window', async() => {
+    const f = await createSetup()
+    const detachedTemplate: WindowSnapshot = {
+      ...windowSnapshot(),
+      workspace: null,
+      documents: [],
+      activeDocumentId: null
+    }
+    const detached = await f.service.detachDocumentToNewWindow(
+      f.winA.id,
+      f.docA2.id,
+      detachedTemplate
+    )
+    expect(detached.status).toBe('persisted')
+    if (detached.status !== 'persisted') return
+    expect(f.service.getState().session.windows).toHaveLength(2)
+
+    const remerged = await f.service.transferDocumentToWindow(
+      detached.snapshot.id,
+      f.docA2.id,
+      f.winA.id
+    )
+    expect(remerged.status).toBe('persisted')
+    if (remerged.status !== 'persisted') return
+
+    expect(remerged.sourceWindowClosed).toBe(true)
+    expect(remerged.markdown).toBe('Unsaved draft body')
+    expect(f.service.getState().session.windows).toHaveLength(1)
+    expect(f.service.getWindow(detached.snapshot.id)).toBeNull()
+    expect(f.service.getWindow(f.winA.id)?.documents.map((d) => d.id)).toEqual([
+      f.docA1.id,
+      f.docA2.id
+    ])
+    expect(f.service.getWindow(f.winA.id)?.activeDocumentId).toBe(f.docA2.id)
+    expect(await new RecoveryStore(f.directory).readWindow(detached.snapshot.id)).toEqual([])
+    expect(await new RecoveryStore(f.directory).readWindow(f.winA.id)).toMatchObject([
+      {
+        status: 'dirty',
+        ownerWindowId: f.winA.id,
+        documentId: f.docA2.id,
+        markdown: 'Unsaved draft body'
+      }
+    ])
+  })
+
+  it('keeps a workspace window open when its last tab is transferred to another window', async() => {
+    const f = await createSetup()
+    const winB = windowSnapshot()
+    winB.workspace = createWorkspaceDescriptor([f.directory])
+    const docB1 = createFileDocument(f.directory, 'workspace-file.md', '# Workspace\n')
+    winB.documents = [docB1]
+    winB.activeDocumentId = docB1.id
+    const ctxB = await f.service.attachWindow(winB, [
+      { documentId: docB1.id, markdown: '# Workspace\n' }
+    ])
+    await f.service.flush(winB.id, ctxB.contextToken)
+
+    const moved = await f.service.transferDocumentToWindow(winB.id, docB1.id, f.winA.id)
+    expect(moved.status).toBe('persisted')
+    if (moved.status !== 'persisted') return
+
+    expect(moved.sourceWindowClosed).toBe(false)
+    expect(f.service.getWindow(winB.id)?.documents).toEqual([])
+    expect(f.service.getWindow(f.winA.id)?.documents.map((d) => d.id)).toContain(docB1.id)
   })
 })

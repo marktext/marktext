@@ -746,7 +746,7 @@ export const useEditorStore = defineStore('editor', {
     },
 
     DETACH_TAB_TO_NEW_WINDOW(tabId: string, options?: DetachDocumentOptions): void {
-      if (this.tabs.length <= 1) return
+      if (this.tabs.length <= 1 && !options?.allowMergeIntoExisting) return
       const target = this.tabs.find((file) => file.id === tabId)
       const session = getSessionActions()
       if (target && session?.detach) void session.detach(target.id, options).catch(console.error)

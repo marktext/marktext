@@ -226,4 +226,41 @@ describe('useTabReorder drag-to-detach', () => {
     expect(onDetach).not.toHaveBeenCalled()
     wrapper.unmount()
   })
+
+  it('allows dragging a single tab for cross-window merge when canMerge is true', async() => {
+    const onDetach = vi.fn()
+    const onDragHover = vi.fn()
+    const wrapper = await mountTabStrip({
+      canDetach: () => false,
+      canMerge: () => true,
+      onDetach,
+      onDragHover,
+      detachThresholdPx: 48
+    })
+
+    const firstTab = wrapper.root.querySelector('li[data-id="tab-1"]') as HTMLElement
+    mockRect(firstTab, { left: 0, top: 0, right: 100, bottom: 28 })
+
+    firstTab.dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true, button: 0, buttons: 1, which: 1, clientX: 50, clientY: 14 })
+    )
+    document.documentElement.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, buttons: 1, clientX: 50, clientY: 30 })
+    )
+    document.documentElement.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, buttons: 1, clientX: -120, clientY: 14 })
+    )
+
+    const mirror = document.querySelector('.gu-mirror')
+    expect(mirror?.classList.contains('gu-mirror--detach-ready')).toBe(false)
+    expect(onDragHover).toHaveBeenCalledWith(true)
+
+    document.documentElement.dispatchEvent(
+      new MouseEvent('mouseup', { bubbles: true, clientX: -120, clientY: 14 })
+    )
+
+    expect(onDetach).toHaveBeenCalledExactlyOnceWith('tab-1')
+    expect(onDragHover).toHaveBeenLastCalledWith(false)
+    wrapper.unmount()
+  })
 })

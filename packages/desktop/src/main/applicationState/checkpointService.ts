@@ -62,6 +62,7 @@ export type TransferToWindowResult =
     document: DocumentSnapshot
     markdown: string
     contentRevision: number
+    sourceWindowClosed: boolean
   }
   | { status: 'failed'; reason: 'invalid-data' | 'storage-unavailable' }
 
@@ -428,7 +429,7 @@ export class CheckpointService {
         !target ||
         !this._contexts.has(sourceWindowId) ||
         !this._contexts.has(targetWindowId) ||
-        source.documents.length <= 1 ||
+        source.documents.length === 0 ||
         this._saveQueues.has(documentId) ||
         target.documents.some((document) => document.id === documentId)
       ) {
@@ -452,6 +453,11 @@ export class CheckpointService {
       target.activeDocumentId = movedDocument.id
       target.updatedAtMs = now
       target.lastActivatedAtMs = now
+
+      const closeSourceWindow = source.documents.length === 0 && source.workspace === null
+      if (closeSourceWindow) {
+        candidate.session = closeSessionWindow(candidate.session, sourceWindowId)
+      }
       candidate.session = activateSessionWindow(candidate.session, target.id, now)
 
       const previous = this._documents.transferOwner(documentId, targetWindowId)
@@ -473,11 +479,17 @@ export class CheckpointService {
         now
       )
 
+      if (closeSourceWindow) {
+        this._documents.releaseWindow(sourceWindowId)
+        this._contexts.delete(sourceWindowId)
+      }
+
       return {
         status: 'persisted',
         document: this._documents.get(documentId),
         markdown: this._documents.text(documentId),
-        contentRevision: this._documents.revision(documentId)
+        contentRevision: this._documents.revision(documentId),
+        sourceWindowClosed: closeSourceWindow
       }
     })
   }

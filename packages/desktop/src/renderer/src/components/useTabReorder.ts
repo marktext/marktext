@@ -16,6 +16,7 @@ const HOVER_THROTTLE_MS = 50
 
 export interface TabReorderOptions {
   canDetach?: () => boolean
+  canMerge?: () => boolean
   onDetach?: (tabId: string) => void
   onDragHover?: (active: boolean) => void
   detachThresholdPx?: number
@@ -99,7 +100,9 @@ export const useTabReorder = (
     }
 
     const updateDetachState = (clientX: number, clientY: number): void => {
-      if (!options?.onDetach || (options.canDetach && !options.canDetach())) {
+      const canNewWindow = options?.canDetach ? options.canDetach() : true
+      const canMergeWindow = options?.canMerge ? options.canMerge() : false
+      if (!options?.onDetach || (!canNewWindow && !canMergeWindow)) {
         detachReady = false
         setMirrorDetachStyle(false)
         emitHover(false)
@@ -113,7 +116,7 @@ export const useTabReorder = (
           ? clientY > rect.bottom + detachThreshold || clientY < rect.top - detachThreshold
           : clientX > rect.right + detachThreshold || clientX < rect.left - detachThreshold
       detachReady = outsideViewport || outsideStrip
-      setMirrorDetachStyle(detachReady)
+      setMirrorDetachStyle(detachReady && canNewWindow)
       emitHover(detachReady)
     }
 
@@ -178,12 +181,14 @@ export const useTabReorder = (
       })
       .on('shadow', animateReorder)
       .on('cancel', (element, _container, source) => {
+        const canNewWindow = options?.canDetach ? options.canDetach() : true
+        const canMergeWindow = options?.canMerge ? options.canMerge() : false
         const shouldDetach =
           !canceledByEscapeOrBlur &&
           detachReady &&
           !!draggedTabId &&
           !!options?.onDetach &&
-          (options.canDetach ? options.canDetach() : true)
+          (canNewWindow || canMergeWindow)
         const tabIdToDetach = draggedTabId
         restoreDomOrder(element, source)
         if (shouldDetach && tabIdToDetach) {

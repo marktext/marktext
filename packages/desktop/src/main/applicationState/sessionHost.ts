@@ -14,7 +14,7 @@ import { documentWrites } from '../filesystem/documentWrites'
 import { createDefaultLayout } from '@shared/applicationState/defaults'
 import { RecoveryStatus, SessionLifecycle } from '@shared/types/applicationState'
 import { StartupAction } from '@shared/types/preferences'
-import { activateSessionWindow } from '@shared/applicationState/session'
+import { activateSessionWindow, getActiveSessionWindow } from '@shared/applicationState/session'
 import {
   buildWorkspacePlan,
   buildStartupPlan,
@@ -65,7 +65,7 @@ const displays = () =>
 const primary = () => String(screen.getPrimaryDisplay().id)
 
 // Covers custom or native title bar + tab strip at the top of an editor window.
-const TAB_DROP_ZONE_HEIGHT = 96
+const TAB_DROP_ZONE_HEIGHT = 140
 const DETACH_WINDOW_OFFSET_PX = 36
 const DETACH_CURSOR_OFFSET_X = 120
 const DETACH_CURSOR_OFFSET_Y = 24
@@ -122,22 +122,7 @@ export class SessionHost {
       },
       commit: (snapshots, windowId) => this._owner().closeWindows(snapshots, windowId),
       destroy: async(id) => {
-        const editor = this._editors.get(id)
-        if (!editor) return
-        if (editor.id !== null) this._accessor.menu.removeWindowMenu(editor.id)
-        editor.destroy()
-        this._editors.delete(id)
-        this._contexts.delete(id)
-        this._readyRenderers.delete(id)
-        this._statuses.delete(id)
-        this._geometryWriters.get(id)?.cancel()
-        this._geometryWriters.delete(id)
-        this._windowOperations.delete(id)
-        this._checkpointQueues.delete(id)
-        this._previews.delete(id)
-        this._previewRequests.delete(id)
-        this._untitledNumbers.delete(id)
-        if (this._highlightedDropWindowId === id) this._highlightedDropWindowId = null
+        this._destroyEditorWindow(id)
       }
     })
     this._registerIpc()
@@ -163,6 +148,25 @@ export class SessionHost {
 
   setWindowFactory(factory: (prepared: PreparedSessionWindow) => EditorWindow): void {
     this._windowFactory = factory
+  }
+
+  private _destroyEditorWindow(id: string): void {
+    const editor = this._editors.get(id)
+    if (!editor) return
+    if (editor.id !== null) this._accessor.menu.removeWindowMenu(editor.id)
+    editor.destroy()
+    this._editors.delete(id)
+    this._contexts.delete(id)
+    this._readyRenderers.delete(id)
+    this._statuses.delete(id)
+    this._geometryWriters.get(id)?.cancel()
+    this._geometryWriters.delete(id)
+    this._windowOperations.delete(id)
+    this._checkpointQueues.delete(id)
+    this._previews.delete(id)
+    this._previewRequests.delete(id)
+    this._untitledNumbers.delete(id)
+    if (this._highlightedDropWindowId === id) this._highlightedDropWindowId = null
   }
 
   private _owner(): CheckpointService {
@@ -316,8 +320,17 @@ export class SessionHost {
     }
     const plans = buildStartupPlan({ ...input, recoveryRecords: records })
     const prepared: PreparedSessionWindow[] = []
+    let appliedExplicitGeometry = false
     for (const plan of plans) {
-      const window = await this._preparePlan(plan, paths, plan.kind === 'restore' ? records.get(plan.snapshot.id) : undefined)
+      const restoreExplicitGeometry = !forceNewWindow && !appliedExplicitGeometry
+      const window = await this._preparePlan(
+        plan,
+        paths,
+        plan.kind === 'restore' ? records.get(plan.snapshot.id) : undefined,
+        previous,
+        restoreExplicitGeometry
+      )
+      if (plan.kind === 'explicit' && window.restoreGeometry) appliedExplicitGeometry = true
       if (window.openable) prepared.push(window)
     }
     if (!prepared.length) prepared.push(await this.prepareNewWindow(null, [], []))
@@ -351,7 +364,9 @@ export class SessionHost {
   private async _preparePlan(
     plan: StartupWindowPlan,
     paths: StartupPath[],
-    records: readonly RecoveryRecord[] = []
+    records: readonly RecoveryRecord[] = [],
+    previous?: ApplicationState,
+    restoreExplicitGeometry = false
   ): Promise<PreparedSessionWindow> {
     if (plan.kind === 'explicit') {
       const folders = plan.targets.flatMap((target) =>
@@ -365,6 +380,20 @@ export class SessionHost {
       const prepared = workspace
         ? await this._prepareExplicitWorkspace(workspace, files, options)
         : await this.prepareNewWindow(null, files, [], options)
+      if (previous && this._accessor.preferences.getAll().restoreLayoutState) {
+        const previousWindow = previous.session.windows.length
+          ? getActiveSessionWindow(previous.session.windows, previous.session.activeWindowId)
+          : previous.session.lastWindow
+        if (!workspace) {
+          const rememberedLayout =
+            previous.recentEmptyWindowLayout?.layout ?? previousWindow?.layout
+          if (rememberedLayout) prepared.snapshot.layout = structuredClone(rememberedLayout)
+        }
+        if (restoreExplicitGeometry && previousWindow?.geometry) {
+          prepared.snapshot.geometry = structuredClone(previousWindow.geometry)
+          prepared.restoreGeometry = true
+        }
+      }
       prepared.rememberPaths = [...folders, ...files]
       return prepared
     }
@@ -1406,6 +1435,9 @@ export class SessionHost {
     if (targetEditor?.sessionStateId) {
       return this._moveDocumentToExistingWindow(sourceWindowId, documentId, targetEditor)
     }
+    if (options.allowNewWindow === false) {
+      return { status: 'canceled', reason: 'single-tab' }
+    }
     return this._detachDocumentToNewWindow(sourceWindowId, documentId, cursor)
   }
 
@@ -1428,9 +1460,6 @@ export class SessionHost {
         await this._owner().settlePendingSaves([documentId])
         const sourceSnapshot = await this._requestCheckpoint(sourceWindowId)
         const targetSnapshot = await this._requestCheckpoint(targetWindowId)
-        if (sourceSnapshot.documents.length <= 1) {
-          return { status: 'canceled', reason: 'single-tab' }
-        }
         const doc = sourceSnapshot.documents.find((entry) => entry.id === documentId)
         if (!doc) return { status: 'canceled', reason: 'not-found' }
 
@@ -1445,7 +1474,20 @@ export class SessionHost {
             if (ended.status !== 'persisted') {
               return { status: 'failed', reason: ended.reason }
             }
-            this._native(targetWindowId).webContents.send(
+            const latestSource = this._owner().getWindow(sourceWindowId)
+            if (
+              latestSource &&
+              latestSource.documents.length === 0 &&
+              latestSource.workspace === null
+            ) {
+              const closed = await this._owner().closeWindows([latestSource], sourceWindowId)
+              if (closed) this._destroyEditorWindow(sourceWindowId)
+            }
+            const targetNative = this._native(targetWindowId)
+            if (!targetSnapshot.layout.tabBar.visible) {
+              targetNative.webContents.send('mt::set-view-layout', { showTabBar: true })
+            }
+            targetNative.webContents.send(
               'mt::switch-tab-by-file_path',
               duplicate.resource.location.path,
               {}
@@ -1499,13 +1541,20 @@ export class SessionHost {
             documentId,
             transferred.document.readOnly
           )
-          this._native(sourceWindowId).webContents.send('mt::state::documents-ended', [documentId])
+          if (!targetSnapshot.layout.tabBar.visible) {
+            targetNative.webContents.send('mt::set-view-layout', { showTabBar: true })
+          }
           targetNative.webContents.send('mt::state::document-opened', {
             document: transferred.document,
             markdown: transferred.markdown,
             contentRevision: transferred.contentRevision,
             selected: true
           } satisfies ManagedDocumentPayload)
+          if (transferred.sourceWindowClosed) {
+            this._destroyEditorWindow(sourceWindowId)
+          } else {
+            this._native(sourceWindowId).webContents.send('mt::state::documents-ended', [documentId])
+          }
           targetEditor.bringToFront()
           return { status: 'detached', targetWindowId, mode: 'existing-window' }
         })
