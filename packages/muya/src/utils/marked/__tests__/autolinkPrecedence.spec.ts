@@ -27,7 +27,8 @@ describe('gfm autolink precedence over emphasis', () => {
         it(`${name}: retains GFM URL boundaries in footnote bodies`, () => {
             const root = document.createElement('div');
             root.innerHTML = render(`reference[^r]\n\n[^r]: **${URL}**text`, { footnote: true });
-            expect(root.querySelector('.footnote-block a')?.getAttribute('href')).toBe(`${URL}**text`);
+            // Clipboard renders the note in place; export moves it to the endnotes section.
+            expect(root.querySelector('.footnote-block a, .footnotes li a')?.getAttribute('href')).toBe(`${URL}**text`);
         });
     }
 

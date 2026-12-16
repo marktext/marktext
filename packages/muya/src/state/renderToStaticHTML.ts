@@ -1,6 +1,5 @@
 import { getHighlightHtml } from '../utils/marked';
 import { sanitizeExportHtml } from '../utils/sanitizeExportHtml';
-import { transformFootnotes } from './transformFootnotes';
 
 export interface IRenderToStaticHTMLOptions {
     footnote?: boolean;
@@ -46,10 +45,8 @@ export function renderToStaticHTML(
     if (!markdown)
         return '';
 
-    const footnote = options.footnote ?? false;
-
-    let html = getHighlightHtml(markdown, {
-        footnote,
+    const html = getHighlightHtml(markdown, {
+        footnote: options.footnote ?? false,
         texMathDollars: options.texMathDollars ?? true,
         texMathGfm: options.texMathGfm ?? false,
         texMathSingleBackslash: options.texMathSingleBackslash ?? false,
@@ -63,10 +60,6 @@ export function renderToStaticHTML(
         githubAlerts: options.githubAlerts ?? false,
         fancyLists: options.fancyLists ?? false,
     });
-
-    // Transform footnotes before DOMPurify strips their data-identifier markers.
-    if (footnote)
-        html = transformFootnotes(html);
 
     if (options.sanitize === false)
         return html;

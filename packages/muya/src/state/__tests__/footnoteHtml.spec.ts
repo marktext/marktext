@@ -115,6 +115,13 @@ describe('renderToStaticHTML — footnote backref list (PR-8c)', () => {
         expect(html).not.toMatch(/<section class="footnotes">/);
     });
 
+    it('keeps a `[^x]` in image alt text literal and does not number it', () => {
+        const html = renderToStaticHTML('![pic[^1]](x.png) then[^1]\n\n[^1]: the note', PROFILE);
+
+        expect(html).toContain('alt="pic[^1]"');
+        expect(html).toMatch(/then<sup class="footnote-ref"><a href="#fn-1" id="fnref-1">1<\/a><\/sup>/);
+    });
+
     it('does not transform a literal `[^x]` that sits inside a code span', () => {
         const html = renderToStaticHTML('foo `[^1]` bar.\n\n[^1]: the note', PROFILE);
 
