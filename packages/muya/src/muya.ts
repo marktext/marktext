@@ -25,6 +25,7 @@ import { attachReadingEvents, prepareReadingLinks } from './editor/readOnly';
 import EventCenter from './event/index';
 import I18n from './i18n/index';
 import { selectedReadingText } from './inline/readingText';
+import { previewSelectionText } from './search/previewText';
 
 import {
     injectSentinels,
@@ -683,6 +684,10 @@ export class Muya {
 
     /** Find uses one block at a time, in the coordinate space of the current view. */
     getSearchSelection(): string {
+        // A selection in an HTML preview is not tracked as a text selection.
+        const previewText = this.isReadOnly ? previewSelectionText(this.domNode, document.getSelection()) : '';
+        if (previewText)
+            return previewText;
         const selection = this.editor.selection.getTextSelection();
         if (!selection || selection.isCollapsed || !selection.isSelectionInSameBlock)
             return '';
