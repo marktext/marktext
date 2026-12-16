@@ -19,6 +19,8 @@ export interface MenuTemplateItem {
 
 export type MenuTemplate = MenuTemplateItem[]
 
+// CSS pixels relative to the renderer viewport; main converts to window DIPs
+// using the sender webContents zoom factor before calling Menu.popup.
 export interface MenuPopupPosition {
   x: number
   y: number

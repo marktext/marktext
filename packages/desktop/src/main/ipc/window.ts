@@ -12,6 +12,28 @@ import type { MenuTemplate, MenuTemplateItem, MenuPopupPosition } from '@shared/
 const windowFromEvent = (event: IpcMainEvent): BrowserWindow | null =>
   BrowserWindow.fromWebContents(event.sender)
 
+// Renderer callers report CSS viewport pixels, while Electron's Menu.popup expects
+// integer window-content DIPs. Scale by the sender's zoom factor and round so
+// zoomed menus open under the pointer and fractional inputs (e.g. DOMRect) do not throw.
+export const toPopupCoordinates = (
+  position: MenuPopupPosition | undefined,
+  zoomFactor: number
+): Partial<MenuPopupPosition> => {
+  if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.y)) {
+    return {}
+  }
+  const scale = Number.isFinite(zoomFactor) && zoomFactor > 0 ? zoomFactor : 1
+  // Adding 0 normalizes -0 to +0 so V8's IsInt32 check in Menu.popup accepts it.
+  const x = Math.round(position.x * scale) + 0
+  const y = Math.round(position.y * scale) + 0
+  // Menu.popup rejects non-int32 numbers; omit out-of-range coordinates so Electron
+  // falls back to the cursor position instead of throwing.
+  if ((x | 0) !== x || (y | 0) !== y) {
+    return {}
+  }
+  return { x, y }
+}
+
 interface PopupEntry {
   sender: WebContents
 }
@@ -97,10 +119,11 @@ export const registerWindowHandlers = (): void => {
     popups.set(win.id, { sender: event.sender })
     try {
       const menu = buildMenu(template, win.id)
+      const { x, y } = toPopupCoordinates(position, event.sender.getZoomFactor())
       menu.popup({
         window: win,
-        x: position?.x,
-        y: position?.y,
+        x,
+        y,
         callback: () => {
           popups.delete(win.id)
           try {
@@ -122,7 +145,8 @@ export const registerWindowHandlers = (): void => {
     try {
       const appMenu = Menu.getApplicationMenu()
       if (!appMenu) return
-      appMenu.popup({ window: win, x: position?.x, y: position?.y })
+      const { x, y } = toPopupCoordinates(position, event.sender.getZoomFactor())
+      appMenu.popup({ window: win, x, y })
     } catch (err) {
       log.error('application menu popup failed:', err)
     }
