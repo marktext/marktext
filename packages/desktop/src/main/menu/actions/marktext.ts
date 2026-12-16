@@ -10,7 +10,8 @@ let win: BrowserWindow | null = null
 autoUpdater.autoDownload = false
 
 autoUpdater.on('error', (error: Error) => {
-  if (win) {
+  runningUpdate = false
+  if (win && !win.isDestroyed()) {
     // Preserve the JS behavior: it tolerated `null` here; the typed event
     // shape doesn't, but the same defensive code below stays in place.
     const err = error as Error | null
@@ -73,7 +74,8 @@ export const checkUpdates = (browserWindow: BrowserWindow | null): void => {
   if (!runningUpdate) {
     runningUpdate = true
     win = browserWindow
-    autoUpdater.checkForUpdates()
+    // electron-updater reports the same failure through 'error' before rejecting.
+    void autoUpdater.checkForUpdates().catch(() => {})
   }
 }
 
