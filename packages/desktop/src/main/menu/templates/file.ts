@@ -6,8 +6,7 @@ import { t } from '../../i18n'
 import type Keybindings from '../../keyboard/shortcutHandler'
 import type Preference from '../../preferences'
 import { PANDOC_EXPORT_FORMATS } from '../../utils/pandoc'
-
-const MENU_RECENT_DOCUMENTS_LIMIT = 12
+import { MENU_RECENT_DOCUMENTS_LIMIT } from '../recentDocuments'
 
 export default function(
   keybindings: Keybindings,

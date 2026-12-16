@@ -52,6 +52,7 @@ const failed = (): PersistResult => ({ status: 'failed', reason: 'storage-unavai
 /** Serializes all application metadata changes; disk saves run outside the checkpoint queue. */
 export class CheckpointService {
   private _state: ApplicationState
+  private _statePersisted = false
   private readonly _documents = new DocumentRegistry()
   private readonly _contexts = new Map<string, RendererContext>()
   private readonly _saveQueues = new Map<string, Promise<unknown>>()
@@ -129,6 +130,7 @@ export class CheckpointService {
         if (!body) throw new Error('Missing document content')
         this._documents.register(parsed.id, document, body.markdown, body)
       }
+      this._statePersisted = false
       const index = this._state.session.windows.findIndex((entry) => entry.id === parsed.id)
       if (index < 0) this._state.session.windows.push(parsed)
       else this._state.session.windows[index] = parsed
@@ -248,6 +250,8 @@ export class CheckpointService {
       const context = this._contexts.get(windowId)
       if (!this.getWindow(windowId) || !context || context.token !== token)
         return { status: 'failed', reason: 'stale-context' }
+      // Geometry, binding and the renderer may flush the same revision during startup.
+      if (this._statePersisted) return this._receipt(windowId)
       return this._persistResult(windowId)
     })
   }
@@ -271,6 +275,7 @@ export class CheckpointService {
   private _replaceWindow(snapshot: WindowSnapshot): void {
     const index = this._state.session.windows.findIndex((window) => window.id === snapshot.id)
     if (index < 0) throw new Error('Unknown window')
+    this._statePersisted = false
     this._state.session.windows[index] = snapshot
   }
 
@@ -597,6 +602,7 @@ export class CheckpointService {
     isCurrent?: () => boolean
   ): Promise<void> {
     if (isCurrent && !isCurrent()) throw new StaleCloseError('Close preparation changed')
+    this._statePersisted = false
     const recordsById = new Map(
       this._documents.pendingRecords(this._now()).map((record) => [record.documentId, record])
     )
@@ -658,5 +664,6 @@ export class CheckpointService {
     this._state = next
     for (const record of ended) this._documents.discard(record.documentId)
     for (const record of completedRecords) this._documents.settle(record)
+    this._statePersisted = completedRecords.length === records.length
   }
 }

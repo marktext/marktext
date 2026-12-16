@@ -34,6 +34,15 @@ describe('RecentDocumentsStore', () => {
     fs.rmSync(tempDir, { recursive: true, force: true })
   })
 
+  it('fills the menu from available paths without pruning or capping the stored history', async() => {
+    const store = new RecentDocumentsStore(storagePath)
+    const files = Array.from({ length: 16 }, (_, index) => makeFile(`note-${index}.md`))
+    const paths = [path.join(tempDir, 'offline', 'a.md'), files[0], ...files]
+    fs.writeFileSync(storagePath, JSON.stringify(paths))
+    expect(await store.menuPaths()).toEqual(files.slice(0, 12))
+    expect(JSON.parse(fs.readFileSync(storagePath, 'utf8'))).toEqual(paths)
+  })
+
   it('keeps every entry without a fixed limit', () => {
     const store = new RecentDocumentsStore(storagePath)
     const files = Array.from({ length: 20 }, (_, i) => makeFile(`file-${i}.md`))

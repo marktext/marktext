@@ -7,6 +7,8 @@ import { relocateResourcePath, type ResourceMove } from 'common/filesystem/resou
 
 export type { RecentDocument }
 
+export const MENU_RECENT_DOCUMENTS_LIMIT = 12
+
 const VOLUME_CONTAINERS = ['/Volumes', '/media', '/run/media', '/mnt']
 
 export const isVolumeRootPath = (pathname: string): boolean => {
@@ -30,21 +32,22 @@ export class RecentDocumentsStore {
     return documents
   }
 
-  add(pathname: string): RecentDocument[] {
-    const { documents, keptPaths } = this._prune()
+  add(pathname: string): void {
+    const paths = this._readPaths()
+    if (paths[0] !== pathname)
+      this._writePaths([pathname, ...paths.filter(entry => entry !== pathname)])
+  }
 
-    if (keptPaths[0] !== pathname) {
-      const paths = [pathname, ...keptPaths.filter((documentPath) => documentPath !== pathname)]
-      this._writePaths(paths)
+  async menuPaths(): Promise<string[]> {
+    const paths = [...new Set(this._readPaths().filter(Boolean))]
+    const visible: string[] = []
+    // Probe only enough paths to fill the menu. Search still has the full history.
+    for (const pathname of paths) {
+      const stat = await fs.promises.stat(pathname).catch(() => null)
+      if (stat?.isFile() || stat?.isDirectory()) visible.push(pathname)
+      if (visible.length === MENU_RECENT_DOCUMENTS_LIMIT) break
     }
-
-    if (isFile2(pathname)) {
-      return [{ pathname, isDirectory: false }, ...documents.filter((document) => document.pathname !== pathname)]
-    }
-    if (isDirectory2(pathname)) {
-      return [{ pathname, isDirectory: true }, ...documents.filter((document) => document.pathname !== pathname)]
-    }
-    return documents
+    return visible
   }
 
   remove(pathname: string): RecentDocument[] {
