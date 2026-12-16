@@ -132,6 +132,16 @@ class TableRectSelection {
             this.selectTable(table);
     }
 
+    /** Turns a single-cell rectangle back into a text selection over that cell's content. */
+    selectCellText(): void {
+        const content = this._anchor?.cell.firstContentInDescendant();
+        if (!content)
+            return;
+
+        this.clear();
+        content.setCursor(0, content.text.length, true);
+    }
+
     selectSingleCell(cell: TableBodyCell): void {
         this.clear();
 
