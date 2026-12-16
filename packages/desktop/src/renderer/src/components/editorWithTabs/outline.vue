@@ -392,7 +392,9 @@ onBeforeUnmount(() => {
 .is-right .outline-body {
   left: auto;
   right: 0;
-  transform: translateX(8px);
+  /* Slide inward: a positive offset would overflow past the window's right
+     edge and create a horizontal scrollbar (negative overflow does not). */
+  transform: translateX(-8px);
 }
 .is-visible .outline-body {
   opacity: 1;
