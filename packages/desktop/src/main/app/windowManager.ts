@@ -236,7 +236,10 @@ class WindowManager extends TypedEmitter<WindowManagerEvents> {
         } else {
           const len = filePathScores.length
           for (let i = 0; i < len; ++i) {
-            if (filePathScores[i].score !== -1 && filePathScores[i].score < scores[i].score) {
+            const current = filePathScores[i].score
+            const candidate = scores[i].score
+            // An exact match (-1) takes precedence over every directory score.
+            if (current !== -1 && (candidate === -1 || candidate > current)) {
               filePathScores[i] = scores[i]
             }
           }
@@ -245,16 +248,10 @@ class WindowManager extends TypedEmitter<WindowManagerEvents> {
     }
 
     const buf: { windowId: number | null; fileList: string[] }[] = []
-    const len = filePathScores!.length
-    for (let i = 0; i < len; ++i) {
-      const { id, score } = filePathScores![i]
-      let windowId = id
-
-      if (score === -1) {
-        continue
-      } else if (score === 0) {
-        windowId = lastActiveEditorId
-      }
+    if (!filePathScores) return [{ windowId: null, fileList }]
+    for (let i = 0; i < filePathScores.length; ++i) {
+      const { id, score } = filePathScores[i]
+      const windowId = score === 0 ? lastActiveEditorId : id
 
       let item = buf.find((w) => w.windowId === windowId)
       if (!item) {
