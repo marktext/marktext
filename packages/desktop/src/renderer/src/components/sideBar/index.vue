@@ -2,13 +2,26 @@
   <div
     v-show="showSideBar"
     class="side-bar"
-    :style="{ width: `${finalSideBarWidth}px` }"
+    :class="{ 'is-collapsed': fileTreeCollapsed }"
+    :style="{ width: `${renderedSideBarWidth}px` }"
   >
     <div
       v-if="rightColumn === 'files'"
+      v-show="!fileTreeCollapsed"
       class="sidebar-header"
     >
       <span class="sidebar-title">{{ t('sideBar.icons.files') }}</span>
+      <icon-tooltip :content="t('sideBar.tree.collapse')">
+        <button
+          ref="collapseButton"
+          type="button"
+          class="plain-button collapse-tree-button"
+          :aria-label="t('sideBar.tree.collapse')"
+          @click="collapseFileTree"
+        >
+          <Fold aria-hidden="true" />
+        </button>
+      </icon-tooltip>
       <icon-tooltip :content="t('sideBar.icons.search')">
         <button
           ref="searchButton"
@@ -21,7 +34,10 @@
         </button>
       </icon-tooltip>
     </div>
-    <div class="sidebar-content">
+    <div
+      v-show="!fileTreeCollapsed"
+      class="sidebar-content"
+    >
       <tree
         v-if="rightColumn === 'files'"
         :tabs="tabs"
@@ -31,7 +47,10 @@
         @back="returnToFiles"
       />
     </div>
-    <div class="sidebar-footer">
+    <div
+      v-show="!fileTreeCollapsed"
+      class="sidebar-footer"
+    >
       <icon-tooltip :content="t('sideBar.icons.settings')">
         <button
           type="button"
@@ -54,6 +73,23 @@
       </icon-tooltip>
     </div>
     <div
+      v-show="fileTreeCollapsed"
+      class="collapsed-rail"
+    >
+      <icon-tooltip :content="t('sideBar.tree.expand')">
+        <button
+          ref="expandButton"
+          type="button"
+          class="plain-button expand-tree-button"
+          :aria-label="t('sideBar.tree.expand')"
+          @click="expandFileTree"
+        >
+          <Expand aria-hidden="true" />
+        </button>
+      </icon-tooltip>
+    </div>
+    <div
+      v-show="!fileTreeCollapsed"
       ref="dragBar"
       class="drag-bar"
     />
@@ -66,7 +102,7 @@ import { useLayoutStore } from '@/store/layout'
 import { useProjectStore } from '@/store/project'
 import { useEditorStore } from '@/store/editor'
 
-import { Search, Setting, Plus } from '@element-plus/icons-vue'
+import { Search, Setting, Plus, Fold, Expand } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import Tree from './tree.vue'
 import SideBarSearch from './search.vue'
@@ -82,6 +118,10 @@ const editorStore = useEditorStore()
 const dragBar = ref<HTMLDivElement | null>(null)
 
 const sideBarViewWidth = ref(280)
+const fileTreeCollapsed = ref(false)
+const collapseButton = ref<HTMLButtonElement | null>(null)
+const expandButton = ref<HTMLButtonElement | null>(null)
+const COLLAPSED_SIDE_BAR_WIDTH = 32
 
 const { rightColumn, showSideBar, sideBarWidth } = storeToRefs(layoutStore)
 
@@ -95,6 +135,26 @@ const finalSideBarWidth = computed<number>(() => {
   if (!showSideBar.value) return 0
   return Math.min(layoutStore.sideBarMaximumWidth, Math.max(220, sideBarViewWidth.value))
 })
+
+const renderedSideBarWidth = computed<number>(() =>
+  fileTreeCollapsed.value ? COLLAPSED_SIDE_BAR_WIDTH : finalSideBarWidth.value
+)
+
+// The fold control only belongs to the file tree view; leaving it collapses
+// back to the full search panel instead of showing the rail there.
+watch(rightColumn, (value) => {
+  if (value !== 'files') fileTreeCollapsed.value = false
+})
+
+const collapseFileTree = (): void => {
+  fileTreeCollapsed.value = true
+  nextTick(() => expandButton.value?.focus())
+}
+
+const expandFileTree = (): void => {
+  fileTreeCollapsed.value = false
+  nextTick(() => collapseButton.value?.focus())
+}
 
 let stopDragging: (() => void) | undefined
 
@@ -149,6 +209,10 @@ const returnToFiles = (restoreFocus = true): void => {
 </script>
 
 <style scoped>
+.side-bar.is-collapsed {
+  min-width: 0;
+}
+
 .side-bar {
   display: flex;
   flex-direction: column;
@@ -210,6 +274,34 @@ const returnToFiles = (restoreFocus = true): void => {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+}
+
+.collapsed-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 4px 2px;
+  -webkit-app-region: no-drag;
+}
+
+.collapsed-rail button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: var(--sideBarIconColor);
+}
+
+.collapsed-rail button:hover {
+  background: var(--sideBarItemHoverBgColor);
+}
+
+.collapsed-rail svg {
+  width: 18px;
+  height: 18px;
 }
 
 .drag-bar {

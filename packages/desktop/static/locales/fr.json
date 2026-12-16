@@ -247,7 +247,9 @@
     "tree": {
       "openedFiles": "Fichiers ouverts",
       "saveAll": "Tout enregistrer",
+      "collapse": "Réduire l'arborescence des fichiers",
       "closeAll": "Tout fermer",
+      "expand": "Développer l'arborescence des fichiers",
       "emptyProject": "Projet vide",
       "createFile": "Créer un fichier",
       "openFolder": "Ouvrir un dossier",
