@@ -18,6 +18,8 @@ export function asState(doc: unknown): TState[] {
 }
 
 class JSONState {
+    public documentDir: 'ltr' | 'rtl' | null = null;
+
     static invert(op: JSONOpList) {
         return json1.type.invert(op);
     }
@@ -72,11 +74,18 @@ class JSONState {
     }
 
     private _setMarkdown(markdown: string) {
-        this._state = this.markdownToState(markdown);
+        this._state = this.markdownToState(markdown, true);
     }
 
-    markdownToState(markdown: string): TState[] {
-        return new MarkdownToState(this._muya.options).generate(markdown);
+    // Parse markdown into a block-state array WITHOUT mutating `this._state`.
+    // With `captureDocDir`, also records the document-level `<div dir>` wrapper.
+    markdownToState(markdown: string, captureDocDir = false): TState[] {
+        const parser = new MarkdownToState(this._muya.options);
+        const states = parser.generate(markdown);
+        if (captureDocDir)
+            this.documentDir = parser.lastDocumentDir;
+
+        return states;
     }
 
     /**
@@ -87,7 +96,7 @@ class JSONState {
     buildReplaceOp(content: TState[] | string): JSONOp {
         const prevState = this._state;
         const nextState
-            = typeof content === 'string' ? this.markdownToState(content) : deepClone(content);
+            = typeof content === 'string' ? this.markdownToState(content, true) : deepClone(content);
 
         const components: JSONOpList[] = [];
         const max = Math.max(prevState.length, nextState.length);
@@ -137,21 +146,26 @@ class JSONState {
     }
 
     getMarkdown() {
-        return this.getMarkdownFromState(this.getState());
+        const mdGenerator = new StateToMarkdown({
+            listIndentation: this._muya.options.listIndentation,
+        });
+
+        return mdGenerator.generate(this.getState(), { documentDir: this.documentDir });
     }
 
     getTOC() {
         return getTOC(this._muya);
     }
 
-    // Serialize supplied state without changing the live document.
+    // Serialize supplied state without changing the live document. Passes
+    // documentDir: null so no outer direction wrapper skews cursor offsets.
     getMarkdownFromState(state: TState[]): string {
         const mdGenerator = new StateToMarkdown({
             listIndentation: this._muya.options.listIndentation,
             fancyLists: this._muya.options.fancyLists,
         });
 
-        return mdGenerator.generate(state);
+        return mdGenerator.generate(state, { documentDir: null });
     }
 }
 

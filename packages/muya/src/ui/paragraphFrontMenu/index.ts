@@ -25,7 +25,7 @@ import { h, patch } from '../../utils/snabbdom';
 import BaseFloat from '../baseFloat';
 import { renderMenuIcon } from '../menuIcon';
 import { getShortcutHint } from '../shortcuts';
-import { canTurnIntoMenu, COPY_AS, COPY_AS_MENU, FRONT_MENU } from './config';
+import { canTurnIntoMenu, COPY_AS, COPY_AS_MENU, DIRECTION_MENU, FRONT_MENU } from './config';
 import './index.css';
 
 const defaultOptions = {
@@ -195,6 +195,23 @@ export class ParagraphFrontMenu extends BaseFloat {
             children.unshift(this._renderSubMenu(subMenu));
         }
 
+        children.push(h('li.divider'));
+        for (const { label, text } of DIRECTION_MENU) {
+            children.push(
+                h(
+                    `li.item.direction.${label}`,
+                    {
+                        on: {
+                            click: (event) => {
+                                this.selectItem(event, { label });
+                            },
+                        },
+                    },
+                    [h('span.text', i18n.t(text))],
+                ),
+            );
+        }
+
         const vnode = h('ul', children);
 
         if (oldVNode)
@@ -227,6 +244,13 @@ export class ParagraphFrontMenu extends BaseFloat {
         }
 
         const oldState = block.getState();
+
+        if (label.startsWith('dir-')) {
+            const dir = label === 'dir-rtl' ? 'rtl' as const : label === 'dir-ltr' ? 'ltr' as const : null;
+            this.muya.setBlockDirection(dir);
+            setTimeout(this.hide.bind(this));
+            return;
+        }
 
         const cursorBlock = /duplicate|new|delete/.test(label)
             ? this._applyMetaAction(label, block, oldState)

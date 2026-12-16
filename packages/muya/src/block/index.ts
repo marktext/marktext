@@ -4,6 +4,7 @@ import BlockQuote from './commonMark/blockQuote';
 import BulletList from './commonMark/bulletList';
 import CodeBlock from './commonMark/codeBlock';
 import Code from './commonMark/codeBlock/code';
+import DirectionBlock from './commonMark/directionBlock';
 import HeadingCopyLink from './commonMark/headingCopyLink';
 import HeadingFoldToggle from './commonMark/headingFoldToggle';
 import HTMLBlock from './commonMark/html';
@@ -50,6 +51,7 @@ export function registerBlocks() {
     ScrollPage.register(HeadingFoldToggle);
     ScrollPage.register(BlockQuote);
     ScrollPage.register(GithubAlert);
+    ScrollPage.register(DirectionBlock);
     ScrollPage.register(ThematicBreak);
     ScrollPage.register(ThematicBreakContent);
     ScrollPage.register(CodeBlock);

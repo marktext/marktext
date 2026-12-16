@@ -78,7 +78,12 @@
       "taskList": "Список задач",
       "looseListItem": "Свободный элемент списка",
       "horizontalRule": "Горизонтальная линия",
-      "frontMatter": "Front Matter"
+      "frontMatter": "Front Matter",
+      "documentDirection": "Направление документа",
+      "blockDirection": "Направление блока",
+      "rtl": "Справа налево (RTL)",
+      "ltr": "Слева направо (LTR)",
+      "directionNone": "Как в документе"
     },
     "window": {
       "title": "Окно",
@@ -566,9 +571,9 @@
       "misc": {
         "title": "Разное",
         "textDirection": {
-          "title": "Направление текста",
           "ltr": "Слева направо",
-          "rtl": "Справа налево"
+          "rtl": "Справа налево",
+          "deprecation": "Направление текста теперь задаётся для каждого документа в меню «Абзац»."
         },
         "hideQuickInsertHint": "Скрыть подсказку быстрой вставки",
         "hideLinkPopup": "Скрыть всплывающее окно ссылки",

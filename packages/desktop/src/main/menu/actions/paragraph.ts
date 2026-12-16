@@ -125,6 +125,43 @@ export const increaseHeading = (win: Win): void => {
   transformEditorElement(win, 'upgrade heading')
 }
 
+const sendDirectionAction = (
+  win: Win,
+  scope: 'document' | 'block',
+  dir: 'rtl' | 'ltr' | null
+): void => {
+  if (win && win.webContents) {
+    win.webContents.send('mt::editor-direction-action', { scope, dir })
+  }
+}
+
+export const setDocumentDirectionRTL = (win: Win): void =>
+  sendDirectionAction(win, 'document', 'rtl')
+export const setDocumentDirectionLTR = (win: Win): void =>
+  sendDirectionAction(win, 'document', 'ltr')
+export const setBlockDirectionRTL = (win: Win): void => sendDirectionAction(win, 'block', 'rtl')
+export const setBlockDirectionLTR = (win: Win): void => sendDirectionAction(win, 'block', 'ltr')
+export const setBlockDirectionNone = (win: Win): void => sendDirectionAction(win, 'block', null)
+
+export const updateDirectionMenu = (
+  applicationMenu: Menu,
+  documentDir: 'rtl' | 'ltr' | null,
+  blockDir: 'rtl' | 'ltr' | null
+): void => {
+  const rtlItem = applicationMenu.getMenuItemById('documentDirectionRTLMenuItem')
+  const ltrItem = applicationMenu.getMenuItemById('documentDirectionLTRMenuItem')
+  if (rtlItem) rtlItem.checked = documentDir === 'rtl'
+  if (ltrItem) ltrItem.checked = documentDir === 'ltr'
+
+  const blockRtlItem = applicationMenu.getMenuItemById('blockDirectionRTLMenuItem')
+  const blockLtrItem = applicationMenu.getMenuItemById('blockDirectionLTRMenuItem')
+  const blockNoneItem = applicationMenu.getMenuItemById('blockDirectionNoneMenuItem')
+  if (blockRtlItem) blockRtlItem.checked = blockDir === 'rtl'
+  if (blockLtrItem) blockLtrItem.checked = blockDir === 'ltr'
+  if (blockNoneItem) blockNoneItem.checked = blockDir === null
+}
+
+// --- Commands -------------------------------------------------------------
 
 export const loadParagraphCommands = (commandManager: CommandManager): void => {
   commandManager.add(COMMANDS.PARAGRAPH_BULLET_LIST, bulletList)

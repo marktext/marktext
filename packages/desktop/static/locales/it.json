@@ -78,7 +78,12 @@
       "taskList": "Elenco attività",
       "looseListItem": "Elemento sciolto in un elenco",
       "horizontalRule": "Linea orizzontale",
-      "frontMatter": "Front Matter"
+      "frontMatter": "Front Matter",
+      "documentDirection": "Direzione del documento",
+      "blockDirection": "Direzione del blocco",
+      "rtl": "Da destra a sinistra (RTL)",
+      "ltr": "Da sinistra a destra (LTR)",
+      "directionNone": "Segui il documento"
     },
     "window": {
       "title": "Finestra",
@@ -566,9 +571,9 @@
       "misc": {
         "title": "Varie",
         "textDirection": {
-          "title": "Direzione del testo",
           "ltr": "Sinistra → Destra",
-          "rtl": "Destra → Sinistra"
+          "rtl": "Destra → Sinistra",
+          "deprecation": "La direzione del testo ora si imposta per documento dal menu Paragrafo."
         },
         "hideQuickInsertHint": "Soppressione del suggerimento per l’inserimento rapido",
         "hideLinkPopup": "Occultamento del pop-up del link",
