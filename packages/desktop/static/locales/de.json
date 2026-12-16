@@ -216,7 +216,8 @@
       "rename": "Umbenennen",
       "copyPath": "Pfad kopieren",
       "showInFolder": "Im Ordner anzeigen",
-      "showInSideBar": "In Seitenleiste anzeigen"
+      "showInSideBar": "In Seitenleiste anzeigen",
+      "moveToNewWindow": "In neues Fenster verschieben"
     }
   },
   "search": {

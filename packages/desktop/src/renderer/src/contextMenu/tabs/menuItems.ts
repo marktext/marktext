@@ -42,6 +42,14 @@ export const getCloseAll = () => ({
   }
 })
 
+export const getMoveToNewWindow = () => ({
+  label: t('contextMenu.tabs.moveToNewWindow'),
+  id: 'moveToNewWindow',
+  click(menuItem: TabMenuItem, _browserWindow?: unknown) {
+    contextMenu.moveToNewWindow(menuItem._tabId)
+  }
+})
+
 export const getRENAME = () => ({
   label: t('contextMenu.tabs.rename'),
   id: 'renameFile',
@@ -79,6 +87,7 @@ export const CLOSE_THIS = getCloseThis()
 export const CLOSE_OTHERS = getCloseOthers()
 export const CLOSE_SAVED = getCloseSaved()
 export const CLOSE_ALL = getCloseAll()
+export const MOVE_TO_NEW_WINDOW = getMoveToNewWindow()
 export const RENAME = getRENAME()
 export const COPY_PATH = getCopyPath()
 export const SHOW_IN_FOLDER = getShowInFolder()

@@ -216,7 +216,8 @@
       "rename": "重新命名",
       "copyPath": "複製路徑",
       "showInFolder": "在資料夾中顯示",
-      "showInSideBar": "在側邊欄中顯示"
+      "showInSideBar": "在側邊欄中顯示",
+      "moveToNewWindow": "移動到新視窗"
     }
   },
   "search": {

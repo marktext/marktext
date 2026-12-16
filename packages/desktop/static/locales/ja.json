@@ -216,7 +216,8 @@
       "rename": "名前の変更",
       "copyPath": "パスのコピー",
       "showInFolder": "フォルダーの表示",
-      "showInSideBar": "サイドバーに表示"
+      "showInSideBar": "サイドバーに表示",
+      "moveToNewWindow": "新しいウィンドウへ移動"
     }
   },
   "search": {

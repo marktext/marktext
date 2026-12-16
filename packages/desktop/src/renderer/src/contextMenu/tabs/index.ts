@@ -4,6 +4,7 @@ import {
   getCloseOthers,
   getCloseSaved,
   getCloseAll,
+  getMoveToNewWindow,
   getRENAME,
   getCopyPath,
   getShowInFolder,
@@ -47,11 +48,13 @@ export const showContextMenu = (event: ContextMenuClickEvent, tab: TabLike): voi
   const closeOthers = getCloseOthers()
   const closeSaved = getCloseSaved()
   const closeAll = getCloseAll()
+  const moveToNewWindow = getMoveToNewWindow() as MenuItemShape
   const rename = getRENAME()
   const copyPath = getCopyPath()
   const showInFolder = getShowInFolder()
   const showInSideBar = getShowInSideBar()
 
+  moveToNewWindow.enabled = useEditorStore().tabs.length > 1
   ;([rename, copyPath, showInFolder, showInSideBar] as MenuItemShape[]).forEach((item) => {
     item.enabled = !!pathname
   })
@@ -64,6 +67,8 @@ export const showContextMenu = (event: ContextMenuClickEvent, tab: TabLike): voi
         void useEditorStore().SET_READ_ONLY(tab.id, !tab.readOnly)
       }
     },
+    SEPARATOR,
+    moveToNewWindow,
     SEPARATOR,
     closeThis,
     closeOthers,

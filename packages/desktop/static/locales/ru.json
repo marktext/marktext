@@ -216,7 +216,8 @@
       "rename": "Переименовать",
       "copyPath": "Копировать путь",
       "showInFolder": "Показать в папке",
-      "showInSideBar": "Показать на боковой панели"
+      "showInSideBar": "Показать на боковой панели",
+      "moveToNewWindow": "Переместить в новое окно"
     }
   },
   "search": {
