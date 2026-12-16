@@ -212,3 +212,75 @@ describe('project store REVEAL_PATH', () => {
     expect(store.REVEAL_PATH(null)).toBe(false)
   })
 })
+
+describe('project store COLLAPSE_OUTSIDE_PATH', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    // Two roots need a `relative` that can answer "outside", which the
+    // prefix-slicing stub above cannot.
+    vi.spyOn(window.path, 'relative').mockImplementation((from, to) =>
+      to === from ? '' : to.startsWith(`${from}/`) ? to.slice(from.length + 1) : `../${to}`)
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  const setup = (): ReturnType<typeof useProjectStore> => {
+    const store = useProjectStore()
+    const project = createTree()
+    const notes = folder('/notes', [folder('/notes/x', [], [file('/notes/x/n.md')])])
+    store.APPLY_ROOTS({
+      revision: 1,
+      roots: [
+        { key: project.pathname, pathname: project.pathname, watchToken: 'p', status: 'ready' },
+        { key: notes.pathname, pathname: notes.pathname, watchToken: 'n', status: 'ready' }
+      ],
+      reason: 'restore'
+    })
+    store.roots[0].tree = project
+    store.roots[1].tree = notes
+    for (const tree of [project, notes]) {
+      tree.isCollapsed = false
+      for (const child of tree.folders) child.isCollapsed = false
+    }
+    return store
+  }
+
+  it('keeps only the path to the active file open', () => {
+    const store = setup()
+    const [project, notes] = store.roots.map(root => root.tree)
+    store.roots[0].tree.isCollapsed = true
+
+    expect(store.COLLAPSE_OUTSIDE_PATH('/project/a/b/deep.md')).toBe(true)
+    expect(project.isCollapsed).toBe(false)
+    expect(folderNamed(project.folders as FolderFixture[], '/project/c').isCollapsed).toBe(true)
+    expect(notes.isCollapsed).toBe(true)
+    expect(folderNamed(notes.folders as FolderFixture[], '/notes/x').isCollapsed).toBe(true)
+    // Ancestors keep their state so REVEAL_PATH can open them.
+    expect(folderNamed(project.folders as FolderFixture[], '/project/a').isCollapsed).toBe(false)
+
+    expect(store.REVEAL_PATH('/project/a/b/deep.md')).toBe(true)
+    const a = folderNamed(project.folders as FolderFixture[], '/project/a')
+    expect(folderNamed(a.folders, '/project/a/b').isCollapsed).toBe(false)
+  })
+
+  it('switches the open root when the active file moves to another folder root', () => {
+    const store = setup()
+    const [project, notes] = store.roots.map(root => root.tree)
+
+    expect(store.COLLAPSE_OUTSIDE_PATH('/notes/x/n.md')).toBe(true)
+    expect(project.isCollapsed).toBe(true)
+    expect(project.folders.every(child => child.isCollapsed)).toBe(true)
+    expect(notes.isCollapsed).toBe(false)
+    expect(folderNamed(notes.folders as FolderFixture[], '/notes/x').isCollapsed).toBe(false)
+  })
+
+  it('leaves the tree alone for files outside the open folders', () => {
+    const store = setup()
+    const [project, notes] = store.roots.map(root => root.tree)
+
+    expect(store.COLLAPSE_OUTSIDE_PATH('/elsewhere/file.md')).toBe(false)
+    expect(store.COLLAPSE_OUTSIDE_PATH('/project/a/missing.md')).toBe(false)
+    expect(store.COLLAPSE_OUTSIDE_PATH(null)).toBe(false)
+    expect(project.folders.every(child => !child.isCollapsed)).toBe(true)
+    expect(notes.isCollapsed).toBe(false)
+  })
+})

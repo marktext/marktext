@@ -476,6 +476,7 @@
         "tocRight": "右側",
         "showOpenedFiles": "顯示已開啟的檔案",
         "autoReveal": "在側邊欄中定位目前檔案",
+        "collapseOtherFolders": "定位目前檔案時摺疊其他資料夾",
         "openFilesInPreviewMode": "按一下側邊欄檔案時重複使用預覽分頁；編輯或按兩下後保留該分頁",
         "excludePatterns": "檔案樹排除規則",
         "excludePatternsNotes": "符合任意 glob 規則的路徑將從檔案樹中排除。按 Enter 新增規則，按一下 × 刪除；規則內的逗號會保留。重新開啟資料夾以完整套用變更。",

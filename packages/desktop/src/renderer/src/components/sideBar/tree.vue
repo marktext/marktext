@@ -562,7 +562,23 @@ const handleTreeKeydown = (event: KeyboardEvent): void => {
 // contents incrementally, so every tree change is a new chance to reveal.
 watch(
   () => [projectStore.treeVersion, editorStore.currentFile?.pathname, projectStore.movingSource] as const,
-  ([, pathname]) => {
+  ([, pathname], previous) => {
+    // Switching documents (not the initial restore or a tree refresh) folds
+    // everything else away, so the tree only shows where the active file is.
+    const previousPathname = previous?.[1]
+    if (
+      pathname &&
+      previousPathname &&
+      pathname !== previousPathname &&
+      preferencesStore.autoRevealInSidebar &&
+      preferencesStore.collapseOtherFoldersOnReveal &&
+      !projectStore.movingSource &&
+      projectStore.COLLAPSE_OUTSIDE_PATH(pathname)
+    ) {
+      // The session service clears this in a watcher that runs after this
+      // one, which would otherwise skip the reveal for the first switch.
+      projectStore.restoringSession = false
+    }
     revealPath(pathname)
   },
   { flush: 'post' }
