@@ -65,13 +65,20 @@ class BaseWindow extends TypedEmitter<BaseWindowEvents> {
 
   bringToFront(): void {
     const { browserWindow: win } = this
-    if (!win) return
+    if (!win || win.isDestroyed()) return
     if (win.isMinimized()) win.restore()
     if (!win.isVisible()) win.show()
     // Window focus alone does not activate a background app on macOS.
     if (process.platform === 'darwin') {
       app.show()
       app.focus({ steal: true })
+    } else if (process.platform === 'win32') {
+      // Toggle always-on-top briefly so Windows foreground-lock rules do not block activation from Explorer.
+      const wasAlwaysOnTop = win.isAlwaysOnTop()
+      if (!wasAlwaysOnTop) {
+        win.setAlwaysOnTop(true)
+        win.setAlwaysOnTop(false)
+      }
     }
     win.focus()
     win.moveTop()

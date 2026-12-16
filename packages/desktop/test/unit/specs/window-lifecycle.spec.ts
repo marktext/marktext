@@ -11,11 +11,28 @@ vi.mock('electron', async() => {
       toggleDevTools: vi.fn()
     })
 
+    private _destroyed = false
+    private _minimized = false
+    private _visible = false
+    private _alwaysOnTop = false
+
     loadURL = vi.fn()
     setSheetOffset = vi.fn()
-    destroy = (): void => { this.emit('closed') }
+    isDestroyed = vi.fn(() => this._destroyed)
+    isMinimized = vi.fn(() => this._minimized)
+    restore = vi.fn(() => { this._minimized = false })
+    isVisible = vi.fn(() => this._visible)
+    show = vi.fn(() => { this._visible = true })
+    focus = vi.fn()
+    moveTop = vi.fn()
+    isAlwaysOnTop = vi.fn(() => this._alwaysOnTop)
+    setAlwaysOnTop = vi.fn((flag: boolean) => { this._alwaysOnTop = flag })
+    destroy = (): void => {
+      this._destroyed = true
+      this.emit('closed')
+    }
   }
-  return { BrowserWindow, ipcMain: { emit: vi.fn() } }
+  return { BrowserWindow, app: { show: vi.fn(), focus: vi.fn() }, ipcMain: { emit: vi.fn() } }
 })
 vi.mock('electron-log', () => ({ default: { error: vi.fn() } }))
 vi.mock('common/localShortcut', () => ({ electronLocalshortcut: { register: vi.fn() } }))
@@ -54,7 +71,8 @@ const makeAccessor = () => ({
     registerEditor: vi.fn(),
     prepareNewWindow: vi.fn(async() => ({ snapshot: { id: 'prepared' } })),
     bindEditor: vi.fn(),
-    isRendererInitialized: () => false,
+    isRendererInitialized: vi.fn(() => false),
+    cleanupFailedEditor: vi.fn(),
     report: vi.fn()
   }
 })
@@ -107,6 +125,59 @@ describe('editor window file bookkeeping', () => {
 
     expect(accessor.menu.updateLineEndingMenu).toHaveBeenCalledExactlyOnceWith(native.id, 'lf')
     editor.destroy()
+  })
+
+  it('cleans up an editor window when session binding rejects', async() => {
+    const accessor = makeAccessor()
+    const failure = new Error('Session is not initialized')
+    accessor.sessionHost.bindEditor.mockRejectedValueOnce(failure)
+    const editor = new EditorWindow(accessor as unknown as Accessor)
+    editor.createWindow()
+
+    await expect(editor.sessionReady).rejects.toThrow('Session is not initialized')
+    await Promise.resolve()
+
+    expect(accessor.sessionHost.report).toHaveBeenCalledWith(failure, editor.sessionStateId)
+    expect(accessor.sessionHost.cleanupFailedEditor).toHaveBeenCalledWith(editor)
+    editor.destroy()
+  })
+
+  it('records pendingBringToFront until the renderer is initialized', async() => {
+    const accessor = makeAccessor()
+    const editor = new EditorWindow(accessor as unknown as Accessor)
+    const native = editor.createWindow()
+    await editor.sessionReady
+
+    editor.bringToFront()
+    expect(editor.pendingBringToFront).toBe(true)
+    expect(native.show).not.toHaveBeenCalled()
+
+    accessor.sessionHost.isRendererInitialized.mockReturnValue(true)
+    editor.bringToFront()
+
+    expect(editor.pendingBringToFront).toBe(false)
+    expect(native.show).toHaveBeenCalledOnce()
+    expect(native.focus).toHaveBeenCalledOnce()
+    expect(native.moveTop).toHaveBeenCalledOnce()
+    editor.destroy()
+  })
+
+  it('skips bringToFront on a destroyed window and preserves alwaysOnTop on Windows', async() => {
+    const accessor = makeAccessor()
+    accessor.sessionHost.isRendererInitialized.mockReturnValue(true)
+    const editor = new EditorWindow(accessor as unknown as Accessor)
+    const native = editor.createWindow()
+    await editor.sessionReady
+
+    native.setAlwaysOnTop(true)
+    vi.mocked(native.setAlwaysOnTop).mockClear()
+    editor.bringToFront()
+    expect(native.setAlwaysOnTop).not.toHaveBeenCalled()
+
+    editor.destroy()
+    vi.mocked(native.focus).mockClear()
+    editor.bringToFront()
+    expect(native.focus).not.toHaveBeenCalled()
   })
 })
 

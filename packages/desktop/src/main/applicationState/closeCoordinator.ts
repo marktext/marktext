@@ -21,6 +21,7 @@ interface PreparedWindow {
 
 export class CloseCoordinator {
   private _pending = false
+  private _activeClose: Promise<void> | null = null
 
   constructor(private readonly _ports: ClosePorts) {}
 
@@ -35,14 +36,19 @@ export class CloseCoordinator {
     await this._requestClose(windowId)
   }
 
-  quit(): Promise<void> {
-    return this._requestClose()
+  async quit(): Promise<void> {
+    // Wait for any in-flight window close (e.g. window-all-closed re-entering before-quit)
+    // so quit does not drop the final session transition.
+    while (this._activeClose) {
+      await this._activeClose.catch(() => undefined)
+    }
+    await this._requestClose()
   }
 
   private async _requestClose(windowId?: string): Promise<void> {
     if (this._pending) return
     this._pending = true
-    try {
+    const run = (async() => {
       const initial = this._ports.getSession()
       const windows = structuredClone(
         windowId ? initial.windows.filter((window) => window.id === windowId) : initial.windows
@@ -89,7 +95,12 @@ export class CloseCoordinator {
       )
       if (!committed) return
       for (const entry of prepared) await this._ports.destroy(entry.snapshot.id)
+    })()
+    this._activeClose = run
+    try {
+      await run
     } finally {
+      if (this._activeClose === run) this._activeClose = null
       this._pending = false
     }
   }

@@ -39,6 +39,11 @@ interface PathInfo extends FileOpenOptions {
   path: string
 }
 
+interface PendingSecondInstance {
+  paths: PathInfo[]
+  forceNewWindow: boolean
+}
+
 class App {
   private _accessor: Accessor
   private _args: CliArgs
@@ -47,6 +52,9 @@ class App {
   private _windowManager: WindowManager
   private _themeListenerRegistered: boolean
   private _initialArgumentsConsumed = false
+  private _startupStarted = false
+  private _startupFinished = false
+  private _pendingSecondInstances: PendingSecondInstance[] = []
 
   constructor(accessor: Accessor, args: Partial<CliArgs>) {
     this._accessor = accessor
@@ -70,7 +78,6 @@ class App {
     }
 
     app.on('second-instance', (_event, argv, workingDirectory, additionalData) => {
-      const { _openFilesCache, _windowManager } = this
       // `argv` lists switches before the other arguments and adds switches of its
       // own, which separates `--user-data-dir <dir>` from its value (#3020), so
       // parse the unchanged copy a second instance sends as additional data.
@@ -92,20 +99,18 @@ class App {
         }
       }
 
-      if (args['--new-window']) {
-        this._openPathList(buf, true)
+      // Defer second-instance requests until ready() and sessionHost.start() finish (#6179).
+      const forceNewWindow = Boolean(args['--new-window'])
+      if (!this._startupFinished) {
+        if (!this._startupStarted && !forceNewWindow && buf.length) {
+          this._openFilesCache.push(...buf)
+        } else {
+          this._pendingSecondInstances.push({ paths: buf, forceNewWindow })
+        }
         return
       }
 
-      _openFilesCache.push(...buf)
-      if (_openFilesCache.length) {
-        this._openFilesToOpen()
-      } else {
-        const activeWindow = _windowManager.getActiveWindow()
-        if (activeWindow) {
-          activeWindow.bringToFront()
-        }
-      }
+      this._handleSecondInstance(buf, forceNewWindow)
     })
 
     app.on('open-file', this.openFile) // macOS only
@@ -126,7 +131,7 @@ class App {
       // macOS only
       // On OS X it's common to re-create a window in the app when the
       // dock icon is clicked and there are no other windows open.
-      if (this._windowManager.windowCount === 0) {
+      if (this._startupFinished && this._windowManager.windowCount === 0) {
         this._createEditorWindow()
       }
     })
@@ -315,9 +320,19 @@ class App {
 
     const createWindow = (): void => {
       const host = this._accessor.sessionHost
+      this._startupStarted = true
       const paths = _openFilesCache.splice(0)
-      void host.start(paths, prepared => this._createEditorWindow(null, [], [], {}, {}, prepared), args['--new-window'] === true)
+      void host
+        .start(
+          paths,
+          prepared => this._createEditorWindow(null, [], [], {}, {}, prepared),
+          args['--new-window'] === true
+        )
         .catch(error => host.report(error))
+        .finally(() => {
+          this._startupFinished = true
+          this._flushPendingSecondInstances()
+        })
     }
 
     if (isLinux) {
@@ -346,13 +361,44 @@ class App {
     // })
   }
 
+  private _handleSecondInstance(paths: PathInfo[], forceNewWindow = false): void {
+    const { _openFilesCache, _windowManager } = this
+    if (!this._accessor.sessionHost.hasService()) return
+    if (forceNewWindow) {
+      this._openPathList(paths, true)
+      return
+    }
+
+    _openFilesCache.push(...paths)
+    if (_openFilesCache.length) {
+      this._openFilesToOpen()
+    } else {
+      const activeWindow = _windowManager.getActiveWindow()
+      if (activeWindow) {
+        activeWindow.bringToFront()
+      } else if (_windowManager.windowCount === 0) {
+        this._createEditorWindow()
+      }
+    }
+  }
+
+  private _flushPendingSecondInstances(): void {
+    const pending = this._pendingSecondInstances.splice(0)
+    for (const request of pending) {
+      this._handleSecondInstance(request.paths, request.forceNewWindow)
+    }
+    if (this._openFilesCache.length > 0 && this._accessor.sessionHost.hasService()) {
+      this._openFilesToOpen()
+    }
+  }
+
   openFile = (event: Electron.Event, pathname: string): void => {
     event.preventDefault()
     const info = normalizeMarkdownPath(pathname)
     if (info) {
       this._openFilesCache.push(info as PathInfo)
 
-      if (app.isReady()) {
+      if (this._startupFinished) {
         // It might come more files
         if (this._openFilesTimer) {
           clearTimeout(this._openFilesTimer)

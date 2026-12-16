@@ -237,4 +237,19 @@ describe('close preparation and commit ordering', () => {
     expect(ports.choose).not.toHaveBeenCalled()
     expect(ports.commit).not.toHaveBeenCalled()
   })
+
+  it('completes a quit triggered while destroying the last closing window', async() => {
+    const { ports, coordinator, session } = setup([], [snapshot('last', false)])
+    let reentrantQuit: Promise<void> | undefined
+    vi.mocked(ports.destroy).mockImplementation(async() => {
+      // Simulate window-all-closed -> app.quit() -> before-quit re-entering while closeWindow is still unwinding.
+      reentrantQuit = coordinator.quit()
+    })
+
+    await coordinator.closeWindow('last')
+    await reentrantQuit
+
+    expect(session().windows).toEqual([])
+    expect(session().lifecycle).toBe('closed')
+  })
 })
