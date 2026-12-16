@@ -8,6 +8,7 @@ import type Preference from '../../preferences'
 import { PANDOC_EXPORT_FORMATS } from '../../utils/pandoc'
 
 const MENU_RECENT_DOCUMENTS_LIMIT = 12
+const MENU_RECENT_PATH_LENGTH = 72
 
 export default function(
   keybindings: Keybindings,
@@ -67,11 +68,14 @@ export default function(
   }
 
   for (const item of recentlyUsedFiles.slice(0, MENU_RECENT_DOCUMENTS_LIMIT)) {
+    const pathChars = Array.from(item)
     recentlyUsedSubmenu.push({
-      label: item,
-      click(menuItem, browserWindow) {
+      label: pathChars.length > MENU_RECENT_PATH_LENGTH
+        ? `…${pathChars.slice(1 - MENU_RECENT_PATH_LENGTH).join('')}`
+        : item,
+      click(_menuItem, browserWindow) {
         if (browserWindow) {
-          actions.openFileOrFolder(browserWindow as BrowserWindow, menuItem.label)
+          actions.openFileOrFolder(browserWindow as BrowserWindow, item)
         }
       }
     })
