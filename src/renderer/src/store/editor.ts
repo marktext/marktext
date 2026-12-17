@@ -580,6 +580,15 @@ export const useEditorStore = defineStore('editor', {
             }
           }
           tab.isSaved = true
+          // The saved document is now newer than the disk copy the watcher
+          // saw. Drop the stale "changed on disk" prompt, whose OK button
+          // would otherwise load that older content over the fresh save.
+          const staleIndex = tab.notifications.findIndex(
+            (n) => n.exclusiveType === 'file_changed'
+          )
+          if (staleIndex >= 0) {
+            tab.notifications.splice(staleIndex, 1)
+          }
           debouncedSendBufferedState()
         }
       })
