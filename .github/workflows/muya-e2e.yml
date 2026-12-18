@@ -34,7 +34,11 @@ jobs:
         run: pnpm -C packages/muya/e2e exec playwright install --with-deps ${{ matrix.project }}
 
       - name: Run Playwright (${{ matrix.project }})
-        run: pnpm -C packages/muya/e2e exec playwright test --project=${{ matrix.project }}
+        id: browser
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
+        run: pnpm -C packages/muya/e2e exec playwright test --project=${{ matrix.project }} --reporter=list,html,json
 
       - name: Upload report on failure
         if: failure()
@@ -43,3 +47,11 @@ jobs:
           name: muya-e2e-report-${{ matrix.project }}
           path: packages/muya/e2e/playwright-report/
           retention-days: 7
+
+      - name: Show failed Muya cases and flaky test count
+        if: ${{ !cancelled() && steps.browser.outcome == 'failure' && hashFiles('packages/muya/e2e/results.json') != '' }}
+        continue-on-error: true
+        uses: Mattbusel/throng/actions/test-summary@5fc62f88f474d9072680c1f35a4ecf9566f3611a
+        with:
+          report: packages/muya/e2e/results.json
+          token: ''
