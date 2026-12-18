@@ -1579,7 +1579,21 @@ class Format extends Content {
 
         const nextBlock = this.nextContentInContext();
         if (!nextBlock || nextBlock.blockName !== 'paragraph.content') {
-            // If the next block is code content or table cell, nothing need to do.
+            // An empty line directly above a block that keeps its raw text
+            // (a heading, a blockquote line, …) still merges: joining "" into
+            // the next block changes nothing and removes the empty line, so
+            // the block moves up intact (#6263). Code content and table cells
+            // keep their early return.
+            const isMergeableHeading =
+                text.length === 0 &&
+                (nextBlock?.blockName === 'atxheading.content' ||
+                    nextBlock?.blockName === 'setextheading.content');
+            if (!nextBlock || !isMergeableHeading) {
+                // If the next block is code content or table cell, nothing need to do.
+                event.preventDefault();
+                return;
+            }
+            this.remove();
             event.preventDefault();
             return;
         }
