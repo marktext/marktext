@@ -516,6 +516,12 @@ class WindowSession {
     file.isPendingCreation = false
     file.diskConflict = false
     file.diskMissing = false
+    // The saved document is now newer than the disk copy the watcher saw. Drop
+    // the stale "changed on disk" prompt, whose OK button would load that
+    // older content over the fresh save (#6270).
+    file.notifications = file.notifications.filter(
+      (item) => item.exclusiveType !== 'file_changed',
+    )
     const baseline = { markdown: result.savedMarkdown, format: JSON.stringify(result.savedFormat) }
     file.lastSavedMarkdown = baseline.markdown
     file.isSaved =
