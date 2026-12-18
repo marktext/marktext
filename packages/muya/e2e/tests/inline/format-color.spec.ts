@@ -20,6 +20,30 @@ function swatch(type: 'text' | 'bg', value: string) {
 }
 
 test.describe('inline colour picker', () => {
+    test('dragging from the first bold letter into plain text keeps the background after blur', async ({ page }) => {
+        const text = '**Sample** with `code` and more text';
+        await page.evaluate(text => window.muya!.setContent(`${text}\n\nNext paragraph`), text);
+        const first = page.locator(editor.paragraph).first();
+        const bold = (await first.locator('strong').boundingBox())!;
+        const line = (await first.boundingBox())!;
+        const y = bold.y + bold.height / 2;
+        await page.mouse.move(bold.x + 1, y);
+        await page.mouse.down();
+        await page.mouse.move(line.x + line.width - 2, y, { steps: 8 });
+        await page.mouse.up();
+        await openPicker(page);
+        await page.locator(swatch('bg', '#fbbfbc')).click();
+        await page.mouse.move(0, 0);
+        await page.locator(editor.paragraph).last().click({ position: { x: 10, y: 10 } });
+
+        await expect(first.locator('.mu-html-tag')).toHaveCount(0);
+        const span = first.locator('.mu-raw-html');
+        await expect(span).toHaveCSS('background-color', 'rgb(251, 191, 188)');
+        await expect(span.locator('strong')).toHaveText('Sample');
+        await expect(span.locator('code')).toHaveText('code');
+        expect(await getMarkdown(page)).toContain(`<span style="background-color:#fbbfbc">${text}</span>`);
+    });
+
     test('the colour button reveals the picker on hover', async ({ page }) => {
         await page.evaluate(() => window.muya!.setContent('hello world'));
         await selectAllOfFirstParagraph(page);
@@ -27,6 +51,15 @@ test.describe('inline colour picker', () => {
 
         await openPicker(page);
         await expect(page.locator(floats.colorReset)).toBeVisible();
+    });
+
+    test('clicking the colour arrow keeps the selection for the next swatch', async ({ page }) => {
+        await page.evaluate(() => window.muya!.setContent('hello world'));
+        await selectAllOfFirstParagraph(page);
+        await page.locator(floats.colorToggle).click();
+        await expect(page.locator(floats.colorPicker)).toBeVisible();
+        await page.locator(swatch('text', '#e64340')).click();
+        expect(await getMarkdown(page)).toContain('<span style="color:#e64340">hello world</span>');
     });
 
     test('hovering the A alone does not open the picker', async ({ page }) => {

@@ -298,20 +298,26 @@ interface IColorSpan {
     style: IColorStyle;
 }
 
-function collectColorSpans(
-    tokens: Token[],
-    rangeStart: number,
-    rangeEnd: number,
-): IColorSpan[] {
-    const out: IColorSpan[] = [];
-    for (const { token, exiting } of tokenEvents(tokens, token => token.range.end > rangeStart && token.range.start < rangeEnd)) {
-        if (exiting || token.range.end <= rangeStart || token.range.start >= rangeEnd)
+function getColorRange(tokens: Token[], start: number, end: number) {
+    const spans: IColorSpan[] = [];
+    const overlaps = (token: Token) => token.range.end > start && token.range.start < end;
+    for (const { token, exiting } of tokenEvents(tokens, overlaps)) {
+        if (!exiting || !overlaps(token))
             continue;
 
-        if (token.type === 'html_tag' && token.tag.toLowerCase() === 'span') {
+        // A drag can start just inside a hidden opening marker and end outside
+        // its pair. Include both markers, working from inner pairs outwards.
+        if (token.type === 'strong' || token.type === 'em' || token.type === 'del' || token.type === 'mark' || token.type === 'inline_code') {
+            const { range, marker } = token;
+            if (start === range.start + marker.length && end >= range.end)
+                start = range.start;
+            if (end === range.end - marker.length && start <= range.start)
+                end = range.end;
+        }
+        else if (token.type === 'html_tag' && token.tag.toLowerCase() === 'span') {
             const style = parseColorStyle(token.attrs?.style);
             if (style && token.openTag && token.closeTag) {
-                out.push({
+                spans.push({
                     openStart: token.range.start,
                     contentStart: token.range.start + token.openTag.length,
                     contentEnd: token.range.end - token.closeTag.length,
@@ -322,7 +328,7 @@ function collectColorSpans(
         }
     }
 
-    return out;
+    return { start, end, spans: spans.sort((a, b) => a.openStart - b.openStart) };
 }
 
 class Format extends Content {
@@ -1832,19 +1838,15 @@ class Format extends Content {
         if (cursor == null)
             return;
 
-        const start = cursor.start.offset;
-        const end = cursor.end.offset;
-        if (start == null || end == null)
-            return;
-        if (start === end)
+        const from = cursor.start.offset;
+        const to = cursor.end.offset;
+        if (from == null || to == null || from === to)
             return;
 
         const property = colorPropertyOf(type);
         const text = this.text;
         const tokens = parseInline(text, { options: this.muya.options });
-        const spans = collectColorSpans(tokens, start, end).sort(
-            (a, b) => a.openStart - b.openStart,
-        );
+        const { start, end, spans } = getColorRange(tokens, from, to);
 
         const representative = spans
             .filter(s => s.contentStart <= start && s.contentEnd >= end)
