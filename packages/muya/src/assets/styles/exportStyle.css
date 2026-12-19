@@ -169,6 +169,13 @@
     overflow-wrap: anywhere;
 }
 
+/* `anywhere` lets a column shrink below its longest word, so a short header
+   such as "Référence" printed as "Référen|ce". Header words stay whole and
+   set the column's minimum width; body cells still break long URLs. */
+.markdown-body table th {
+    overflow-wrap: break-word;
+}
+
 .markdown-body img[data-align='center'] {
     display: block;
     margin: 0 auto;

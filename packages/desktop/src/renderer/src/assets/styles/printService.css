@@ -55,8 +55,14 @@ body article.print-container {
     margin: 0 auto;
     padding: 0;
   }
+  /* With collapsed borders, half of a full-width table's outer border lies
+     outside its box, and `overflow: hidden` on html/body cut the right edge
+     off the printed page. Leave room for the 1px border on each side. */
   body article.markdown-body table {
     display: table;
+    max-width: calc(100% - 2px);
+    margin-left: 1px;
+    margin-right: 1px;
   }
   body article.markdown-body input[type='checkbox'] ~ p {
     margin-top: 0;

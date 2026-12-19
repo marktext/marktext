@@ -431,7 +431,8 @@ const handleClicked = () => {
     autoNumberingHeadings: autoNumberingHeadings.value,
     showFrontMatter: showFrontMatter.value,
     theme: theme.value === 'default' ? null : theme.value,
-    tocTitle: tocTitle.value,
+    // An empty title falls back to the UI language, not to an English default.
+    tocTitle: tocTitle.value.trim() || t('exportSettings.toc.title'),
     tocIncludeTopHeading: tocIncludeTopHeading.value
   }
 
