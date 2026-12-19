@@ -5,7 +5,7 @@
       :show-close="false"
       :modal="true"
       custom-class="ag-dialog-table"
-      width="500px"
+      width="660px"
     >
       <h3>{{ t('exportSettings.title') }}</h3>
       <el-tabs v-model="activeName">
@@ -589,8 +589,14 @@ const loadThemesFromDisk = async () => {
 .print-settings-dialog .el-dialog__body {
   padding: 0 20px 20px 20px;
 }
+/* Never wider than the window, and let each select fill its own grid cell: a
+   fixed width spilled past the cell and let the tab content scroll sideways,
+   clipping the left edge of every label (long French labels made it worse). */
+.print-settings-dialog .el-dialog {
+  max-width: calc(100vw - 40px);
+}
 .print-settings-dialog .pref-select-item .el-select {
-  width: 240px;
+  width: 100%;
 }
 .print-settings-dialog .el-tabs__content {
   max-height: 350px;
