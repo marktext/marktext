@@ -282,6 +282,10 @@
 
     /* Override the <code> UA monospace so the block's code font reaches the text. */
     font-family: inherit;
+
+    /* Chromium treats a span with a tab and white-space: pre as a tab stop
+       and inserts typed text outside the editable code (#6037). */
+    white-space: break-spaces nowrap;
 }
 
 /* wrapCodeBlocks → `.mu-code-wrap`; wraps long lines (overrides prism's `pre`). */
