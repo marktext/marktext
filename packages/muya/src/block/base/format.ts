@@ -371,8 +371,8 @@ class Format extends Content {
 
         // The browser can insert visible text into the separate trailing whitespace
         // marker even when the final token already contains a word (#6287).
-        const oldTail = oldTokens.at(-1);
-        const tail = tokens.at(-1);
+        const oldTail = oldTokens[oldTokens.length - 1];
+        const tail = tokens[tokens.length - 1];
         if (
             oldTail?.type === 'text' && oldTail.raw !== oldTail.content
             && tail?.type === 'text' && tail.content !== oldTail.content
