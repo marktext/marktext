@@ -369,12 +369,16 @@ class Format extends Content {
             options,
         });
 
-        // After inline markup, the first word can land in the trailing whitespace
-        // marker even though the token type and count stay the same (#6287).
+        // The browser can insert visible text into the separate trailing whitespace
+        // marker even when the final token already contains a word (#6287).
         const oldTail = oldTokens.at(-1);
         const tail = tokens.at(-1);
-        if (oldTail?.type === 'text' && oldTail.content === '' && tail?.type === 'text' && tail.content !== '')
+        if (
+            oldTail?.type === 'text' && oldTail.raw !== oldTail.content
+            && tail?.type === 'text' && tail.content !== oldTail.content
+        ) {
             return true;
+        }
 
         const oldCache: Record<string, number> = {};
         const cache: Record<string, number> = {};
