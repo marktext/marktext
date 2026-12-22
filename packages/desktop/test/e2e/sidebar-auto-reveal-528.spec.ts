@@ -55,6 +55,9 @@ const sideBarWidth = (page: Page): Promise<number> =>
 const treeScrollTop = (page: Page): Promise<number> =>
   page.evaluate(() => (document.querySelector('.tree-wrapper') as HTMLElement).scrollTop)
 
+const rowTop = (page: Page, filePath: string): Promise<number> =>
+  treeRow(page, filePath).evaluate((row) => row.getBoundingClientRect().top)
+
 const scrollTreeTo = async(page: Page, top: number): Promise<void> => {
   await page.evaluate((value) => {
     ;(document.querySelector('.tree-wrapper') as HTMLElement).scrollTop = value
@@ -165,20 +168,23 @@ test.describe('#528 reveal active file in the side bar', () => {
     expect(await isFolderCollapsed(page, fixture.bulk)).toBe(false)
   })
 
-  test('leaves the scroll position alone when the row is already visible', async() => {
+  test('leaves the row where it is on screen when it is already visible', async() => {
     await setFolderExpanded(page, fixture.bulk, true)
     await scrollTreeTo(page, 0)
 
-    // Both rows are visible at scrollTop 0, so neither switch may move the list.
+    // Both rows are visible at scrollTop 0, so neither switch may move them. Each
+    // adds a row to "Opened files", which shifts the list that scrollTop is relative to.
+    const firstTop = await rowTop(page, fixture.bulkFile(10))
     await openFileFromTree(page, fixture.bulkFile(10))
     await expect(treeRow(page, fixture.bulkFile(10))).toHaveClass(/current/)
     await page.waitForTimeout(150)
-    expect(await treeScrollTop(page)).toBe(0)
+    expect(Math.abs((await rowTop(page, fixture.bulkFile(10))) - firstTop)).toBeLessThan(1)
 
+    const secondTop = await rowTop(page, fixture.bulkFile(11))
     await openFileFromTree(page, fixture.bulkFile(11))
     await expect(treeRow(page, fixture.bulkFile(11))).toHaveClass(/current/)
     await page.waitForTimeout(150)
-    expect(await treeScrollTop(page)).toBe(0)
+    expect(Math.abs((await rowTop(page, fixture.bulkFile(11))) - secondTop)).toBeLessThan(1)
   })
 })
 
