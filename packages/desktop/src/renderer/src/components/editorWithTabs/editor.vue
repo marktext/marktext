@@ -2173,6 +2173,7 @@ onBeforeUnmount(() => {
 .editor-component {
   height: 100%;
   overflow: auto;
+  background-color: var(--editorBgColor);
   box-sizing: border-box;
   cursor: default;
   overflow-anchor: none !important;
