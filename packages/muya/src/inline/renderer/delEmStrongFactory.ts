@@ -18,7 +18,7 @@ export default function delEmStrongFac(
     }: IContainerRenderOptions & { token: StrongEmToken | DelToken | MarkToken },
 ) {
     const className = this.getClassName(outerClass, block, token, cursor);
-    const COMMON_MARKER = `span.${className}.${CLASS_NAMES.MU_REMOVE}`;
+    const COMMON_MARKER = `span.${className}.${CLASS_NAMES.MU_REMOVE}.mu-emphasis-marker`;
     const { marker } = token;
     const { end } = token.range;
     const { opening, closing } = delimitedRanges(token.range, marker.length);
