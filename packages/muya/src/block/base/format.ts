@@ -582,8 +582,9 @@ class Format extends Content {
                 block: this,
             });
 
-            const needRender = this.checkNeedRender(cursor)
-                || (this.selection.anchorBlock === this && this.checkNeedRender());
+            // Revealing markers on the click after a drag shifts the selected text (#6266).
+            const needRender = currentCursor.isCollapsed && (this.checkNeedRender(cursor)
+                || (this.selection.anchorBlock === this && this.checkNeedRender()));
             if (needRender)
                 this.update(cursor);
 
@@ -609,14 +610,12 @@ class Format extends Content {
             focus,
             block: this,
         };
-        const needUpdate = this.checkNeedRender(cursor)
-            || (this.selection.anchorBlock === this && this.checkNeedRender());
+        const moved = anchor.offset !== oldAnchor?.offset || focus.offset !== oldFocus?.offset;
+        // Copy fires keyup without moving the range. Shift+Arrow still needs to reveal syntax.
+        const needUpdate = (currentCursor.isCollapsed || moved) && (this.checkNeedRender(cursor)
+            || (this.selection.anchorBlock === this && this.checkNeedRender()));
 
-        if (
-            anchor.offset !== oldAnchor?.offset
-            || focus.offset !== oldFocus?.offset
-            || needUpdate
-        ) {
+        if (moved || needUpdate) {
             if (needUpdate)
                 this.update(cursor);
 
