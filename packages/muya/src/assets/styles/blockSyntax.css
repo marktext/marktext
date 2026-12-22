@@ -38,6 +38,12 @@
     container-type: inline-size;
 }
 
+/* The query container isolates CSS counters from KaTeX's reset on body.
+   Start both counters inside the document instead (#6299). */
+.mu-container > :first-child {
+    counter-reset: katexEqnNo mmlEqnNo;
+}
+
 .mu-container p,
 .mu-container blockquote,
 .mu-container ul,
