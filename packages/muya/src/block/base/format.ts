@@ -369,6 +369,13 @@ class Format extends Content {
             options,
         });
 
+        // After inline markup, the first word can land in the trailing whitespace
+        // marker even though the token type and count stay the same (#6287).
+        const oldTail = oldTokens.at(-1);
+        const tail = tokens.at(-1);
+        if (oldTail?.type === 'text' && oldTail.content === '' && tail?.type === 'text' && tail.content !== '')
+            return true;
+
         const oldCache: Record<string, number> = {};
         const cache: Record<string, number> = {};
 
