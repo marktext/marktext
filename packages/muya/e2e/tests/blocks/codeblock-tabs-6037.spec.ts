@@ -1,5 +1,4 @@
 import { expect, test } from '../fixtures/muya';
-import { getMarkdown } from '../helpers/api';
 import { loadMarkdown } from '../helpers/keyboard';
 import { editor } from '../helpers/selectors';
 
@@ -14,9 +13,18 @@ for (const wrap of [false, true]) {
             window.getSelection()!.collapse(el.firstChild, offset);
         });
 
+        // Desktop marks the tab dirty from this event, without requesting a flush (#6037).
+        const change = await page.evaluateHandle(() => {
+            const muya = window.muya!;
+            const latest = { markdown: '' };
+            muya.on('json-change', () => {
+                latest.markdown = muya.getMarkdown();
+            });
+            return latest;
+        });
         await page.keyboard.type('XY');
 
-        await expect.poll(() => getMarkdown(page)).toBe('```text\n\tfirst\n\tsecXYond\n```\n');
+        await expect.poll(() => change.evaluate(value => value.markdown)).toBe('```text\n\tfirst\n\tsecXYond\n```\n');
         expect(await code.textContent()).toBe('\tfirst\n\tsecXYond');
     });
 }
