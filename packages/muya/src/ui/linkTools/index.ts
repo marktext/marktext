@@ -38,6 +38,11 @@ const defaultOptions = {
     showArrow: false,
 };
 
+// How long (ms) an open popover waits before following the pointer onto
+// another link. The popover overlaps the next line, so a pointer on its way
+// into it often crosses the link there first (#3669).
+const SWITCH_LINK_DELAY = 300;
+
 class LinkTools extends BaseFloat {
     static pluginName = 'linkTools';
 
@@ -47,6 +52,9 @@ class LinkTools extends BaseFloat {
     private _linkBlock: Format | null = null;
     private _icons: LinkToolIcon[] = iconsConfig;
     private _hideTimer: ReturnType<typeof setTimeout> | null = null;
+    private _switchTimer: ReturnType<typeof setTimeout> | null = null;
+    // The link the popover was last shown for.
+    private _reference: HTMLElement | null = null;
     private _linkContainer: HTMLElement;
 
     constructor(muya: Muya, options: Partial<ILinkToolsOptions> = {}) {
@@ -67,6 +75,9 @@ class LinkTools extends BaseFloat {
         const { eventCenter } = this.muya;
         super.listen();
         eventCenter.subscribe('muya-link-tools', ({ reference, linkInfo, block }: ILinkToolsEventPayload) => {
+            // Leaving the link a switch is pending for, usually on the way
+            // into the popover, keeps the popover on its current link.
+            this._cancelSwitch();
             if (reference) {
                 // A move straight from one link to another emits the old
                 // link's `reference: null` first; cancel the hide it scheduled
@@ -75,12 +86,15 @@ class LinkTools extends BaseFloat {
                     clearTimeout(this._hideTimer);
                     this._hideTimer = null;
                 }
-                this._linkInfo = linkInfo ?? null;
-                this._linkBlock = block ?? null;
-                setTimeout(() => {
-                    this.show(reference);
-                    this.render();
-                }, 0);
+                if (this.status && reference !== this._reference) {
+                    this._switchTimer = setTimeout(() => {
+                        this._switchTimer = null;
+                        this._showFor(reference, linkInfo ?? null, block ?? null);
+                    }, SWITCH_LINK_DELAY);
+                }
+                else {
+                    this._showFor(reference, linkInfo ?? null, block ?? null);
+                }
             }
             else {
                 if (this._hideTimer)
@@ -103,6 +117,30 @@ class LinkTools extends BaseFloat {
 
         eventCenter.attachDOMEvent(this.container!, 'mouseover', mouseOverHandler);
         eventCenter.attachDOMEvent(this.container!, 'mouseleave', mouseOutHandler);
+    }
+
+    override hide() {
+        // A dismissed popover must not reopen for the link it was about to
+        // follow.
+        this._cancelSwitch();
+        super.hide();
+    }
+
+    private _showFor(reference: HTMLElement, linkInfo: ILinkInfo | null, block: Format | null) {
+        this._reference = reference;
+        this._linkInfo = linkInfo;
+        this._linkBlock = block;
+        setTimeout(() => {
+            this.show(reference);
+            this.render();
+        }, 0);
+    }
+
+    private _cancelSwitch() {
+        if (this._switchTimer) {
+            clearTimeout(this._switchTimer);
+            this._switchTimer = null;
+        }
     }
 
     render() {
