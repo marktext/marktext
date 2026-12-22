@@ -48,6 +48,10 @@ function isListBlock(block: Nullable<Parent>): block is Parent {
         || block?.blockName === 'task-list';
 }
 
+function isBeforeNestedList(paragraph: Parent): boolean {
+    return paragraph.isFirstChild() && isListBlock(paragraph.next as Nullable<Parent>);
+}
+
 const debug = logger('paragraph:content');
 
 const HTML_BLOCK_REG = /^<([a-z\d-]+)(?=\s|>)[^<>]*>$/i;
@@ -427,10 +431,14 @@ class ParagraphContent extends Format {
         event.preventDefault();
         event.stopPropagation();
 
-        const { text, parent, muya } = this;
-        const { start, end } = this.getCursor()!;
+        const { text, parent } = this;
         const listItem = parent!.parent!;
         const list = listItem!.parent! as BulletList | OrderList | TaskList;
+
+        // The nested list holds sub-items, not more of this item's own text, so
+        // the item still splits like one without it.
+        if (isBeforeNestedList(parent!))
+            return this._splitListItem();
 
         if (text.length === 0) {
             if (parent!.isOnlyChild()) {
@@ -519,31 +527,45 @@ class ParagraphContent extends Format {
             }
         }
         else {
-            if (parent!.isOnlyChild()) {
-                this.text = text.substring(0, start.offset);
-                const paragraphChild: IParagraphState = {
-                    name: 'paragraph',
-                    text: text.substring(end.offset),
-                };
-                const newNodeState: IListItemState | ITaskListItemState
-                    = listItem.blockName === 'task-list-item'
-                        ? { name: 'task-list-item', meta: { checked: false }, children: [paragraphChild] }
-                        : { name: 'list-item', children: [paragraphChild] };
-
-                const newListItem = ScrollPage.loadBlock(newNodeState.name).create(
-                    muya,
-                    newNodeState,
-                );
-
-                list.insertAfter(newListItem, listItem);
-
-                this.update();
-                newListItem.firstContentInDescendant().setCursor(0, 0, true);
-            }
-            else {
+            if (parent!.isOnlyChild())
+                this._splitListItem();
+            else
                 super.enterHandler(event);
-            }
         }
+    }
+
+    // Moves the text after the caret, and the blocks below it, into a new item.
+    private _splitListItem() {
+        const { text, parent, muya } = this;
+        const { start, end } = this.getCursor()!;
+        const listItem = parent!.parent!;
+        const list = listItem.parent!;
+
+        this.text = text.substring(0, start.offset);
+        const paragraphChild: IParagraphState = {
+            name: 'paragraph',
+            text: text.substring(end.offset),
+        };
+        const newNodeState: IListItemState | ITaskListItemState
+            = listItem.blockName === 'task-list-item'
+                ? { name: 'task-list-item', meta: { checked: false }, children: [paragraphChild] }
+                : { name: 'list-item', children: [paragraphChild] };
+
+        listItem.forEachAt(1, undefined, (node) => {
+            if (node.isParent())
+                newNodeState.children.push(node.getState());
+            node.remove();
+        });
+
+        const newListItem = ScrollPage.loadBlock(newNodeState.name).create(
+            muya,
+            newNodeState,
+        );
+
+        list.insertAfter(newListItem, listItem);
+
+        this.update();
+        newListItem.firstContentInDescendant().setCursor(0, 0, true);
     }
 
     private _matchBlockConversion(event: KeyboardEvent): BlockConversion | null {
