@@ -512,6 +512,30 @@ export class SessionHost {
     }
   }
 
+  /** Prepares a blank window for macOS Dock reactivation, restoring the last window's geometry when enabled. */
+  prepareActivatedWindow(): PreparedSessionWindow {
+    const snapshot = this._blankWindow()
+    const document = this._blankDocument()
+    snapshot.documents.push(document)
+    snapshot.activeDocumentId = document.id
+
+    const lastGeometry = this._service?.getState().session.lastWindow?.geometry
+    let restoreGeometry = false
+    if (this._accessor.preferences.getAll().restoreLayoutState && lastGeometry) {
+      snapshot.geometry = structuredClone(lastGeometry)
+      restoreGeometry = true
+    }
+
+    return {
+      snapshot,
+      contents: [{ documentId: document.id, markdown: '' }],
+      restoreGeometry,
+      statuses: [],
+      openable: true,
+      rememberPaths: []
+    }
+  }
+
   private async _prepareExplicitWorkspace(
     workspace: NonNullable<WindowSnapshot['workspace']>,
     files: string[],
