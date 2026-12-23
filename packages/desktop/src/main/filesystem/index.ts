@@ -160,7 +160,19 @@ const writeFileAtomicWithRetry = async(
       await writeFileAtomic(pathname, content, options)
       return
     } catch (error) {
-      const { code } = error as NodeJS.ErrnoException
+      const { code, message } = error as NodeJS.ErrnoException
+      // Virtual filesystems like KDE's kio-fuse reject the ownership
+      // chown with ENOTTY, which write-file-atomic's allowlist (ENOSYS,
+      // EINVAL, EPERM) does not cover, so the whole save failed (#6306).
+      // Retry once without preserving the owner: keeping the file beats
+      // losing the save, and the mode is still restored.
+      if (code === 'ENOTTY' && /chown/.test(message)) {
+        const retryOptions = typeof options === 'string'
+          ? { encoding: options, chown: false }
+          : { ...(options ?? {}), chown: false }
+        await writeFileAtomic(pathname, content, retryOptions as BufferEncoding)
+        return
+      }
       if (attempt >= RENAME_RETRY_DELAYS_MS.length || !code || !RENAME_RACE_CODES.has(code)) {
         throw error
       }
