@@ -1,0 +1,1049 @@
+{
+  "menu": {
+    "counter": {
+      "words": "Szavak",
+      "characters": "Karakterek",
+      "charactersWithSpaces": "Karakterek (szóközökkel)",
+      "paragraphs": "Bekezdések"
+    },
+    "file": {
+      "file": "Fájl",
+      "newTab": "Új lap",
+      "newWindow": "Új ablak",
+      "openFile": "Fájl megnyitása...",
+      "openFolder": "Mappa megnyitása...",
+      "openRecent": "Legutóbbiak megnyitása",
+      "openRecentMore": "Keresés a legutóbbiak között...",
+      "clearRecentlyUsed": "Legutóbb használtak listájának törlése",
+      "save": "Mentés",
+      "saveAs": "Mentés másként...",
+      "autoSave": "Automatikus mentés",
+      "moveTo": "Áthelyezés",
+      "rename": "Átnevezés",
+      "export": "Exportálás",
+      "exportHtml": "Exportálás HTML-ként",
+      "exportPdf": "Exportálás PDF-ként",
+      "convertWithPandoc": "Átalakítás Pandoc használatával",
+      "import": "Importálás",
+      "print": "Nyomtatás",
+      "closeTab": "Lap bezárása",
+      "closeWindow": "Ablak bezárása",
+      "quit": "Kilépés",
+      "preferences": "Beállítások",
+      "addFolder": "Mappa hozzáadása…"
+    },
+    "edit": {
+      "edit": "Szerkesztés",
+      "undo": "Visszavonás",
+      "redo": "Ismét",
+      "cut": "Kivágás",
+      "copy": "Másolás",
+      "paste": "Beillesztés",
+      "copyAsRich": "Másolás formázott szövegként",
+      "copyAsHtml": "Másolás HTML-ként",
+      "pasteAsPlainText": "Beillesztés formázatlan szövegként",
+      "selectAll": "Összes kijelölése",
+      "duplicate": "Másolat készítése",
+      "createParagraph": "Bekezdés létrehozása",
+      "deleteParagraph": "Bekezdés törlése",
+      "find": "Keresés",
+      "replace": "Csere",
+      "findNext": "Következő találat",
+      "findPrevious": "Előző találat",
+      "findInFolder": "Keresés mappában",
+      "screenshot": "Képernyőkép",
+      "lineEnding": "Sorvégződés",
+      "lineEndingCrlf": "CRLF(Windows)",
+      "lineEndingLf": "LF(Linux/Mac)"
+    },
+    "paragraph": {
+      "title": "Bekezdés",
+      "paragraph": "Bekezdés",
+      "heading1": "Címsor 1",
+      "heading2": "Címsor 2",
+      "heading3": "Címsor 3",
+      "heading4": "Címsor 4",
+      "heading5": "Címsor 5",
+      "heading6": "Címsor 6",
+      "promoteHeading": "Címsorszint emelése",
+      "demoteHeading": "Címsorszint csökkentése",
+      "table": "Táblázat",
+      "codeFences": "Kódblokk",
+      "quoteBlock": "Idézetblokk",
+      "githubAlerts": "GitHub-riasztások",
+      "mathBlock": "Matematikai blokk",
+      "htmlBlock": "HTML-blokk",
+      "orderedList": "Számozott lista",
+      "bulletList": "Felsorolásjeles lista",
+      "taskList": "Feladatlista",
+      "looseListItem": "Laza listaelem",
+      "horizontalRule": "Vízszintes vonal",
+      "frontMatter": "Front Matter"
+    },
+    "window": {
+      "title": "Ablak",
+      "minimize": "Kis méret",
+      "zoomIn": "Nagyítás",
+      "zoomOut": "Kicsinyítés",
+      "resetZoom": "Nagyítás visszaállítása",
+      "fullScreen": "Teljes képernyő",
+      "bringAllToFront": "Összes előtérbe hozása",
+      "alwaysOnTop": "Mindig felül"
+    },
+    "help": {
+      "help": "Súgó",
+      "markdownReference": "Markdown-útmutató",
+      "changelog": "Változásnapló",
+      "askQuestion": "Kérdés feltevése",
+      "reportBug": "Hibajelentés",
+      "viewSource": "Forráskód megtekintése",
+      "followUs": "Követés",
+      "support": "MarkText támogatása",
+      "license": "Licenc",
+      "about": "Névjegy",
+      "checkUpdates": "Frissítések keresése"
+    },
+    "marktext": {
+      "title": "MarkText",
+      "about": "A MarkText névjegye",
+      "checkUpdates": "Frissítések keresése...",
+      "preferences": "Beállítások",
+      "services": "Szolgáltatások",
+      "hide": "MarkText elrejtése",
+      "hideOthers": "Többi elrejtése",
+      "showAll": "Összes megjelenítése",
+      "quit": "Kilépés a MarkTextből"
+    },
+    "view": {
+      "view": "Nézet",
+      "toggleSidebar": "Oldalsáv megjelenítése/elrejtése",
+      "toggleTabbar": "Lapsáv megjelenítése/elrejtése",
+      "commandPalette": "Parancspaletta",
+      "sourceCodeMode": "Forráskódmód",
+      "typewriterMode": "Írógépmód",
+      "focusMode": "Fókuszmód",
+      "toggleTableOfContents": "Tartalomjegyzék megjelenítése",
+      "reloadImages": "Képek újratöltése",
+      "showDeveloperTools": "Fejlesztői eszközök megjelenítése",
+      "reloadWindow": "Ablak újratöltése"
+    },
+    "format": {
+      "format": "Formátum",
+      "bold": "Félkövér",
+      "italic": "Dőlt betűs",
+      "underline": "Aláhúzott",
+      "strikethrough": "Áthúzott",
+      "image": "Kép",
+      "superscript": "Felső index",
+      "subscript": "Alsó index",
+      "highlight": "Kiemelés",
+      "inlineCode": "Szövegközi kód",
+      "inlineMath": "Szövegközi képlet",
+      "hyperlink": "Hiperhivatkozás",
+      "clearFormat": "Formázás törlése"
+    },
+    "theme": {
+      "theme": "&Téma",
+      "dark": "Sötét",
+      "followThemDisabled": "A témaválasztás le van tiltva a rendszer témájának követésekor",
+      "lightThemes": "Világos témák",
+      "darkThemes": "Sötét témák",
+      "ayuDark": "Ayu Dark",
+      "ayuLight": "Ayu Light",
+      "ayuMirage": "Ayu Mirage",
+      "cadmiumDark": "Cadmium Dark",
+      "cadmiumLight": "Cadmium Light",
+      "catppuccinLatte": "Catppuccin Latte",
+      "catppuccinMocha": "Catppuccin Mocha",
+      "cyberdream": "cyberdream",
+      "dracula": "Dracula",
+      "everforestDark": "Everforest Dark",
+      "everforestLight": "Everforest Light",
+      "graphiteLight": "Graphite Light",
+      "gruvboxDark": "Gruvbox Dark",
+      "gruvboxLight": "Gruvbox Light",
+      "horizonDark": "Horizon Dark",
+      "kanagawa": "Kanagawa",
+      "materialDark": "Material Dark",
+      "monokaiPro": "Monokai Pro",
+      "nightfox": "Nightfox",
+      "nord": "Nord",
+      "oneDark": "One Dark",
+      "oxocarbonDark": "Oxocarbon Dark",
+      "palenight": "Palenight",
+      "rosePine": "Rosé Pine",
+      "rosePineDawn": "Rosé Pine Dawn",
+      "rosePineMoon": "Rosé Pine Moon",
+      "solarizedDark": "Solarized Dark",
+      "solarizedLight": "Solarized Light",
+      "synthwave84": "Synthwave '84",
+      "tokyoNight": "Tokyo Night",
+      "tokyoNightLight": "Tokyo Night Light",
+      "tokyoNightStorm": "Tokyo Night Storm",
+      "ulyssesLight": "Ulysses Light"
+    }
+  },
+  "contextMenu": {
+    "cut": "Kivágás",
+    "copy": "Másolás",
+    "paste": "Beillesztés",
+    "copyAsRich": "Másolás formázott szövegként",
+    "copyAsHtml": "Másolás HTML-ként",
+    "pasteAsPlainText": "Beillesztés formázatlan szövegként",
+    "lookUp": "Keresés: „{selection}”",
+    "insertParagraphBefore": "Bekezdés beszúrása elé",
+    "insertParagraphAfter": "Bekezdés beszúrása után",
+    "spelling": "Helyesírás...",
+    "changeLanguage": "Nyelv módosítása...",
+    "addToDictionary": "Hozzáadás a szótárhoz",
+    "editDictionary": "Szótár szerkesztése...",
+    "sideBar": {
+      "newFile": "Új fájl",
+      "newDirectory": "Új mappa",
+      "copy": "Másolás",
+      "cut": "Kivágás",
+      "paste": "Beillesztés",
+      "rename": "Átnevezés",
+      "moveToTrash": "Áthelyezés a lomtárba",
+      "copyPath": "Útvonal másolása",
+      "showInFolder": "Megjelenítés mappában"
+    },
+    "tabs": {
+      "close": "Bezárás",
+      "closeOthers": "Többi bezárása",
+      "closeSavedTabs": "Mentett lapok bezárása",
+      "closeAllTabs": "Összes lap bezárása",
+      "rename": "Átnevezés",
+      "copyPath": "Útvonal másolása",
+      "showInFolder": "Megjelenítés mappában",
+      "showInSideBar": "Megjelenítés az oldalsávban"
+    }
+  },
+  "search": {
+    "searchPlaceholder": "Keresés",
+    "caseSensitive": "Kis- és nagybetű megkülönböztetése",
+    "wholeWord": "Csak teljes szó",
+    "useRegex": "Keresés reguláris kifejezéssel",
+    "replacementPlaceholder": "Csere erre",
+    "replaceAll": "Összes cseréje",
+    "replaceSingle": "Egy találat cseréje",
+    "invalidRegex": "Érvénytelen reguláris kifejezés: „{pattern}”",
+    "regexMatchEmpty": "A reguláris kifejezés üres szövegre illeszkedik: „{pattern}”",
+    "searchResultInfo": "{matchCount} találat {fileCount} fájlban",
+    "searchLimited": "A keresés az első {count} találatra korlátozódott"
+  },
+  "sideBar": {
+    "search": {
+      "backToFiles": "Vissza a fájlokhoz",
+      "noFolderOpen": "Nincs megnyitott mappa",
+      "noResultsFound": "Nincs találat.",
+      "cancel": "Mégse",
+      "openFolder": "Mappa hozzáadása…",
+      "showMoreMatches": "További találatok megjelenítése",
+      "searchInFolders": "Keresés mappában",
+      "partialSearch": "Egyes mappákban nem sikerült keresni.",
+      "noSearchableFolders": "Nincs elérhető mappa a kereséshez."
+    },
+    "tree": {
+      "openedFiles": "Megnyitott fájlok",
+      "resizeOpenedFiles": "Megnyitott fájlok listájának átméretezése",
+      "saveAll": "Összes mentése",
+      "closeAll": "Összes bezárása",
+      "emptyProject": "Üres projekt",
+      "createFile": "Fájl létrehozása",
+      "openFolder": "Mappa megnyitása",
+      "removeFolder": "Eltávolítás az oldalsávról",
+      "retryFolder": "Újrapróbálkozás",
+      "loadingFolder": "Mappa betöltése…",
+      "unavailableFolder": "A mappa nem érhető el",
+      "folderAlreadyAdded": "Ez a mappa már hozzá van adva.",
+      "fileOutsideFolders": "Ez a fájl nincs hozzáadott mappában.",
+      "sessionSaveFailed": "Nem sikerült menteni a munkamenetet"
+    },
+    "toc": {
+      "expand": "Tartalomjegyzék kibontása",
+      "collapse": "Tartalomjegyzék összecsukása",
+      "empty": "Nincsenek címsorok",
+      "resize": "Tartalomjegyzék átméretezése",
+      "title": "Tartalomjegyzék",
+      "expandAll": "Összes kibontása",
+      "collapseAll": "Összes összecsukása"
+    },
+    "icons": {
+      "files": "Fájlok",
+      "search": "Keresés",
+      "settings": "Beállítások"
+    },
+    "move": {
+      "title": "Fájl vagy mappa áthelyezése",
+      "confirm": "Áthelyezés",
+      "question": "Áthelyezi: „{name}”?",
+      "detail": "Honnan: {source}\nHová: {destination}\n\nEz módosítja a fájl tényleges helyét. A relatív hivatkozások és képútvonalak érintettek lehetnek.",
+      "directoryContents": "A mappa és teljes tartalma áthelyezésre kerül.",
+      "completed": "Az áthelyezés sikeres.",
+      "invalidTarget": "Ugyanazon megnyitott gyökérmappán belül kell másik mappát választani. A hivatkozott útvonalak és a mappa önmagába helyezése nem támogatott.",
+      "crossDevice": "Kötetek közötti áthelyezés itt nem támogatott. A rendszer fájlkezelője használható erre.",
+      "conflict": "A célhelyen már létezik ilyen nevű elem. Átnevezés után próbálja újra.",
+      "missing": "A forrás vagy a célhely már nem létezik. A mappa frissítése után próbálja újra.",
+      "permission": "Az elemet nem sikerült áthelyezni. Ellenőrizni kell a mappa engedélyeit, és hogy nem használja-e másik alkalmazás.",
+      "openElsewhere": "Áthelyezés előtt be kell zárni ezt a fájlt és a mappában lévő dokumentumokat a többi MarkText-ablakban.",
+      "destinationOpen": "A célútvonalon már meg van nyitva egy dokumentum. Próbálkozás előtt zárja be."
+    }
+  },
+  "titleBar": {
+    "applicationMenu": "Alkalmazásmenü",
+    "minimize": "Kis méret",
+    "maximize": "Teljes méret",
+    "restore": "Előző méret",
+    "close": "Bezárás",
+    "documentStatistics": {
+      "title": "Dokumentumstatisztika",
+      "fileInformation": "Fájlinformáció",
+      "created": "Létrehozva",
+      "lastModified": "Módosítva",
+      "unavailable": "—",
+      "open": "Dokumentumstatisztika megnyitása"
+    }
+  },
+  "commandPalette": {
+    "placeholder": "Végrehajtandó parancs beírása",
+    "placeholders": {
+      "selectOption": "Lehetőség kiválasztása",
+      "searchFileToOpen": "Megnyitandó fájl keresése",
+      "searchRecentFilesAndFolders": "Legutóbbi fájlok és mappák keresése",
+      "selectLanguage": "Váltandó nyelv kiválasztása"
+    },
+    "recentlyOpened": "legutóbb megnyitott",
+    "fileResults": "fájltalálatok",
+    "folders": "mappák",
+    "files": "fájlok",
+    "removeFromRecent": "Eltávolítás a legutóbb megnyitottak közül",
+    "noResults": "Nincs egyező találat",
+    "noRecentFiles": "Nincsenek legutóbbi fájlok vagy mappák"
+  },
+  "exportSettings": {
+    "autoNumberingHeadings": "Címsorok automatikus számozása",
+    "title": "Exportálási beállítások",
+    "page": {
+      "label": "Oldal",
+      "pageTitle": "Az oldal címe",
+      "pageSize": "Oldalméret:",
+      "landscapeOrientation": "Fekvő tájolás:",
+      "pageMargin": "Oldalmargó mm-ben:",
+      "topBottom": "Fent/lent:",
+      "leftRight": "Bal/jobb:",
+      "widthHeight": "Szélesség/magasság mm-ben:"
+    },
+    "showFrontMatter": "Front Matter megjelenítése",
+    "style": {
+      "label": "Stílus",
+      "overwriteThemeFont": "Téma betűtípus-beállításainak felülírása",
+      "fontFamily": "Betűcsalád:",
+      "fontSize": "Betűméret",
+      "lineHeight": "Sormagasság"
+    },
+    "theme": {
+      "label": "Téma",
+      "description": "A dokumentum megjelenése téma választásával módosítható, vagy egyéni téma is készíthető.",
+      "theme": "Téma"
+    },
+    "headerFooter": {
+      "allowStyled": "Formázott szöveg engedélyezése",
+      "customizeStyle": "Stílus testreszabása",
+      "fontSize": "Betűméret",
+      "footerType": "Élőláb típusa",
+      "headerType": "Élőfej típusa",
+      "label": "Élőfej és élőláb",
+      "leftFooterText": "Bal oldali élőlábszöveg",
+      "leftHeaderText": "Bal oldali élőfejszöveg",
+      "mainFooterText": "Középső élőlábszöveg",
+      "mainHeaderText": "Középső élőfejszöveg",
+      "rightFooterText": "Jobb oldali élőlábszöveg",
+      "rightHeaderText": "Jobb oldali élőfejszöveg",
+      "description": "A szöveg minden oldalon megjelenik, ha élőfej és/vagy élőláb van megadva."
+    },
+    "toc": {
+      "description": "Tartalomjegyzék megjelenítéséhez az exportált dokumentumban külön sorba kell írni a [TOC] jelölést a dokumentum törzsében. A tartalomjegyzék azon a helyen jelenik meg.",
+      "includeTopHeading": "1. szintű címsorok felvétele",
+      "includeTopHeadingDetail": "Az összes 1. szintű (H1) címsor felvétele a tartalomjegyzékbe.",
+      "label": "Tartalomjegyzék",
+      "title": "Tartalomjegyzék"
+    },
+    "export": "Exportálás",
+    "options": {
+      "pageSizes": {
+        "a3": "A3 (297mm x 420mm)",
+        "a4": "A4 (210mm x 297mm)",
+        "a5": "A5 (148mm x 210mm)",
+        "legal": "US Legal (8.5\" x 13\")",
+        "letter": "US Letter (8.5\" x 11\")",
+        "tabloid": "Tabloid (17\" x 11\")",
+        "custom": "Egyéni"
+      },
+      "headerFooterTypes": {
+        "none": "Nincs",
+        "singleCell": "Egy cella",
+        "threeCells": "Három cella"
+      },
+      "headerFooterStyles": {
+        "default": "Alapértelmezett",
+        "simple": "Egyszerű",
+        "styled": "Formázott"
+      },
+      "themes": {
+        "academic": "Akadémiai",
+        "default": "GitHub (alapértelmezett)",
+        "liber": "Liber"
+      }
+    }
+  },
+  "recent": {
+    "noTabsOpen": "Nincs megnyitott lap.",
+    "newFile": "Új fájl"
+  },
+  "import": {
+    "title": "Importálás vagy megnyitás",
+    "description": "Fájlok ide húzásával importálhatók a MarkTextbe"
+  },
+  "preferences": {
+    "title": "Beállítások",
+    "learnMore": "További információ: {name}",
+    "search": {
+      "placeholder": "Beállítások keresése..."
+    },
+    "categories": {
+      "general": "Általános",
+      "appearance": "Megjelenés",
+      "editor": "Szerkesztés",
+      "files": "Fájlok és mentés",
+      "markdown": "Markdown",
+      "images": "Képek és exportálás",
+      "keybindings": "Billentyűparancsok"
+    },
+    "general": {
+      "title": "Általános",
+      "autoSave": {
+        "title": "Automatikus mentés",
+        "description": "Automatikus mentés",
+        "delayDescription": "Automatikus mentés késleltetése"
+      },
+      "window": {
+        "title": "Ablak",
+        "titleBarStyle": {
+          "title": "Címsáv stílusa",
+          "custom": "Egyéni",
+          "native": "Natív"
+        },
+        "requiresRestart": "Újraindítást igényel",
+        "hideScrollbars": "Görgetősávok elrejtése",
+        "smoothScrolling": "Sima görgetés",
+        "smoothScrollingNote": "Az egérkerékkel történő görgetés animálása. Kikapcsolva kevesebb a mozgás. A módosítás alkalmazásához újra kell indítani a MarkTextet.",
+        "openFilesInNewWindow": "Fájlok megnyitása új ablakban",
+        "openFoldersInNewWindow": "Mappák megnyitása új ablakban",
+        "zoom": "Nagyítás",
+        "openFilesInNewWindowNote": "Bekapcsolva a fájlok új ablakban nyílnak meg. Kikapcsolva az aktuális ablak lapjain nyílnak meg.",
+        "openFoldersInNewWindowNote": "Bekapcsolva a mappák új ablakban nyílnak meg. Kikapcsolva az aktuális ablak mappáját váltják fel."
+      },
+      "startup": {
+        "title": "Indítás és helyreállítás",
+        "openDefaultDirectory": "A kiválasztott mappa megnyitása",
+        "openLastFolder": "Az utolsó munkaterület megnyitása",
+        "restoreAll": "Összes ablak visszaállítása",
+        "selectFolder": "Mappa kiválasztása",
+        "openBlankPage": "Új üres dokumentum",
+        "action": "Indításkor",
+        "restoreLastWindow": "Az utolsó aktív ablak visszaállítása",
+        "restoreLayoutState": "Ablakelrendezés visszaállítása",
+        "restoreLayoutStateNote": "Az ablak méretének, helyzetének és elrendezésének, például az oldalsáv elrendezésének visszaállítása újraindításkor.",
+        "restoreEditors": "Megnyitott fájlok visszaállítása",
+        "restoreEditorsNote": "Az előző fájllapok újranyitása újraindításkor.",
+        "restoreViewState": "Olvasási pozíciók és kijelölések visszaállítása",
+        "restoreViewStateNote": "Visszatérés az előző olvasási pozícióhoz és kijelöléshez a fájl visszaállításakor.",
+        "failure": "A beállításokat nem sikerült menteni. A korábbi beállítások maradnak használatban."
+      },
+      "pandoc": {
+        "title": "Pandoc-átalakítás",
+        "description": "Pandoc-átalakítás engedélyezése",
+        "detailedDescription": "Formátumátalakítási parancsok megjelenítése a menüben. A Pandoc telepítése szükséges hozzá.",
+        "found": "Megtalálva: {path}",
+        "notFound": "Nem található"
+      },
+      "sidebar": {
+        "title": "Oldalsáv és tartalomjegyzék",
+        "wrapTextInToc": "Szöveg tördelése a tartalomjegyzékben",
+        "tocPosition": "Tartalomjegyzék alapértelmezett helye",
+        "tocLeft": "Bal oldal",
+        "tocRight": "Jobb oldal",
+        "showOpenedFiles": "Megnyitott fájlok megjelenítése",
+        "autoReveal": "Aktív fájl megjelenítése az oldalsávban",
+        "openFilesInPreviewMode": "Oldalsávbeli fájlok megnyitása előnézeti lapokon. Szerkesztéskor vagy dupla kattintáskor a lap nyitva marad.",
+        "excludePatterns": "Fájlfa kizárási szabályai",
+        "excludePatternsNotes": "A bármely glob szabálynak megfelelő útvonalak ki vannak zárva a fájlfából. Szabály hozzáadásához nyomja meg az Entert, eltávolításához kattintson a × jelre; a szabályon belüli vesszők megmaradnak. A módosítások teljes alkalmazásához nyissa meg újra a mappát.",
+        "removePattern": "Eltávolítás",
+        "newPattern": "Új kizárási szabály",
+        "patternExample": "Például: **/drafts/** vagy *.tmp",
+        "patternSaveError": "Nem sikerült menteni a kizárási szabályokat. A mentett szabályok megmaradtak. Próbálja újra.",
+        "patternHelp": "Glob minta szintaxisa",
+        "fileSortBy": {
+          "title": "Fájlok rendezése",
+          "creationTime": "Létrehozás ideje",
+          "modificationTime": "Módosítás ideje",
+          "filename": "Fájlnév"
+        },
+        "fileSortOrder": {
+          "title": "Rendezési sorrend",
+          "aToZ": "A → Z",
+          "zToA": "Z → A",
+          "oldestFirst": "Legrégebbi elöl",
+          "newestFirst": "Legújabb elöl"
+        }
+      },
+      "language": {
+        "title": "Nyelv",
+        "english": "English",
+        "chinese": "简体中文",
+        "traditionalChinese": "繁體中文",
+        "spanish": "Español",
+        "french": "Français",
+        "german": "Deutsch",
+        "japanese": "日本語",
+        "korean": "한국어",
+        "dutch": "Nederlands",
+        "portuguese": "Português",
+        "turkish": "Türkçe",
+        "russian": "Русский",
+        "italian": "Italiano",
+        "polish": "Polski",
+        "hungarian": "Magyar",
+        "label": "Felület nyelve"
+      },
+      "openingMode": "Megnyitási mód"
+    },
+    "editor": {
+      "title": "Szerkesztő",
+      "textEditor": {
+        "title": "Szövegszerkesztő",
+        "fontSize": "Betűméret",
+        "lineHeight": "Sormagasság",
+        "fontFamily": "Betűcsalád",
+        "maxWidth": "Szerkesztőtartalom legnagyobb szélessége",
+        "maxWidthNotes": "A szerkesztő tartalmának legnagyobb szélessége. Számot kell megadni px, ch (karakter) vagy % egységgel, például 800px, 80ch vagy 60%. Üresen hagyva az alapértelmezett szélesség érvényes.",
+        "maxWidthInvalid": "Számot kell megadni px, ch vagy % egységgel, például 800px.",
+        "codeFontFamily": "Kód betűcsaládja",
+        "codeFontFamilyNotes": "Szövegközi kódra és kódblokkokra vonatkozik."
+      },
+      "codeBlock": {
+        "title": "Kódblokk",
+        "fontSize": "Kódblokk betűmérete",
+        "showLineNumbers": "Sorszámok megjelenítése",
+        "removeEmptyLines": "Üres sorok eltávolítása"
+      },
+      "writingBehavior": {
+        "title": "Írási beállítások",
+        "autoCloseBrackets": "Zárójelek automatikus bezárása",
+        "autoCompleteMarkdown": "Markdown-jelölők automatikus párosítása",
+        "autoCloseQuotes": "Idézőjelek automatikus bezárása"
+      },
+      "fileRepresentation": {
+        "title": "Fájlformátum",
+        "tabWidth": "Tab billentyű bevitele",
+        "tabInputNotes": "Szóközök vagy valódi tabulátorkarakter választható. A meglévő tabulátorok négyoszlopos tabulátorpozíciókat használnak. Listákban és táblázatokban a Tab a behúzást állítja vagy cellák között lép.",
+        "lineSeparator": "Alapértelmezett sorvégződés",
+        "defaultEncoding": "Alapértelmezett kódolás",
+        "autoDetectEncoding": "Kódolás automatikus felismerése",
+        "trailingNewlines": {
+          "title": "Fájlvégi sortörések",
+          "doNothing": "Nincs művelet",
+          "ensureOne": "Egy biztosítása",
+          "preserve": "Megőrzés",
+          "trimAll": "Összes eltávolítása"
+        },
+        "endOfLine": {
+          "default": "Alapértelmezett",
+          "crlf": "CRLF(Windows)",
+          "lf": "LF(Linux/Mac)"
+        }
+      },
+      "misc": {
+        "title": "Egyéb",
+        "textDirection": {
+          "title": "Szövegirány",
+          "ltr": "Balról jobbra",
+          "rtl": "Jobbról balra"
+        },
+        "hideQuickInsertHint": "Gyorsbeszúrási tipp elrejtése",
+        "hideLinkPopup": "Hivatkozás előugró ablakának elrejtése",
+        "autoCheck": "Szülő- és alfeladatok összekapcsolása",
+        "autoNormalizeLineEndings": "Sorvégződések automatikus normalizálása LF-re megnyitáskor",
+        "wrapCodeBlocks": "Kódblokkok tördelése",
+        "sourceCodeLineNumbers": "Sorszámok megjelenítése forráskódmódban"
+      }
+    },
+    "image": {
+      "title": "Kép",
+      "actions": {
+        "upload": "Feltöltés a felhőbe",
+        "folder": "Másolás mappába",
+        "path": "Abszolút útvonal használata"
+      },
+      "folderSetting": {
+        "title": "Mappabeállítás",
+        "globalFolder": "Globális képmappa",
+        "open": "Mappa kiválasztása…",
+        "showInFolder": "Megjelenítés mappában",
+        "preferRelative": "Relatív mappa előnyben részesítése",
+        "relativeCopyLocation": "Másolás viszonyítási alapja",
+        "copyRelativeToFile": "A fájlhoz viszonyítva",
+        "copyRelativeToFolder": "A mappához viszonyítva",
+        "relativeFolderName": "Relatív mappa neve",
+        "filenameNote": "A fájlnév automatikusan generálódik."
+      },
+      "uploader": {
+        "title": "Képfeltöltő",
+        "picgoNotInstalled": "A PicGo-Core nincs telepítve",
+        "picgoInstalled": "A PicGo-Core telepítve van",
+        "picgoDetectionFailed": "A PicGo-Core észlelése sikertelen",
+        "debugInfo": "Hibakeresési információ",
+        "npmInstallCommand": "npm install picgo -g",
+        "yarnInstallCommand": "yarn global add picgo",
+        "pnpmInstallCommand": "pnpm add -g picgo",
+        "chooseInstallMethod": "Telepítési mód kiválasztása:",
+        "lastDetectionTime": "Utolsó észlelés ideje",
+        "usageGuide": {
+          "title": "PicGo-Core alapvető használati útmutató",
+          "step1": "Feltöltő beállítása",
+          "step1Description": "A PicGo-Core feltöltő a következő paranccsal állítható be:",
+          "step2": "Képek feltöltése",
+          "step2Description": "Képek a következő paranccsal tölthetők fel:",
+          "step3": "Beállítás megtekintése",
+          "step3Description": "Az aktuális beállítás a következő paranccsal tekinthető meg:",
+          "documentation": "Teljes dokumentáció megtekintése"
+        },
+        "lastSuccessTime": "Utolsó siker időpontja",
+        "scriptDescription": "Szkript leírása",
+        "scriptLocation": "Szkript helye",
+        "services": {
+          "picgo": "PicGo-Core",
+          "cliScript": "CLI-szkript"
+        },
+        "pleaseInstall": "Telepítendő:",
+        "scriptPath": "Szkript útvonala",
+        "invalidScript": "Létező, futtatható szkript útvonalát kell megadni."
+      },
+      "defaultBehavior": "Alapértelmezett művelet a kép MarkTextbe illesztése vagy húzása után"
+    },
+    "markdown": {
+      "title": "Markdown",
+      "extensions": {
+        "title": "Bővítmények",
+        "superSubScript": "Felső/alsó index",
+        "footnote": "Lábjegyzet",
+        "texMathDollars": "TeX-képletek $ és $$ jelekkel",
+        "texMathGfm": "GitHub TeX-képletek ($`…`$ és ```math)",
+        "texMathSingleBackslash": "TeX-képletek egy fordított perjeles határolókkal",
+        "texMathDoubleBackslash": "TeX-képletek dupla fordított perjeles határolókkal",
+        "fancyLists": "Betű- és római számos listák",
+        "highlightSyntax": "Kiemelés (==szöveg==)",
+        "inlineDiff": "Szövegközi eltérés ({+ … +})",
+        "multilineBlockquote": "Többsoros idézet (>>>)",
+        "githubAlerts": "GitHub-riasztások engedélyezése",
+        "frontmatterType": {
+          "jsonBrace": "JSON kapcsos zárójelekkel",
+          "jsonSemicolon": "JSON pontosvesszővel",
+          "title": "Front Matter típusa"
+        }
+      },
+      "diagrams": {
+        "title": "Diagramok",
+        "sequenceTheme": {
+          "title": "Szekvenciadiagram témája",
+          "handDrawn": "Kézzel rajzolt",
+          "simple": "Egyszerű"
+        },
+        "mermaidLightTheme": {
+          "title": "Mermaid-téma világos MarkText-témákhoz"
+        },
+        "mermaidDarkTheme": {
+          "title": "Mermaid-téma sötét MarkText-témákhoz"
+        },
+        "plantumlServer": {
+          "title": "PlantUML-kiszolgáló URL-je"
+        }
+      },
+      "misc": {
+        "preferHeadingStyle": {
+          "title": "Előnyben részesített címsorstílus",
+          "atx": "ATX-stílus",
+          "setext": "Setext-stílus"
+        },
+        "title": "Egyéb"
+      },
+      "compatibility": {
+        "cjkEmphasis": "CJK-kiemelés kompatibilitása",
+        "cjkEmphasisNote": "A kiemelés határainak lazítása kínai, japán és koreai szöveg, valamint ： jelre végződő félkövér címkék esetén. Ez CommonMark szintaxisbővítmény.",
+        "enableHtml": "HTML-támogatás engedélyezése",
+        "softNewlineAsSpace": "Lágy sortörések szóközként kezelése",
+        "title": "Kompatibilitás"
+      },
+      "lists": {
+        "bulletListMarker": "Felsorolásjel",
+        "listIndentation": {
+          "title": "Lista behúzása",
+          "dfm": "DFM-stílus",
+          "fourSpaces": "Négy szóköz",
+          "oneSpace": "Egy szóköz",
+          "tab": "Tabulátor",
+          "threeSpaces": "Három szóköz",
+          "twoSpaces": "Két szóköz"
+        },
+        "orderListDelimiter": "Számozott lista elválasztójele",
+        "preferLooseListItem": "Laza listaelemek előnyben részesítése",
+        "title": "Listák"
+      }
+    },
+    "theme": {
+      "title": "Téma",
+      "followSystemTheme": "Rendszer megjelenésének követése",
+      "followSystemNote": "Alább külön téma választható a sötét és a világos módhoz.",
+      "lightModeTheme": "Világos mód témája",
+      "darkModeTheme": "Sötét mód témája",
+      "customCss": "Egyéni CSS",
+      "chooseTheme": "Téma kiválasztása",
+      "chooseFor": "{name} kiválasztása",
+      "searchThemes": "Témák keresése",
+      "filterLabel": "Téma típusa",
+      "filter": {
+        "all": "Összes",
+        "light": "Világos",
+        "dark": "Sötét"
+      },
+      "noResults": "Nincs a keresésnek megfelelő téma."
+    },
+    "keybindings": {
+      "title": "Billentyűparancsok",
+      "description": "Billentyűparancs módosításához ki kell jelölni a billentyűkombinációt, majd meg kell nyomni az új billentyűkombinációt",
+      "restoreDefaults": "Alapértelmezések visszaállítása",
+      "debugOptions": "Hibakeresési lehetőségek",
+      "dumpKeyboardInfo": "Billentyűzetinformáció kiírása",
+      "failedToSave": "Nem sikerült menteni a billentyűparancsokat",
+      "online": "Billentyűparancsok dokumentációja",
+      "saveError": "Hiba a billentyűparancsok mentésekor",
+      "shortcutInUse": "A billentyűparancs már használatban van",
+      "shortcutInUseMessage": "A(z) {accelerator} már hozzá van rendelve ehhez: {commands}.",
+      "windowAndNavigation": "Ablak és navigáció",
+      "loadError": "Nem sikerült betölteni a billentyűparancsokat.",
+      "reload": "Újratöltés",
+      "viewConflict": "{name} megtekintése",
+      "editShortcut": "Billentyűparancs szerkesztése: {name}",
+      "unbound": "Nincs hozzárendelve",
+      "recorder": {
+        "placeholder": "Billentyűkombináció megnyomása",
+        "invalidKeybinding": "Érvénytelen billentyűkombináció"
+      }
+    },
+    "fontStack": {
+      "noMatches": "Nincs egyező betűtípus"
+    },
+    "selectFont": "Betűtípus kiválasztása",
+    "spellchecker": {
+      "autoDetectDescription": "Dokumentum nyelvének automatikus felismerése",
+      "autoDetectLanguage": "Nyelv automatikus felismerése",
+      "customDictionary": {
+        "delete": "Törlés",
+        "description": "Egyéni szavak hozzáadása a személyes szótárhoz",
+        "noWordsAvailable": "Nincsenek szavak",
+        "options": "Lehetőségek",
+        "title": "Egyéni szótár",
+        "word": "Szó"
+      },
+      "defaultLanguage": "Alapértelmezett nyelv",
+      "enableSpellChecking": "Helyesírás-ellenőrzés engedélyezése",
+      "hideMarksForErrors": "Helyesírási hibák jelölésének elrejtése",
+      "title": "Helyesírás-ellenőrző"
+    },
+    "explanations": {
+      "taskCascade": "A szülőfeladat bejelölésekor az alfeladatok is frissülnek; az alfeladatok módosításakor a szülőfeladat is frissül.",
+      "markdownPairs": "A páros Markdown-jelölők, például a csillagok, aláhúzásjelek és fordított aposztrófok gépelés közben kiegészülnek.",
+      "lineEndings": "Új fájlokhoz és vegyes vagy fel nem ismert sorvégződésű fájlokhoz használatos. A meglévő LF vagy CRLF fájlok megőrzik a felismert formátumot."
+    },
+    "commandDetection": {
+      "checking": "Ellenőrzés…",
+      "recheck": "Újraellenőrzés",
+      "failed": "Az észlelés nem sikerült. Próbálja újra."
+    }
+  },
+  "about": {
+    "copyright": "Copyright © Luo Ran 2017-{year}",
+    "copyrightContributors": "Szeretettel (<3) készítették a GitHub közreműködői"
+  },
+  "commands": {
+    "mt": {
+      "hide": "MarkText elrejtése",
+      "hideOthers": "Többi elrejtése"
+    },
+    "file": {
+      "newWindow": "Új ablak",
+      "newTab": "Új lap",
+      "openFile": "Fájl megnyitása",
+      "openFolder": "Mappa megnyitása",
+      "save": "Mentés",
+      "saveAs": "Mentés másként",
+      "moveFile": "Fájl áthelyezése",
+      "renameFile": "Fájl átnevezése",
+      "quickOpen": "Gyors megnyitás",
+      "quickOpenRecent": "Legutóbbiak gyors megnyitása",
+      "changeEncoding": "Kódolás módosítása",
+      "changeLineEnding": "Sorvégződés módosítása",
+      "trailingNewline": "Fájlvégi sortörés",
+      "print": "Nyomtatás",
+      "preferences": "Beállítások",
+      "closeTab": "Lap bezárása",
+      "closeWindow": "Ablak bezárása",
+      "quit": "Kilépés",
+      "toggleAutoSave": "Automatikus mentés be-/kikapcsolása",
+      "importFile": "Fájl importálása",
+      "revealInSideBar": "Megjelenítés az oldalsávban",
+      "exportFile": "Fájl exportálása",
+      "exportFilePdf": "Exportálás PDF-ként",
+      "zoom": "Nagyítás",
+      "checkUpdate": "Frissítések keresése",
+      "addFolder": "Mappa hozzáadása…"
+    },
+    "edit": {
+      "undo": "Visszavonás",
+      "redo": "Ismét",
+      "cut": "Kivágás",
+      "copy": "Másolás",
+      "paste": "Beillesztés",
+      "copyAsRich": "Másolás formázott szövegként",
+      "copyAsHtml": "Másolás HTML-ként",
+      "pasteAsPlaintext": "Beillesztés formázatlan szövegként",
+      "selectAll": "Összes kijelölése",
+      "duplicate": "Másolat készítése",
+      "createParagraph": "Bekezdés létrehozása",
+      "deleteParagraph": "Bekezdés törlése",
+      "find": "Keresés",
+      "findNext": "Következő találat",
+      "findPrevious": "Előző találat",
+      "replace": "Csere",
+      "findInFolder": "Keresés mappában",
+      "screenshot": "Képernyőkép"
+    },
+    "paragraph": {
+      "heading1": "Címsor 1",
+      "heading2": "Címsor 2",
+      "heading3": "Címsor 3",
+      "heading4": "Címsor 4",
+      "heading5": "Címsor 5",
+      "heading6": "Címsor 6",
+      "upgradeHeading": "Címsorszint emelése",
+      "degradeHeading": "Címsorszint csökkentése",
+      "table": "Táblázat",
+      "codeFence": "Kódblokk",
+      "quoteBlock": "Idézetblokk",
+      "mathFormula": "Matematikai képlet",
+      "htmlBlock": "HTML-blokk",
+      "orderList": "Számozott lista",
+      "bulletList": "Felsorolásjeles lista",
+      "taskList": "Feladatlista",
+      "looseListItem": "Laza listaelem",
+      "paragraph": "Bekezdés",
+      "horizontalLine": "Vízszintes vonal",
+      "frontMatter": "Front Matter",
+      "resetParagraph": "Bekezdés visszaállítása",
+      "mathBlock": "Matematikai blokk",
+      "horizontalRule": "Vízszintes vonal"
+    },
+    "format": {
+      "strong": "Félkövér",
+      "emphasis": "Dőlt betűs",
+      "underline": "Aláhúzott",
+      "superscript": "Felső index",
+      "subscript": "Alsó index",
+      "highlight": "Kiemelés",
+      "inlineCode": "Szövegközi kód",
+      "inlineMath": "Szövegközi képlet",
+      "strike": "Áthúzott",
+      "hyperlink": "Hiperhivatkozás",
+      "image": "Kép",
+      "clearFormat": "Formázás törlése"
+    },
+    "window": {
+      "minimize": "Kis méret",
+      "close": "Bezárás",
+      "toggleAlwaysOnTop": "Mindig felül be-/kikapcsolása",
+      "zoomIn": "Nagyítás",
+      "zoomOut": "Kicsinyítés",
+      "toggleFullScreen": "Teljes képernyő be-/kikapcsolása",
+      "changeTheme": "Téma módosítása"
+    },
+    "view": {
+      "commandPalette": "Parancspaletta",
+      "sourceCodeMode": "Forráskódmód",
+      "typewriterMode": "Írógépmód",
+      "focusMode": "Fókuszmód",
+      "toggleSourceCodeMode": "Forráskódmód be-/kikapcsolása",
+      "toggleTypewriterMode": "Írógépmód be-/kikapcsolása",
+      "toggleFocusMode": "Fókuszmód be-/kikapcsolása",
+      "toggleSidebar": "Oldalsáv megjelenítése/elrejtése",
+      "outlineCollapseAll": "Vázlat: összes összecsukása",
+      "outlineExpandAll": "Vázlat: összes kibontása",
+      "toggleToc": "Tartalomjegyzék megjelenítése/elrejtése",
+      "toggleTabbar": "Lapsáv megjelenítése/elrejtése",
+      "toggleDevTools": "Fejlesztői eszközök be-/kikapcsolása",
+      "devReload": "Fejlesztői újratöltés",
+      "reloadImages": "Képek újratöltése",
+      "textDirection": "Szövegirány",
+      "actualSize": "Tényleges méret",
+      "devToggleDeveloperTools": "Fejlesztői eszközök be-/kikapcsolása"
+    },
+    "tabs": {
+      "cycleForward": "Léptetés előre",
+      "cycleBackward": "Léptetés vissza",
+      "switchToLeft": "Váltás balra",
+      "switchToRight": "Váltás jobbra",
+      "switchToFirst": "Váltás az első lapra",
+      "switchToSecond": "Váltás a második lapra",
+      "switchToThird": "Váltás a harmadik lapra",
+      "switchToFourth": "Váltás a negyedik lapra",
+      "switchToFifth": "Váltás az ötödik lapra",
+      "switchToSixth": "Váltás a hatodik lapra",
+      "switchToSeventh": "Váltás a hetedik lapra",
+      "switchToEighth": "Váltás a nyolcadik lapra",
+      "switchToNinth": "Váltás a kilencedik lapra",
+      "switchToTenth": "Váltás a tizedik lapra"
+    },
+    "docs": {
+      "userGuide": "Felhasználói útmutató",
+      "markdownSyntax": "Markdown-szintaxis"
+    },
+    "spellchecker": {
+      "switchLanguage": "Nyelv váltása"
+    }
+  },
+  "common": {
+    "cancel": "Mégse",
+    "ok": "OK"
+  },
+  "dialog": {
+    "moveToTrash": "Biztosan áthelyezi a lomtárba: „{name}”?",
+    "cancel": "Mégse",
+    "changesWillBeLost": "A módosítások elvesznek",
+    "close": "Bezárás",
+    "dontSave": "Mentés nélkül",
+    "fileExists": "A fájl már létezik: {filename}",
+    "importWarning": "Importálási figyelmeztetés",
+    "installPandoc": "A Pandoc nem található. Telepítse, vagy állítsa a MARKTEXT_PANDOC környezeti változót a pandoc bináris fájlra, majd indítsa újra a MarkTextet.",
+    "exportWarning": "Exportálási figyelmeztetés",
+    "exportWarningMore": "…és még {count}",
+    "replace": "Csere",
+    "save": "Mentés",
+    "saveChanges": "Módosítások mentése",
+    "unsafeFileTitle": "Potenciálisan nem biztonságos fájl",
+    "unsafeFileMessage": "Ez a hivatkozás kód futtatására alkalmas fájlt nyit meg",
+    "unsafeFileDetail": "„{name}” futtatható vagy szkriptfájl. Megnyitása programokat indíthat a számítógépen. Csak akkor folytassa, ha megbízik a dokumentumban.",
+    "openAnyway": "Megnyitás mindenképpen"
+  },
+  "error": {
+    "configSchemaViolation": "Konfigurációs séma megsértése",
+    "copyError": "Másolási hiba",
+    "initializationFailed": "Inicializálás sikertelen: {hint}",
+    "otherInstanceDetected": "A MarkText egy másik példánya már fut",
+    "startupError": "Indítási hiba",
+    "terminatedDueToError": "Hiba miatt leállt",
+    "unexpectedMainProcess": "Váratlan hiba a fő folyamatban",
+    "unexpectedRendererProcess": "Váratlan hiba a renderelő folyamatban"
+  },
+  "notifications": {
+    "defaultMessage": "Alapértelmezett üzenet",
+    "defaultTitle": "Értesítés"
+  },
+  "store": {
+    "editor": {
+      "tabNotFound": "A lap nem található",
+      "tocItemNotFound": "A tartalomjegyzék eleme nem található: {key}",
+      "errorLoadingTabTitle": "Hiba a lap betöltésekor",
+      "errorLoadingTabMessage": "Hiba történt a fájl módosításainak betöltésekor, mert a lap nem található.",
+      "mixedLineEndingsNormalized": "„{name}” vegyes sorvégződéseket tartalmaz, amelyek automatikusan normalizálásra kerülnek erre: {lineEnding}.",
+      "imageDeletionUrlTitle": "Kép törlési URL-je",
+      "imageDeletionUrlMessage": "Kattintással a feltöltött kép törlési URL-je a vágólapra másolható: {url}",
+      "errorWhileSaving": "Hiba történt mentés közben: {msg}",
+      "exportSuccessTitle": "Exportálás sikeres",
+      "exportSuccessMessage": "„{name}” exportálása sikeres!",
+      "exportLinkedMediaMessage": "„{name}” exportálva. Ez a formátum beágyazás helyett hivatkozik a képekre, ezért a képeket a fájl mellett kell tartani, és az egész mappát meg kell osztani.",
+      "fileRemovedOnDisk": "„{name}” törölve lett a lemezről.",
+      "fileChangedOnDisk": "„{name}” módosult a lemezen. Újratölti?"
+    }
+  },
+  "spellchecker": {
+    "failedToRemoveWord": "Nem sikerült eltávolítani a szót a szótárból",
+    "unexpectedError": "Váratlan helyesírás-ellenőrzési hiba"
+  },
+  "editor": {
+    "imageDrop": {
+      "saveTitle": "Dokumentum mentése relatív képmappa használatához",
+      "saveMessage": "A dokumentum mentésekor a kép a beállított relatív mappába kerül. Mégse választásakor a kép a globális képmappába kerül.",
+      "failed": "Nem sikerült beszúrni a képet"
+    },
+    "export": {
+      "error": "Exportálási hiba",
+      "errorExporting": "Hiba a(z) {type} fájl exportálásakor",
+      "failed": "A(z) {type} exportálása sikertelen"
+    },
+    "insertTable": {
+      "title": "Táblázat beszúrása",
+      "rows": "Sorok",
+      "columns": "Oszlopok"
+    },
+    "mediaViewer": {
+      "title": "Előnézet",
+      "close": "Bezárás",
+      "zoomIn": "Nagyítás",
+      "zoomOut": "Kicsinyítés",
+      "fit": "Ablakhoz igazítás",
+      "actualSize": "Tényleges méret",
+      "saveTitle": "Diagram mentése",
+      "saveSvg": "Mentés SVG-ként",
+      "savePng": "Mentés PNG-ként",
+      "copyImage": "Kép másolása",
+      "copied": "A kép a vágólapra másolva",
+      "saveFailed": "Nem sikerült menteni a képet: {error}",
+      "copyFailed": "Nem sikerült másolni a képet: {error}"
+    },
+    "notifications": {
+      "notificationNotFound": "Az értesítés nem található"
+    },
+    "print": {
+      "error": "Nyomtatási hiba: „{title}”",
+      "failed": "A nyomtatás sikertelen"
+    },
+    "sourceCode": {},
+    "spellcheck": {
+      "disabledError": "Helyesírás-ellenőrzési hiba: letiltva",
+      "errorSwitchingLanguage": "Hiba a helyesírás-ellenőrzés nyelvének váltásakor: {languageCode}",
+      "languageMissing": "Hiányzó helyesírás-ellenőrzési nyelv: {languageCode}",
+      "switchError": "Helyesírás-ellenőrzési váltási hiba ({languageCode}): {error}",
+      "title": "Helyesírás-ellenőrzés"
+    },
+    "tabs": {
+      "close": "{name} bezárása",
+      "preview": "{name}, előnézeti lap"
+    }
+  },
+  "readingMode": {
+    "title": "Olvasási mód",
+    "edit": "Szerkesztési mód",
+    "lock": "Belépés olvasási módba",
+    "unlock": "Váltás szerkesztési módra",
+    "defaultMode": "Megnyitott fájlok alapértelmezett módja",
+    "defaultNote": "Az ezentúl megnyitott meglévő fájlokra vonatkozik. Az új dokumentumok szerkeszthetők maradnak.",
+    "unsaved": "Az olvasási mód be van kapcsolva. A mentetlen módosítások megmaradnak, az automatikus mentés szünetel.",
+    "failed": "Nem sikerült dokumentummódot váltani",
+    "closeSave": "Váltás szerkesztési módra és mentés",
+    "exportSource": "A forrásfájltól eltérő exportálási célt kell választani.",
+    "unavailable": "Olvasási módban nem érhető el",
+    "viewImage": "Kép megtekintése",
+    "copyLink": "Hivatkozás címének másolása",
+    "resumed": "A szerkesztési mód be van kapcsolva. Az automatikus mentés folytatódik."
+  }
+}
