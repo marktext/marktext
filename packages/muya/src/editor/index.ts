@@ -14,6 +14,7 @@ import Clipboard from '../clipboard';
 import { CLASS_NAMES, isFirefox } from '../config';
 import History from '../history';
 import InlineEngine from '../inline';
+import { LatexSuite } from '../latexSuite/controller';
 import { Search } from '../search';
 import Selection from '../selection';
 import { findContentDOM } from '../selection/dom';
@@ -279,6 +280,7 @@ export class Editor {
     inlineEngine: InlineEngine;
     selection: Selection;
     searchModule: Search;
+    latexSuite: LatexSuite;
     clipboard: Clipboard;
     history: History;
     scrollPage: Nullable<ScrollPage> = null;
@@ -310,6 +312,7 @@ export class Editor {
         this.searchModule = new Search(_muya);
         this.clipboard = Clipboard.create(_muya);
         this.history = new History(_muya);
+        this.latexSuite = new LatexSuite(_muya);
     }
 
     get activeContentBlock() {
@@ -391,6 +394,16 @@ export class Editor {
                 return;
             }
 
+            // Before indentation: a selected tab stop inside a list must not indent it.
+            if (
+                this._muya.options.latexSuite && event.type === 'keydown'
+                && isSelectionInSameBlock && anchorBlock
+            ) {
+                this.activeContentBlock = anchorBlock;
+                if (this.latexSuite.handleKeydown(event as KeyboardEvent, anchorBlock))
+                    return;
+            }
+
             if (selectionResult && shouldHandleIndentation(event, selectionResult, this._isComposing)) {
                 if (isIndentShortcut(event))
                     handleIndentShortcut(this._muya, event, selectionResult);
@@ -430,6 +443,8 @@ export class Editor {
                 : this.selection.getSelectionState();
             try {
                 this.transact(() => eventHandler(event), isTabKey(event) || isIndentShortcut(event), selection);
+                if (!this._isComposing || event.type === 'compositionend')
+                    this.latexSuite.afterEvent(event);
             }
             finally {
                 if (event.type === 'compositionend')

@@ -347,6 +347,11 @@
     "type": "boolean",
     "default": false
   },
+  "latexSuite": {
+    "description": "Markdown-Enable LaTeX Suite typing snippets in formulas.",
+    "type": "boolean",
+    "default": false
+  },
   "isHtmlEnabled": {
     "description": "Markdown-Enable HTML rendering",
     "type": "boolean",

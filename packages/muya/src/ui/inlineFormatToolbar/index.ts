@@ -175,7 +175,10 @@ export class InlineFormatToolbar extends BaseFloat {
         if (this._dragging || this.muya.editor.isComposing || this.muya.isReadOnly || this._hasExternalFocus()
             || this._searchSelection !== null
             || isCollapsed || !isSelectionInSameBlock
-            || !(anchorBlock instanceof Format) || !selectionCoords) {
+            || !(anchorBlock instanceof Format) || !selectionCoords
+            // LaTeX Suite selects formula placeholders; formatting does not apply there.
+            || (this.muya.options.latexSuite
+                && this.muya.editor.latexSuite.isInFormula(anchorBlock, selection.anchor.offset))) {
             this.hide();
             return;
         }
