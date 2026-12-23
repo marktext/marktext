@@ -779,15 +779,24 @@ class ParagraphContent extends Format {
         const { start, end } = cursor;
 
         if (type === UnindentType.REPLACEMENT) {
-            const paragraph = parent.clone() as Paragraph;
-            listParent.insertBefore(paragraph, list);
+            const promotedBlocks: Parent[] = [];
+            let cursorBlock: Nullable<Parent> = null;
+            listItem.forEach((child) => {
+                if (!child.isParent())
+                    return;
+                const block = child.clone();
+                promotedBlocks.push(block);
+                if (child === parent)
+                    cursorBlock = block;
+            });
+            promotedBlocks.forEach(block => listParent.insertBefore(block, list));
 
             if (listItem.isOnlyChild())
                 list.remove();
             else
                 listItem.remove();
 
-            this._placeCursorIn(paragraph, start.offset, end.offset);
+            this._placeCursorIn(cursorBlock, start.offset, end.offset);
         }
         else if (type === UnindentType.INDENT) {
             const replacements = moveListItems([listItem], 'outdent');
