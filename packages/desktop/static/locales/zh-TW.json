@@ -989,6 +989,13 @@
       "errorExporting": "匯出 {type} 檔案時發生錯誤",
       "failed": "{type} 匯出失敗"
     },
+    "citations": {
+      "render": "顯示引文",
+      "refresh": "重新整理引文",
+      "hide": "隱藏",
+      "references": "參考文獻",
+      "failed": "請檢查 Pandoc 和本機文獻庫或 CSL 檔案。"
+    },
     "insertTable": {
       "title": "插入表格",
       "rows": "列",

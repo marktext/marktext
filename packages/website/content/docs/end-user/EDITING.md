@@ -102,6 +102,41 @@ The focus mode will help you to focus on the currently line only by fading out o
 
 In typewriter mode, the cursor is always keep in the middle of the editor.
 
+## Pandoc citations
+
+MarkText highlights Pandoc citation keys in the formatted and source editors. You can use this highlighting without installing Pandoc.
+
+To preview formatted citations, install [Pandoc](https://pandoc.org/installing.html) with built-in citeproc support and save the following Markdown next to your `library.bib` file. Replace the keys with entries from your library.
+
+```markdown
+---
+bibliography: library.bib
+---
+
+Variation occurs within species [@Darwin1859].
+
+@Carson1962 [p. 15] describes the effects of pesticides.
+
+See also [@Darwin1859; @Carson1962].
+```
+
+1. In the formatted editor, hover over **Render citations** to check the file paths. Click it to load those files for this tab. Opening a document alone does not read its bibliography.
+2. Click a paragraph to edit its original citation keys. Move to another paragraph to see the formatted result. The reference list follows the document. Saving keeps the keys and YAML intact.
+3. Use **Refresh citations** after changing a library or style on disk. **Hide** returns to the highlighted source. Changing the file paths or reopening the document requires another click.
+
+A bibliography can be a local BibTeX, BibLaTeX, CSL JSON or CSL YAML file. Paths can be absolute or relative to the saved document. For multiple libraries and a custom author-date or numeric [CSL style](https://citationstyles.org/), use a YAML list and a local style file.
+
+```yaml
+---
+bibliography:
+  - library.bib
+  - ../shared/articles.json
+csl: styles/numeric.csl
+---
+```
+
+While rendering is enabled, HTML, PDF, print and **Convert with Pandoc** use the selected files. The editor and built-in preview handle plain-text citation groups. Unresolved keys stay visible. For citations spanning formatted text or for footnote styles, use **Convert with Pandoc** to process the full document.
+
 ## File encoding
 
 MarkText tries to automatically detect the encoding and byte-order mark (BOM) of a file upon opening it. New documents use the configured default encoding (UTF-8 by default). Opening an existing file first checks for UTF-8/UTF-16 byte-order marks. If automatic guessing is disabled, files without a recognized BOM are decoded as UTF-8; with guessing enabled, valid UTF-8 is preferred before trying the legacy-encoding detector. The currently used encoding can be shown and changed via command palette.

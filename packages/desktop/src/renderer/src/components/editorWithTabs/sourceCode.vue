@@ -539,6 +539,9 @@ onBeforeUnmount(() => {
   max-width: var(--editorAreaWidth);
   background: transparent;
 }
+.source-code .cm-citation {
+  color: var(--themeColor);
+}
 .source-code .CodeMirror-gutters {
   border-right: none;
   background-color: transparent;

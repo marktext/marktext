@@ -989,6 +989,13 @@
       "errorExporting": "Fout bij exporteren van {type}-bestand",
       "failed": "{type}-export mislukt"
     },
+    "citations": {
+      "render": "Citaten weergeven",
+      "refresh": "Citaten vernieuwen",
+      "hide": "Verbergen",
+      "references": "Literatuurlijst",
+      "failed": "Controleer Pandoc en het lokale bibliografie- of CSL-bestand."
+    },
     "insertTable": {
       "title": "Tabel invoegen",
       "rows": "Rijen",

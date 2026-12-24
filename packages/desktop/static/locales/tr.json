@@ -989,6 +989,13 @@
       "errorExporting": "{type} dosyası dışa aktarılırken hata",
       "failed": "{type} dışa aktarma başarısız"
     },
+    "citations": {
+      "render": "Atıfları göster",
+      "refresh": "Atıfları yenile",
+      "hide": "Gizle",
+      "references": "Kaynakça",
+      "failed": "Pandoc ve yerel kaynakça veya CSL dosyasını kontrol edin."
+    },
     "insertTable": {
       "title": "Tablo Ekle",
       "rows": "Satırlar",
