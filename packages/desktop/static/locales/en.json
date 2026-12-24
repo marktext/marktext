@@ -119,6 +119,7 @@
       "toggleSidebar": "Toggle Sidebar",
       "toggleTabbar": "Toggle Tabbar",
       "commandPalette": "Command Palette",
+      "vimMode": "Toggle Vim Mode",
       "sourceCodeMode": "Source Code Mode",
       "typewriterMode": "Typewriter Mode",
       "focusMode": "Focus Mode",
@@ -575,6 +576,7 @@
         "autoCheck": "Link parent and child tasks",
         "autoNormalizeLineEndings": "Auto-normalize line endings to LF on open",
         "wrapCodeBlocks": "Wrap code blocks",
+        "vimMode": "Enable Vim keybindings",
         "sourceCodeLineNumbers": "Show line numbers in source code mode"
       }
     },

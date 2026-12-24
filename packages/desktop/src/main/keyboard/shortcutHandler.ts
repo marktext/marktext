@@ -75,6 +75,11 @@ class Keybindings {
     for (const [id, accelerator] of this.keys) {
       if (accelerator && accelerator.length > 1) {
         this.registerAccelerator(win, accelerator, () => {
+          // Only the keyboard accelerator is shared with Vim. Menu clicks still mean Replace.
+          if (id === 'edit.replace' && accelerator === 'Ctrl+R') {
+            win.webContents.send('mt::editor-edit-action', 'replace', accelerator)
+            return
+          }
           this.commandManager.execute(id, win)
         })
       }

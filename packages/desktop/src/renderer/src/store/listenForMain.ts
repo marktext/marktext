@@ -26,8 +26,10 @@ export const useListenForMainStore = defineStore('listenForMain', () => {
   function LISTEN_FOR_EDIT(): () => void {
     // App remounts during HMR must not multiply commands from one IPC event.
     stopEditListener?.()
-    const stopIpc = window.electron.ipcRenderer.on('mt::editor-edit-action', (_e, type) => {
-      EDITOR_EDIT_ACTION(type as string)
+    const stopIpc = window.electron.ipcRenderer.on('mt::editor-edit-action', (_e, type, accelerator) => {
+      const vimRedo = type === 'replace' && accelerator === 'Ctrl+R' &&
+        document.activeElement?.matches('.vim-normal, .vim-source-normal textarea')
+      EDITOR_EDIT_ACTION(vimRedo ? 'redo' : type)
     })
     const onEditAction = (type: unknown) => EDITOR_EDIT_ACTION(type as string)
     bus.on('mt::editor-edit-action', onEditAction)

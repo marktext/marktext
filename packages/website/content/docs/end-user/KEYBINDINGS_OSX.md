@@ -115,6 +115,7 @@ Modifier keys use their full macOS names and appear in this order: Control, Opti
 | `view.command-palette`  | <kbd>Shift</kbd>+<kbd>Command</kbd>+<kbd>P</kbd>   | Toggle command palette                   |
 | `view.read-only-mode`   | <kbd>Control</kbd>+<kbd>Command</kbd>+<kbd>R</kbd> | Toggle Reading Mode for the current tab  |
 | `view.source-code-mode` | <kbd>Option</kbd>+<kbd>Command</kbd>+<kbd>S</kbd>  | Switch to source code mode               |
+| `view.vim-mode`         | <kbd>F8</kbd>                                      | Toggle Vim mode                          |
 | `view.typewriter-mode`  | <kbd>Option</kbd>+<kbd>Command</kbd>+<kbd>T</kbd>  | Enable typewriter mode                   |
 | `view.focus-mode`       | <kbd>Shift</kbd>+<kbd>Command</kbd>+<kbd>J</kbd>   | Enable focus mode                        |
 | `view.toggle-sidebar`   | <kbd>Command</kbd>+<kbd>J</kbd>                    | Toggle sidebar                           |

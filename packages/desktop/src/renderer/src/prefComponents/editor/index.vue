@@ -213,6 +213,12 @@
           :on-change="(value) => onSelectChange('hideLinkPopup', value)"
         />
         <bool
+          id="setting-vimMode"
+          :description="preferenceLabel('vimMode')"
+          :bool="vimMode"
+          :on-change="(value) => onSelectChange('vimMode', value)"
+        />
+        <bool
           id="setting-sourceCodeLineNumbers"
           :description="preferenceLabel('sourceCodeLineNumbers')"
           :bool="sourceCodeLineNumbers"
@@ -272,6 +278,7 @@ const {
   hideQuickInsertHint,
   hideLinkPopup,
   autoCheck,
+  vimMode,
   sourceCodeLineNumbers,
   autoNormalizeLineEndings,
   wrapCodeBlocks,

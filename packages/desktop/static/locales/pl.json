@@ -119,6 +119,7 @@
       "toggleSidebar": "Przełącz pasek boczny",
       "toggleTabbar": "Przełącz pasek kart",
       "commandPalette": "Paleta poleceń",
+      "vimMode": "Przełącz tryb Vim",
       "sourceCodeMode": "Tryb kodu źródłowego",
       "typewriterMode": "Tryb maszyny do pisania",
       "focusMode": "Tryb skupienia",
@@ -575,6 +576,7 @@
         "autoCheck": "Powiąż zadania nadrzędne i podrzędne",
         "autoNormalizeLineEndings": "Przy otwieraniu automatycznie ujednolicaj końce linii do LF",
         "wrapCodeBlocks": "Zawijaj bloki kodu",
+        "vimMode": "Włącz skróty klawiszowe Vim",
         "sourceCodeLineNumbers": "Pokaż numery linii w trybie kodu źródłowego"
       }
     },

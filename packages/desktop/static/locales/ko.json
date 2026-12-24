@@ -119,6 +119,7 @@
       "toggleSidebar": "사이드바 토글",
       "toggleTabbar": "탭바 토글",
       "commandPalette": "명령 팔레트",
+      "vimMode": "Vim 모드 전환",
       "sourceCodeMode": "소스 코드 모드",
       "typewriterMode": "타자기 모드",
       "focusMode": "집중 모드",
@@ -575,6 +576,7 @@
         "autoCheck": "상위·하위 작업 체크 연동",
         "autoNormalizeLineEndings": "열 때 줄 바꿈을 자동으로 LF로 정규화",
         "wrapCodeBlocks": "코드 블록 줄바꿈",
+        "vimMode": "Vim 키 바인딩 사용",
         "sourceCodeLineNumbers": "소스 코드 모드에서 줄 번호 표시"
       }
     },

@@ -50,6 +50,7 @@ export interface UserPreferences extends RecoveryPreferences {
   codeFontSize: number
   codeFontFamily: string
   codeBlockLineNumbers: boolean
+  vimMode: boolean
   sourceCodeLineNumbers: boolean
   trimUnnecessaryCodeBlockEmptyLines: boolean
   autoPairBracket: boolean
