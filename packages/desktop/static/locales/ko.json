@@ -43,6 +43,8 @@
       "copyAsHtml": "HTML로 복사",
       "pasteAsPlainText": "일반 텍스트로 붙여넣기",
       "selectAll": "모두 선택",
+      "moveUp": "위로 이동",
+      "moveDown": "아래로 이동",
       "duplicate": "복제",
       "createParagraph": "단락 만들기",
       "deleteParagraph": "단락 삭제",

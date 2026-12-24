@@ -1423,6 +1423,14 @@ const handleEditParagraph = (type: unknown) => {
   }
 }
 
+const move = (direction: 'up' | 'down', origin: unknown) => {
+  if (sourceCode.value || !editor.value || currentFile.value?.readOnly || viewerOpen.value) return
+  if (origin === 'palette') focusEditor()
+  if (editor.value.hasFocus()) editor.value.moveSelection(direction)
+}
+const moveUp = (origin: unknown) => move('up', origin)
+const moveDown = (origin: unknown) => move('down', origin)
+
 const handleParagraph = (type: unknown) => {
   if (sourceCode.value) {
     return
@@ -1915,6 +1923,8 @@ onMounted(() => {
   bus.on('copyAsHtml', handleCopyPaste)
   bus.on('pasteAsPlainText', handleCopyPaste)
   bus.on('duplicate', handleParagraph)
+  bus.on('moveUp', moveUp)
+  bus.on('moveDown', moveDown)
   bus.on('createParagraph', handleParagraph)
   bus.on('deleteParagraph', handleParagraph)
   bus.on('insertParagraph', handleInsertParagraph)
@@ -2088,6 +2098,8 @@ onBeforeUnmount(() => {
   bus.off('copyAsHtml', handleCopyPaste)
   bus.off('pasteAsPlainText', handleCopyPaste)
   bus.off('duplicate', handleParagraph)
+  bus.off('moveUp', moveUp)
+  bus.off('moveDown', moveDown)
   bus.off('createParagraph', handleParagraph)
   bus.off('deleteParagraph', handleParagraph)
   bus.off('insertParagraph', handleInsertParagraph)

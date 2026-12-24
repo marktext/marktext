@@ -43,6 +43,8 @@
       "copyAsHtml": "HTML Olarak Kopyala",
       "pasteAsPlainText": "Düz Metin Olarak Yapıştır",
       "selectAll": "Tümünü Seç",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
       "duplicate": "Çoğalt",
       "createParagraph": "Paragraf Oluştur",
       "deleteParagraph": "Paragrafı Sil",

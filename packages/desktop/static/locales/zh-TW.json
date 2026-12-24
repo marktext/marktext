@@ -43,6 +43,8 @@
       "copyAsHtml": "複製為 HTML",
       "pasteAsPlainText": "貼上為純文字",
       "selectAll": "全選",
+      "moveUp": "上移",
+      "moveDown": "下移",
       "duplicate": "複製",
       "createParagraph": "建立段落",
       "deleteParagraph": "刪除段落",

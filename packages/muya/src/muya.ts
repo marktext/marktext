@@ -21,6 +21,7 @@ import {
     URL_REG,
 } from './config/index';
 import { Editor } from './editor/index';
+import { moveSelection } from './editor/moveSelection';
 import { attachReadingEvents, prepareReadingLinks } from './editor/readOnly';
 import EventCenter from './event/index';
 import I18n from './i18n/index';
@@ -960,6 +961,14 @@ export class Muya {
             }),
             container => container.firstContentInDescendant()?.setCursor(0, 0, true),
         );
+    }
+
+    moveSelection(direction: 'up' | 'down') {
+        if (!this.canMutate || this.editor.isComposing)
+            return;
+        const selection = this.editor.selection.getTextSelection();
+        if (selection)
+            this.transact(() => moveSelection(this, selection, direction));
     }
 
     /**
