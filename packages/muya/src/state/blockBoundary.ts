@@ -1,6 +1,7 @@
 import type { IHtmlBlockBoundary } from '../utils/marked/htmlBlockBoundary';
 import type { TState } from './types';
 import { getHtmlBlockBoundary } from '../utils/marked/htmlBlockBoundary';
+import { isReferenceDefinition } from '../utils/marked/referenceDefinition';
 
 export type TBlockSeparation = 'adjacent' | 'blank-line' | 'rewrite-required';
 
@@ -35,6 +36,9 @@ export class BlockBoundaryResolver {
             return 'rewrite-required';
         }
 
+        if (this._arePackedDefinitions(previous, next))
+            return 'adjacent';
+
         if (!context.tightListItem || next.name === 'github-alert')
             return 'blank-line';
 
@@ -57,6 +61,12 @@ export class BlockBoundaryResolver {
         }
 
         return 'blank-line';
+    }
+
+    private _arePackedDefinitions(previous: TState, next: TState): boolean {
+        return previous.name === 'paragraph' && previous.meta?.packedWithNext === true
+            && next.name === 'paragraph'
+            && isReferenceDefinition(previous.text) && isReferenceDefinition(next.text);
     }
 
     private _interruptsParagraph(next: TState, setextPrecedence = true): boolean {
