@@ -33,6 +33,9 @@ type WatchType = 'dir' | 'file'
 export const isUncPath = (pathname: string): boolean =>
   /^(?:\\\\|\/\/)[^\\/]+[\\/][^\\/]+/.test(pathname)
 
+export const isDocumentPortalPath = (pathname: string): boolean =>
+  /^\/run\/(?:user\/\d+|flatpak)\/doc\//.test(pathname)
+
 interface IgnoreEntry {
   windowId: number
   pathname: string
@@ -278,7 +281,9 @@ class Watcher {
 
   watch(win: BrowserWindow, watchPath: string, type: WatchType = 'dir', context?: ProjectRootWatch): () => void {
     const usePolling =
-      isOsx || isUncPath(watchPath) ? true : this._preferences.getItem<boolean>('watcherUsePolling')
+      isOsx || isUncPath(watchPath) || isDocumentPortalPath(watchPath)
+        ? true
+        : this._preferences.getItem<boolean>('watcherUsePolling')
 
     const id = getUniqueId()
 
