@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test'
 import type { OpenDialogOptions } from 'electron'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import {
-  expectNoRendererErrors, launchElectron, sendIpcToRenderer, waitForEditor, waitForMenuReady
+  enterSourceMode, expectNoRendererErrors, launchElectron, sendIpcToRenderer, waitForEditor, waitForMenuReady
 } from './helpers'
 
 const reports = [
   {
     name: 'report.Rmd',
+    copy: 'draft.rmd',
     markdown: [
       '---', 'title: Report', 'output: html_document', '---', '',
       'Edit here.', '',
@@ -18,6 +19,7 @@ const reports = [
   },
   {
     name: 'report.qmd',
+    copy: 'draft.Qmd',
     markdown: [
       '---', 'title: Report', 'format: html', '---', '',
       'Edit here.', '',
@@ -61,7 +63,7 @@ test('Open File, project files and search agree on report extensions', async() =
   }
 })
 
-for (const { name, markdown } of reports) {
+for (const { name, copy, markdown } of reports) {
   test('edit prose without changing the report syntax in ' + name, async() => {
     const file = test.info().outputPath(name)
     writeFileSync(file, markdown)
@@ -79,9 +81,22 @@ for (const { name, markdown } of reports) {
       await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home')
       await page.keyboard.type('New text. ')
       await sendIpcToRenderer(app, 'mt::editor-ask-file-save')
-      await expect.poll(() => readFileSync(file, 'utf8')).toBe(
-        markdown.replace('Edit here.', 'New text. Edit here.')
+      const edited = markdown.replace('Edit here.', 'New text. Edit here.')
+      await expect.poll(() => readFileSync(file, 'utf8')).toBe(edited)
+
+      await enterSourceMode(page, app)
+      await page.locator('.CodeMirror-line').filter({ hasText: 'New text.' }).click()
+      await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End')
+      await page.keyboard.type(' Draft.')
+      const destination = test.info().outputPath(copy)
+      await app.evaluate(({ dialog }, filePath) => {
+        dialog.showSaveDialog = async() => ({ canceled: false, filePath })
+      }, destination)
+      await sendIpcToRenderer(app, 'mt::editor-ask-file-save-as')
+      await expect.poll(() => existsSync(destination) && readFileSync(destination, 'utf8')).toBe(
+        edited.replace('Edit here.', 'Edit here. Draft.')
       )
+      expect(readFileSync(file, 'utf8')).toBe(edited)
       await expectNoRendererErrors(app)
     } finally {
       await app.close()
