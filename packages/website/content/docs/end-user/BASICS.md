@@ -44,6 +44,8 @@ Use <kbd>CmdOrCtrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> for focus mode. Typewrite
 
 You can use the menu `File -> Open File` or press <kbd>CmdOrCtrl</kbd>+<kbd>O</kbd> to open a file dialog to choose a markdown file. Another way to is to launch MarkText with directories or files via command line.
 
+You can also edit R Markdown (`.Rmd`) and Quarto (`.qmd`) files. MarkText treats code chunks as text. Use R Markdown or Quarto to run the code and render the report. If you need to preserve exact spacing in lists, tables or code blocks, switch to source code mode before editing.
+
 ### Save your edited file
 
 After some modifications you can save your file via <kbd>CmdOrCtrl</kbd>+<kbd>S</kbd> or use _save as_ to use a different file name.
