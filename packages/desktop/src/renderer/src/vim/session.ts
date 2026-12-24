@@ -10,7 +10,10 @@ export interface View<T> {
   current(): Point<T> | null
   adjacent(p: Point<T>, down: boolean): Point<T> | null
   edge(last: boolean): Point<T> | null
-  select(p: Point<T>): void
+  select(p: Point<T>, anchor?: Point<T>): void
+  before(a: Point<T>, b: Point<T>): boolean
+  selected(): string
+  displayLine(p: Point<T>, amount: number): Point<T>
   lock(value: boolean): void
   pass(event: KeyboardEvent): boolean
 }
@@ -39,14 +42,67 @@ function line<T>(view: View<T>, p: Point<T>, down: boolean): Point<T> | null {
   return { ...p, offset }
 }
 
+// A word is a run of letters/numbers/underscores or a run of punctuation.
+// Classify the grapheme as a whole, including any combining marks and ZWJs.
+function wordRange<T>(p: Point<T>) {
+  const chars = segments.segment(p.text)
+  const kind = (s: string) => /^\s/u.test(s) ? 0 : /^[\p{L}\p{N}_]/u.test(s) ? 1 : 2
+  let from = p.offset
+  let to = next(p)
+  const type = kind(chars.containing(from)?.segment ?? ' ')
+  const left = start(p)
+  const right = end(p)
+  while (from > left) {
+    const part = chars.containing(from - 1)
+    if (!part || kind(part.segment) !== type) break
+    from = part.index
+  }
+  while (to < right) {
+    const part = chars.containing(to)
+    if (!part || kind(part.segment) !== type) break
+    to += part.segment.length
+  }
+  return { from, to, space: !type }
+}
+
+function word<T>(view: View<T>, point: Point<T>, cmd: 'w' | 'b' | 'e'): Point<T> {
+  const down = cmd !== 'b'
+  let p = { ...point }
+  if (down) {
+    const { to, space } = wordRange(p)
+    if (cmd === 'e' && !space && next(p) < to) return { ...p, offset: prev({ ...p, offset: to }) }
+    p.offset = to
+  }
+  for (;;) {
+    if (p.offset === (down ? end(p) : start(p))) {
+      const target = line(view, p, down)
+      if (!target) return normal(p)
+      p = target
+      if (start(p) === end(p)) continue
+    }
+    if (!down) p.offset = prev(p)
+    const { from, to, space } = wordRange(p)
+    if (!space) {
+      p.offset = cmd === 'e' ? prev({ ...p, offset: to }) : from
+      return p
+    }
+    p.offset = down ? to : from
+  }
+}
+
 export function attachVim<T>(view: View<T>, status: (s: string) => void) {
   const { root } = view
   let insert = false
   let prefix = ''
   let column: number | null = null
 
-  const show = () => status(insert ? 'INSERT' : ('NORMAL ' + prefix).trim())
+  let visual: { anchor: Point<T>; head: Point<T>; linewise: boolean } | null = null
+  const show = () => {
+    const label = insert ? 'INSERT' : visual ? (visual.linewise ? 'VISUAL LINE' : 'VISUAL') : 'NORMAL'
+    status((label + ' ' + prefix).trim())
+  }
   const reset = () => {
+    visual = null
     prefix = ''
     column = null
     show()
@@ -64,7 +120,7 @@ export function attachVim<T>(view: View<T>, status: (s: string) => void) {
     if (key.length > 1 && !['Escape', 'Enter', 'Backspace', 'Delete'].includes(key)) return
     const current = view.current()
     if (!current) return
-    let p: Point<T> = current
+    let p: Point<T> = visual ? { ...visual.head } : current
     event.preventDefault()
     event.stopImmediatePropagation()
     if (key === 'Escape') {
@@ -86,7 +142,33 @@ export function attachVim<T>(view: View<T>, status: (s: string) => void) {
     normal(p)
     if (cmd !== 'j' && cmd !== 'k') column = null
     switch (cmd) {
+      case 'v': case 'V':
+        if (visual?.linewise === (cmd === 'V')) {
+          reset()
+        } else {
+          visual = { anchor: visual?.anchor ?? { ...p }, head: p, linewise: cmd === 'V' }
+          show()
+        }
+        break
+      case 'y':
+        if (!visual) return
+        void window.electron.clipboard.writeText(view.selected())
+        if (view.before(visual.anchor, p)) p = visual.anchor
+        if (visual.linewise) p.offset = start(p)
+        reset()
+        break
+      case 'w': case 'b': case 'e':
+        for (let i = 0; i < count; i++) {
+          const target = word(view, p, cmd)
+          if (target.block === p.block && target.offset === p.offset) break
+          p = target
+        }
+        break
+      case 'gj': case 'gk':
+        p = normal(view.displayLine(p, cmd === 'gj' ? count : -count))
+        break
       case 'i': case 'I': case 'a': case 'A':
+        if (visual) return
         if (cmd === 'I') p.offset = first(p)
         if (cmd === 'a') p.offset = next(p)
         if (cmd === 'A') p.offset = end(p)
@@ -135,7 +217,17 @@ export function attachVim<T>(view: View<T>, status: (s: string) => void) {
         break
       default: return
     }
-    view.select(p)
+    if (visual) {
+      visual.head = p
+      const anchor = { ...visual.anchor }
+      const head = { ...p }
+      const [left, right] = view.before(head, anchor) ? [head, anchor] : [anchor, head]
+      if (visual.linewise) left.offset = start(left)
+      right.offset = visual.linewise ? end(right) : next(right)
+      view.select(head, anchor)
+    } else {
+      view.select(p)
+    }
   }
 
   changeMode(false)

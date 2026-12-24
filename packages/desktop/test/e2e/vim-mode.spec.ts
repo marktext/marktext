@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { ElectronApplication, Page } from 'playwright'
 import type { Muya } from '@muyajs/core'
-import { launchWithMarkdown, expectNoRendererErrors, sendIpcToRenderer } from './helpers'
+import type CodeMirror from 'codemirror'
+import { enterSourceMode, exitSourceMode, launchWithMarkdown, expectNoRendererErrors, sendIpcToRenderer } from './helpers'
 
 let app: ElectronApplication
 let page: Page
@@ -75,4 +76,55 @@ test('a pending count cannot carry into a second tab', async() => {
   await page.locator('.mu-paragraph').first().click()
   await page.keyboard.type('j')
   expect((await snapshot()).text).toBe('two')
+})
+
+test('Visual motions select whole characters in either direction', async() => {
+  await toggle()
+  await expect(status()).toHaveText('NORMAL')
+  const selection = () => page.evaluate(() => window.getSelection()?.toString())
+  await page.keyboard.type('ggwe')
+  expect((await snapshot()).text).toBe('beta')
+  await page.keyboard.type('ggwv')
+  await expect(status()).toHaveText('VISUAL')
+  expect(await selection()).toBe('🍎')
+  await page.keyboard.type('b')
+  expect(await selection()).toBe('alpha 🍎')
+  await page.keyboard.press('Escape')
+  await page.keyboard.type('vel')
+  expect(await selection()).toBe('alpha ')
+  await page.keyboard.press('Escape')
+  await page.keyboard.type('jV')
+  await expect(status()).toHaveText('VISUAL LINE')
+  expect(await selection()).toBe('beta')
+  await page.keyboard.type('j')
+  expect(await selection()).toContain('child')
+  await page.keyboard.press('Escape')
+  await expect(status()).toHaveText('NORMAL')
+})
+
+const source = () => page.evaluate(() => {
+  const el = document.querySelector('.source-code .CodeMirror') as HTMLElement & { CodeMirror: CodeMirror.Editor }
+  const cm = el.CodeMirror
+  return { ...cm.getCursor(), value: cm.getValue(), selection: cm.getSelection() }
+})
+
+test('source mode shares motions but starts its own session', async() => {
+  await toggle()
+  await expect(status()).toHaveText('NORMAL')
+  await page.keyboard.type('2')
+  await enterSourceMode(page, app)
+  await expect(status()).toHaveText('NORMAL')
+  await page.locator('.source-code .CodeMirror-line').first().click()
+  const original = (await source()).value
+  await page.keyboard.type('ggwv')
+  expect((await source()).selection).toBe('🍎')
+  await page.keyboard.press('Escape')
+  await page.keyboard.insertText('ignored')
+  expect((await source()).value).toBe(original)
+  await page.keyboard.type('a!')
+  await page.keyboard.press('Escape')
+  expect((await source()).value).toContain('alpha 🍎!')
+  await exitSourceMode(page, app)
+  await expect(status()).toHaveText('NORMAL')
+  await expect(page.locator('.mu-paragraph').first()).toContainText('alpha 🍎!')
 })

@@ -4,6 +4,11 @@
     class="source-code"
     @scroll.passive="handleScroll"
   />
+  <span
+    v-if="vimStatus"
+    class="vim-status"
+    role="status"
+  >{{ vimStatus }}</span>
 </template>
 
 <script setup lang="ts">
@@ -23,6 +28,8 @@ import {
   scrollSourceEditorToLine
 } from '@/util/sourceModeToc'
 import { storeToRefs } from 'pinia'
+import { attachVim } from '@/vim/session'
+import { sourceView } from '@/vim/source'
 import type CodeMirror from 'codemirror'
 import codeMirror, { setCursorAtFirstLine, setTextDirection } from '../../codeMirror'
 import { wordCount as getWordCount } from '@muyajs/core'
@@ -63,6 +70,11 @@ const {
   texMathDoubleBackslash
 } = storeToRefs(preferencesStore)
 const { currentFile: currentTab } = storeToRefs(editorStore)
+const vimStatus = ref('')
+watch([editor, () => preferencesStore.vimMode && sourceCode.value && !currentTab.value?.readOnly && currentTab.value?.id],
+  ([cm, id], _, cleanup) => {
+    if (cm && id) cleanup(attachVim(sourceView(cm), label => { vimStatus.value = label }))
+  }, { flush: 'post' })
 
 const isValidMuyaIndexCursor = (cursor: unknown): cursor is MuyaIndexCursorLike => {
   const c = cursor as MuyaIndexCursorLike | null | undefined
@@ -528,6 +540,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
+.vim-source-normal .CodeMirror-cursor {
+  border-left-width: 0.6em;
+  opacity: 0.45;
+}
+
 .source-code {
   height: 100%;
   box-sizing: border-box;

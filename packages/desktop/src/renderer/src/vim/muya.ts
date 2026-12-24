@@ -1,4 +1,4 @@
-import type { Muya } from '@muyajs/core'
+import { SelectionType, type Muya } from '@muyajs/core'
 import type { Point, View } from './session'
 
 type Content = NonNullable<ReturnType<Muya['editor']['selection']['getTextSelection']>>['focus']['block']
@@ -54,8 +54,31 @@ export function muyaView(muya: Muya): View<Content> {
       if (!page) return null
       return find(last ? page.lastContentInDescendant() : page.firstContentInDescendant(), !last)
     },
-    select({ block, offset }) {
-      block.setCursor(offset, offset, true)
+    before(a, b) {
+      if (a.block === b.block) return a.offset < b.offset
+      const left = a.block.domNode
+      const right = b.block.domNode
+      return !!(left && right && (left.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING))
+    },
+    selected: () => window.getSelection()?.toString() ?? '',
+    displayLine(p, amount) {
+      p.block.setCursor(p.offset, p.offset, true)
+      const selection = window.getSelection()
+      for (let i = 0; i < Math.abs(amount); i++) {
+        selection?.modify('move', amount > 0 ? 'forward' : 'backward', 'line')
+      }
+      return this.current() ?? p
+    },
+    select({ block, offset }, anchor) {
+      if (anchor) {
+        muya.setSelection({
+          kind: SelectionType.TEXT,
+          anchor: { path: anchor.block.path, offset: anchor.offset },
+          focus: { path: block.path, offset }
+        })
+      } else {
+        block.setCursor(offset, offset, true)
+      }
       const selection = window.getSelection()
       if (selection?.rangeCount) {
         const rect = selection.getRangeAt(0).getBoundingClientRect()
@@ -77,7 +100,7 @@ export function muyaView(muya: Muya): View<Content> {
       }
     },
     pass(event) {
-      return muya.isReadOnly || muya.editor.isComposing || !!muya.ui.shownFloat.size ||
+      return muya.isReadOnly || muya.editor.isComposing || muya.ui.handleContentKeydown(event) ||
         (event.target instanceof Element && !!event.target.closest('input,textarea,select'))
     }
   }
