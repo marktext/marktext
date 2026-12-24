@@ -43,6 +43,8 @@
       "copyAsHtml": "Копировать как HTML",
       "pasteAsPlainText": "Вставить как обычный текст",
       "selectAll": "Выделить всё",
+      "moveUp": "Переместить вверх",
+      "moveDown": "Переместить вниз",
       "duplicate": "Дублировать",
       "createParagraph": "Создать абзац",
       "deleteParagraph": "Удалить абзац",

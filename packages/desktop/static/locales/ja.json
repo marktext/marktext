@@ -43,6 +43,8 @@
       "copyAsHtml": "HTML としてコピー",
       "pasteAsPlainText": "プレーンテキストとして貼り付け",
       "selectAll": "すべて選択",
+      "moveUp": "上に移動",
+      "moveDown": "下に移動",
       "duplicate": "複製",
       "createParagraph": "段落を作成",
       "deleteParagraph": "段落を削除",

@@ -106,6 +106,22 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         type: 'separator'
       },
       {
+        id: 'moveUpMenuItem',
+        label: t('menu.edit.moveUp'),
+        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_MOVE_UP) ?? undefined,
+        click(_menuItem, browserWindow) {
+          actions.edit(browserWindow as BrowserWindow | undefined, 'moveUp')
+        }
+      },
+      {
+        id: 'moveDownMenuItem',
+        label: t('menu.edit.moveDown'),
+        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_MOVE_DOWN) ?? undefined,
+        click(_menuItem, browserWindow) {
+          actions.edit(browserWindow as BrowserWindow | undefined, 'moveDown')
+        }
+      },
+      {
         id: 'duplicateMenuItem',
         label: t('menu.edit.duplicate'),
         accelerator: keybindings.getAccelerator(COMMANDS.EDIT_DUPLICATE) ?? undefined,

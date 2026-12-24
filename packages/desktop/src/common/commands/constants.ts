@@ -7,6 +7,8 @@ const COMMANDS = Object.freeze({
   EDIT_CUT: 'edit.cut',
   EDIT_DELETE_PARAGRAPH: 'edit.delete-paragraph',
   EDIT_DUPLICATE: 'edit.duplicate',
+  EDIT_MOVE_UP: 'edit.move-up',
+  EDIT_MOVE_DOWN: 'edit.move-down',
   EDIT_FIND: 'edit.find',
   EDIT_FIND_IN_FOLDER: 'edit.find-in-folder',
   EDIT_FIND_NEXT: 'edit.find-next',
