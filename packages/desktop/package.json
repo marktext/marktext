@@ -100,7 +100,8 @@
     "vue-i18n": "^11.4.16",
     "vue-router": "^5.4.0",
     "webfontloader": "^1.6.28",
-    "write-file-atomic": "^8.0.0"
+    "write-file-atomic": "^8.0.0",
+    "yaml": "^2.9.1"
   },
   "optionalDependencies": {
     "native-keymap": "^3.3.9"

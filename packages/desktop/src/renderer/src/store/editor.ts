@@ -1,4 +1,5 @@
 import equal from 'deep-equal'
+import { enabledCitations, yamlHeader } from '@/citations/files'
 import { adjustTrailingNewlines } from '@/util/markdown'
 import { prepareReading, applyReadOnly } from '../services/documentMode'
 import bus from '../bus'
@@ -1247,9 +1248,11 @@ export const useEditorStore = defineStore('editor', {
       this.flushActiveEditor()
       const { pathname, markdown } = this.currentFile
       const preferencesStore = usePreferencesStore()
+      const citations = enabledCitations(this.currentFile)
       window.electron.ipcRenderer.send('mt::response-pandoc-export', {
         target,
-        markdown,
+        markdown: citations ? markdown.replace(yamlHeader, '') : markdown,
+        ...(citations ? { citations } : {}),
         superSubScript: preferencesStore.superSubScript === true,
         githubAlerts: preferencesStore.githubAlerts === true,
         footnote: preferencesStore.footnote === true,

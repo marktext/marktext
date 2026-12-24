@@ -10,6 +10,12 @@
       ref="editorRef"
       class="editor-component"
     />
+    <citations
+      v-if="editor && currentFile && !sourceCode"
+      :key="currentFile.id"
+      :doc="currentFile"
+      :root="editor.domNode"
+    />
     <media-viewer
       ref="mediaViewer"
       @open-change="viewerOpen = $event"
@@ -74,6 +80,8 @@
 </template>
 
 <script setup lang="ts">
+import Citations from './citations.vue'
+import { enabledCitations } from '@/citations/files'
 import { registerRenderedViewState, documentViewChanged } from '@/services/documentViewState'
 
 import {
@@ -1288,6 +1296,8 @@ const handleExport = async (options: unknown) => {
   }
   // The hidden WYSIWYG engine keeps its pre-source-mode document until the handoff.
   const markdown = sourceCode.value ? (editorStore.currentFile?.markdown ?? '') : muya.getMarkdown()
+  const files = currentFile.value && enabledCitations(currentFile.value)
+  const citations = files ? { files, heading: t('editor.citations.references') } : undefined
   const header = (opts.header ?? null) as HeaderFooterPart | null
   const footer = (opts.footer ?? null) as HeaderFooterPart | null
 
@@ -1295,6 +1305,7 @@ const handleExport = async (options: unknown) => {
     case 'styledHtml': {
       try {
         const content = await exportStyledHTML(muya, markdown, {
+          citations,
           title: htmlTitle || '',
           printOptimization: false,
           extraCss,
@@ -1325,6 +1336,7 @@ const handleExport = async (options: unknown) => {
         }
 
         const html = await exportStyledHTML(muya, markdown, {
+          citations,
           title: '',
           printOptimization: true,
           extraCss,
@@ -1351,6 +1363,7 @@ const handleExport = async (options: unknown) => {
       // NOTE: Print doesn't support page size or orientation.
       try {
         const html = await exportStyledHTML(muya, markdown, {
+          citations,
           title: '',
           printOptimization: true,
           extraCss,
