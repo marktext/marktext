@@ -1,5 +1,5 @@
 import type CodeMirror from 'codemirror'
-import type { Point, View } from './session'
+import type { Point, View } from './motions'
 
 const position = (p: Point<number>) => ({ line: p.block, ch: p.offset })
 
@@ -15,6 +15,7 @@ export function sourceView(cm: CodeMirror.Editor): View<number> {
       const { line, ch } = cm.getCursor()
       return point(line, ch)
     },
+    collapsed: () => !cm.somethingSelected(),
     adjacent(p, down) {
       const index = p.block + (down ? 1 : -1)
       if (index < cm.firstLine() || index > cm.lastLine()) return null
@@ -34,6 +35,31 @@ export function sourceView(cm: CodeMirror.Editor): View<number> {
     select(p, anchor = p) {
       cm.setSelection(position(anchor), position(p), { scroll: true })
     },
+    replace(p, from, to, text, cursor) {
+      const at = { line: p.block, ch: from }
+      const index = cm.indexFromPos(at) + cursor - from
+      cm.operation(() => {
+        cm.replaceRange(text, at, { line: p.block, ch: to }, 'vim')
+        cm.setCursor(cm.posFromIndex(index))
+      })
+    },
+    deleteLine({ block, text }) {
+      const last = block === cm.lastLine()
+      const line = last && block > cm.firstLine() ? block - 1 : block
+      cm.operation(() => {
+        const from = { line, ch: line === block ? 0 : cm.getLine(line).length }
+        const to = last ? { line: block, ch: text.length } : { line: block + 1, ch: 0 }
+        cm.replaceRange('', from, to, 'vim')
+        cm.setCursor({ line, ch: 0 })
+      })
+      return true
+    },
+    openLine(p, below, text) {
+      const at = below ? p.text.length : 0
+      this.replace(p, at, at, below ? '\n' + text : text + '\n', below ? at + 1 : at)
+      return true
+    },
+    history: redo => redo ? cm.redo() : cm.undo(),
     lock(value) {
       cm.setOption('readOnly', value || readOnly)
       root.classList.toggle('vim-source-normal', value)

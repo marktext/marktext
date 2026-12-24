@@ -1,5 +1,5 @@
 import { SelectionType, type Muya } from '@muyajs/core'
-import type { Point, View } from './session'
+import { type Point, type View, start, end } from './motions'
 
 type Content = NonNullable<ReturnType<Muya['editor']['selection']['getTextSelection']>>['focus']['block']
 
@@ -18,7 +18,7 @@ function find(block: ReturnType<Content['nextContentInContext']>, down: boolean)
   return null
 }
 
-export function muyaView(muya: Muya): View<Content> {
+export function muyaView(muya: Muya, pause: (paused: boolean) => void): View<Content> {
   const root = muya.domNode
 
   // A read-only editing host suppresses Chromium's native caret and IME writes.
@@ -26,6 +26,7 @@ export function muyaView(muya: Muya): View<Content> {
   function updateCaret() {
     const focus = muya.editor.selection.getTextSelection()?.focus
     const active = !focus || supported(focus.block)
+    pause(!active)
     root.classList.toggle('vim-normal', active)
     const selection = window.getSelection()
     const range = selection?.rangeCount && selection.isCollapsed ? selection.getRangeAt(0) : null
@@ -46,6 +47,7 @@ export function muyaView(muya: Muya): View<Content> {
       if (!focus || !supported(focus.block)) return null
       return { block: focus.block, text: focus.block.text, offset: focus.offset }
     },
+    collapsed: () => !!muya.editor.selection.getTextSelection()?.isCollapsed,
     adjacent({ block }, down) {
       return find(down ? block.nextContentInContext(true) : block.previousContentInContext(true), down)
     },
@@ -65,7 +67,10 @@ export function muyaView(muya: Muya): View<Content> {
       p.block.setCursor(p.offset, p.offset, true)
       const selection = window.getSelection()
       for (let i = 0; i < Math.abs(amount); i++) {
-        selection?.modify('move', amount > 0 ? 'forward' : 'backward', 'line')
+        if (!selection) break
+        const { focusNode, focusOffset } = selection
+        selection.modify('move', amount > 0 ? 'forward' : 'backward', 'line')
+        if (selection.focusNode === focusNode && selection.focusOffset === focusOffset) break
       }
       return this.current() ?? p
     },
@@ -87,6 +92,40 @@ export function muyaView(muya: Muya): View<Content> {
         if (rect.bottom > bounds.bottom) root.scrollTop += rect.bottom - bounds.bottom
       }
     },
+    replace({ block, text: original }, from, to, text, cursor) {
+      muya.transact(() => {
+        block.text = original.slice(0, from) + text + original.slice(to)
+        block.setCursor(cursor, cursor, true)
+      })
+    },
+    deleteLine(p) {
+      const { block, text } = p
+      if (text.includes('\n') || block.blockName === 'codeblock.content') {
+        const from = start(p)
+        const to = end(p)
+        if (to < text.length) this.replace(p, from, to + 1, '', from)
+        else if (from) this.replace(p, from - 1, to, '', start({ ...p, offset: from - 1 }))
+        else this.replace(p, 0, to, '', 0)
+        return true
+      }
+      // deleteParagraph removes the outermost block, including any nested list.
+      if (block.blockName !== 'paragraph.content' || block.parent !== block.outMostBlock) return false
+      muya.editor.activeContentBlock = block
+      muya.deleteParagraph()
+      return true
+    },
+    openLine(p, below, text) {
+      if (p.block.blockName === 'codeblock.content' || p.text.includes('\n')) {
+        const at = below ? end(p) : start(p)
+        this.replace(p, at, at, below ? '\n' + text : text + '\n', below ? at + 1 : at)
+      } else {
+        if (p.block.parent !== p.block.outMostBlock) return false
+        muya.editor.activeContentBlock = p.block
+        muya.insertParagraph(below ? 'after' : 'before', text)
+      }
+      return true
+    },
+    history: redo => redo ? muya.redo() : muya.undo(),
     lock(value) {
       if (value) {
         document.addEventListener('selectionchange', updateCaret)
@@ -95,6 +134,7 @@ export function muyaView(muya: Muya): View<Content> {
       } else {
         document.removeEventListener('selectionchange', updateCaret)
         window.removeEventListener('resize', updateCaret)
+        pause(false)
         root.classList.remove('vim-normal')
         for (const name of ['x', 'y', 'height']) root.style.removeProperty('--vim-' + name)
       }

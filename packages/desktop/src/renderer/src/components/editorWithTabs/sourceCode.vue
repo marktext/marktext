@@ -71,10 +71,19 @@ const {
 } = storeToRefs(preferencesStore)
 const { currentFile: currentTab } = storeToRefs(editorStore)
 const vimStatus = ref('')
-watch([editor, () => preferencesStore.vimMode && sourceCode.value && !currentTab.value?.readOnly && currentTab.value?.id],
+watch(
+  [editor, () => preferencesStore.vimMode && sourceCode.value && !currentTab.value?.readOnly && currentTab.value?.id],
   ([cm, id], _, cleanup) => {
-    if (cm && id) cleanup(attachVim(sourceView(cm), label => { vimStatus.value = label }))
-  }, { flush: 'post' })
+    if (!cm || !id) return
+    cleanup(attachVim(
+      sourceView(cm),
+      label => { vimStatus.value = label },
+      () => editorStore.FILE_SAVE()
+    ))
+  },
+  { flush: 'post' }
+)
+
 
 const isValidMuyaIndexCursor = (cursor: unknown): cursor is MuyaIndexCursorLike => {
   const c = cursor as MuyaIndexCursorLike | null | undefined
@@ -540,8 +549,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
-.vim-source-normal .CodeMirror-cursor {
-  border-left-width: 0.6em;
+.document-body:has(> .vim-status) {
+  position: relative;
+}
+
+.source-code .vim-source-normal .CodeMirror-cursor {
+  border-left-width: 0.6em !important;
   opacity: 0.45;
 }
 

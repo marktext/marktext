@@ -1,101 +1,13 @@
-// Offsets in both editors are UTF-16. Motions always stop on grapheme boundaries.
-export interface Point<T> {
-  block: T
-  text: string
-  offset: number
-}
+import {
+  type Point, type View, end, first, graphemeColumn, move, next, normal, prev, start, wordRange
+} from './motions'
 
-export interface View<T> {
-  root: HTMLElement
-  current(): Point<T> | null
-  adjacent(p: Point<T>, down: boolean): Point<T> | null
-  edge(last: boolean): Point<T> | null
-  select(p: Point<T>, anchor?: Point<T>): void
-  before(a: Point<T>, b: Point<T>): boolean
-  selected(): string
-  displayLine(p: Point<T>, amount: number): Point<T>
-  lock(value: boolean): void
-  pass(event: KeyboardEvent): boolean
-}
-
-const segments = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
-const start = <T>(p: Point<T>) => p.offset && p.text.lastIndexOf('\n', p.offset - 1) + 1
-const end = <T>(p: Point<T>) => {
-  const n = p.text.indexOf('\n', p.offset)
-  return n < 0 ? p.text.length : n
-}
-const first = <T>(p: Point<T>) => start(p) + Math.max(0, p.text.slice(start(p), end(p)).search(/\S/))
-const prev = <T>(p: Point<T>) => p.offset === start(p) ? p.offset : segments.segment(p.text).containing(p.offset - 1)?.index ?? 0
-const next = <T>(p: Point<T>) => {
-  if (p.offset === end(p)) return p.offset
-  const part = segments.segment(p.text).containing(p.offset)
-  return part ? part.index + part.segment.length : p.offset
-}
-const normal = <T>(p: Point<T>) => {
-  p.offset = p.offset === end(p) ? prev(p) : segments.segment(p.text).containing(p.offset)?.index ?? p.offset
-  return p
-}
-
-function line<T>(view: View<T>, p: Point<T>, down: boolean): Point<T> | null {
-  const offset = down ? end(p) + 1 : start(p) - 1
-  if (offset < 0 || offset > p.text.length) return view.adjacent(p, down)
-  return { ...p, offset }
-}
-
-// A word is a run of letters/numbers/underscores or a run of punctuation.
-// Classify the grapheme as a whole, including any combining marks and ZWJs.
-function wordRange<T>(p: Point<T>) {
-  const chars = segments.segment(p.text)
-  const kind = (s: string) => /^\s/u.test(s) ? 0 : /^[\p{L}\p{N}_]/u.test(s) ? 1 : 2
-  let from = p.offset
-  let to = next(p)
-  const type = kind(chars.containing(from)?.segment ?? ' ')
-  const left = start(p)
-  const right = end(p)
-  while (from > left) {
-    const part = chars.containing(from - 1)
-    if (!part || kind(part.segment) !== type) break
-    from = part.index
-  }
-  while (to < right) {
-    const part = chars.containing(to)
-    if (!part || kind(part.segment) !== type) break
-    to += part.segment.length
-  }
-  return { from, to, space: !type }
-}
-
-function word<T>(view: View<T>, point: Point<T>, cmd: 'w' | 'b' | 'e'): Point<T> {
-  const down = cmd !== 'b'
-  let p = { ...point }
-  if (down) {
-    const { to, space } = wordRange(p)
-    if (cmd === 'e' && !space && next(p) < to) return { ...p, offset: prev({ ...p, offset: to }) }
-    p.offset = to
-  }
-  for (;;) {
-    if (p.offset === (down ? end(p) : start(p))) {
-      const target = line(view, p, down)
-      if (!target) return normal(p)
-      p = target
-      if (start(p) === end(p)) continue
-    }
-    if (!down) p.offset = prev(p)
-    const { from, to, space } = wordRange(p)
-    if (!space) {
-      p.offset = cmd === 'e' ? prev({ ...p, offset: to }) : from
-      return p
-    }
-    p.offset = down ? to : from
-  }
-}
-
-export function attachVim<T>(view: View<T>, status: (s: string) => void) {
+export function attachVim<T>(view: View<T>, status: (s: string) => void, save: () => void) {
   const { root } = view
+  let register: { text: string; linewise: boolean } | null = null
   let insert = false
   let prefix = ''
   let column: number | null = null
-
   let visual: { anchor: Point<T>; head: Point<T>; linewise: boolean } | null = null
   const show = () => {
     const label = insert ? 'INSERT' : visual ? (visual.linewise ? 'VISUAL LINE' : 'VISUAL') : 'NORMAL'
@@ -115,22 +27,38 @@ export function attachVim<T>(view: View<T>, status: (s: string) => void) {
 
   function keydown(event: KeyboardEvent) {
     const { key } = event
-    if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey || view.pass(event)) return
+    if (event.isComposing || event.altKey || event.metaKey || view.pass(event)) return
+    const redo = event.ctrlKey && !event.shiftKey && key === 'r'
+    if (event.ctrlKey && !redo) return
     if (insert && key !== 'Escape') return
-    if (key.length > 1 && !['Escape', 'Enter', 'Backspace', 'Delete'].includes(key)) return
+    if (key.length > 1 && !['Escape', 'Enter', 'Backspace', 'Delete', 'Tab'].includes(key)) {
+      if (key !== 'Shift') reset()
+      return
+    }
     const current = view.current()
     if (!current) return
     let p: Point<T> = visual ? { ...visual.head } : current
     event.preventDefault()
     event.stopImmediatePropagation()
+    if (redo) {
+      reset()
+      view.history(true)
+      return
+    }
     if (key === 'Escape') {
       if (insert) p.offset = prev(p)
       changeMode(false)
       view.select(normal(p))
       return
     }
-    if (!prefix.endsWith('g') && (/^[1-9]$/.test(key) || (key === '0' && prefix) || key === 'g')) {
-      if (key === 'g' || prefix.length < 4) prefix += key
+    if (/^\d*$/.test(prefix) && (/^[1-9]$/.test(key) || (key === '0' && prefix))) {
+      if (prefix.length < 4) prefix += key
+      show()
+      return
+    }
+    const pending = prefix + key
+    if (/^\d*g$/.test(pending) || (!visual && ['d', 'c', 'ci', ':', ':w'].includes(pending))) {
+      prefix = pending
       show()
       return
     }
@@ -140,7 +68,51 @@ export function attachVim<T>(view: View<T>, status: (s: string) => void) {
     prefix = ''
     show()
     normal(p)
-    if (cmd !== 'j' && cmd !== 'k') column = null
+    column = cmd === 'j' || cmd === 'k' ? column ?? graphemeColumn(p) : null
+    if (!visual && !numbered && view.collapsed()) {
+      switch (cmd) {
+        case ':wEnter':
+          save()
+          return
+        case 'u':
+          view.history(false)
+          return
+        case 'o': case 'O':
+          if (view.openLine(p, cmd === 'o', '')) changeMode(true)
+          return
+        case 'dd':
+          if (view.deleteLine(p)) register = { text: p.text.slice(start(p), end(p)), linewise: true }
+          return
+        case 'x': case 'dw': case 'ciw': {
+          if (p.offset === end(p)) return
+          let from = p.offset
+          let to = next(p)
+          if (cmd !== 'x') {
+            const range = wordRange(p)
+            to = range.to
+            if (cmd === 'ciw') from = range.from
+            else if (to < end(p) && /\s/.test(p.text[to])) to = wordRange({ ...p, offset: to }).to
+          }
+          register = { text: p.text.slice(from, to), linewise: false }
+          const cursor = cmd !== 'ciw' && to === end(p) ? prev({ ...p, offset: from }) : from
+          view.replace(p, from, to, '', cursor)
+          if (cmd === 'ciw') changeMode(true)
+          return
+        }
+        case 'p': {
+          if (!register) return
+          if (register.linewise) {
+            view.openLine(p, true, register.text)
+          } else {
+            const at = next(p)
+            const text = register.text
+            const cursor = prev({ ...p, text, offset: text.length })
+            view.replace(p, at, at, text, at + cursor)
+          }
+          return
+        }
+      }
+    }
     switch (cmd) {
       case 'v': case 'V':
         if (visual?.linewise === (cmd === 'V')) {
@@ -152,20 +124,11 @@ export function attachVim<T>(view: View<T>, status: (s: string) => void) {
         break
       case 'y':
         if (!visual) return
-        void window.electron.clipboard.writeText(view.selected())
+        register = { text: view.selected(), linewise: visual.linewise }
+        void window.electron.clipboard.writeText(register.text)
         if (view.before(visual.anchor, p)) p = visual.anchor
         if (visual.linewise) p.offset = start(p)
         reset()
-        break
-      case 'w': case 'b': case 'e':
-        for (let i = 0; i < count; i++) {
-          const target = word(view, p, cmd)
-          if (target.block === p.block && target.offset === p.offset) break
-          p = target
-        }
-        break
-      case 'gj': case 'gk':
-        p = normal(view.displayLine(p, cmd === 'gj' ? count : -count))
         break
       case 'i': case 'I': case 'a': case 'A':
         if (visual) return
@@ -174,48 +137,11 @@ export function attachVim<T>(view: View<T>, status: (s: string) => void) {
         if (cmd === 'A') p.offset = end(p)
         changeMode(true)
         break
-      case 'h': case 'l':
-        for (let i = 0; i < count; i++) {
-          const offset = cmd === 'h' ? prev(p) : next(p)
-          if (offset === p.offset || offset === end(p)) break
-          p.offset = offset
-        }
-        break
-      case 'j': case 'k': {
-        column ??= Array.from(segments.segment(p.text.slice(start(p), p.offset))).length
-        for (let i = 0; i < count; i++) {
-          const target = line(view, p, cmd === 'j')
-          if (!target) break
-          p = target
-        }
-        const from = start(p)
-        p.offset = end(p)
-        let index = 0
-        for (const part of segments.segment(p.text.slice(from, p.offset))) {
-          if (index++ === column) {
-            p.offset = from + part.index
-            break
-          }
-        }
-        normal(p)
-        break
+      default: {
+        const target = move(view, p, cmd, count, numbered, column)
+        if (!target) return
+        p = target
       }
-      case '0': p.offset = start(p); break
-      case '^': p.offset = first(p); break
-      case '$':
-        p.offset = end(p)
-        normal(p)
-        break
-      case 'gg': case 'G':
-        p = view.edge(cmd === 'G' && !numbered) ?? p
-        for (let i = 1; i < count; i++) {
-          const target = line(view, p, true)
-          if (!target) break
-          p = target
-        }
-        p.offset = first(p)
-        break
-      default: return
     }
     if (visual) {
       visual.head = p

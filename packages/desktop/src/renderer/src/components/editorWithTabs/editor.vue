@@ -14,7 +14,7 @@
       v-if="vimStatus"
       class="vim-status"
       role="status"
-    >{{ vimStatus }}</span>
+    >{{ vimPaused ? 'PAUSED' : vimStatus }}</span>
     <media-viewer
       ref="mediaViewer"
       @open-change="viewerOpen = $event"
@@ -271,10 +271,20 @@ const selectionChange = ref<ISelectionChangePayload | null>(null)
 // would map `Muya` through `UnwrapRef` and lose the class's own type.
 const editor = shallowRef<Muya | null>(null)
 const vimStatus = ref('')
-watch([editor, () => preferencesStore.vimMode && !sourceCode.value && !currentFile.value?.readOnly && currentFile.value?.id],
+const vimPaused = ref(false)
+watch(
+  [editor, () => preferencesStore.vimMode && !sourceCode.value && !currentFile.value?.readOnly && currentFile.value?.id],
   ([muya, id], _, cleanup) => {
-    if (muya && id) cleanup(attachVim(muyaView(muya), label => { vimStatus.value = label }))
-  }, { flush: 'post' })
+    if (!muya || !id) return
+    cleanup(attachVim(
+      muyaView(muya, paused => { vimPaused.value = paused }),
+      label => { vimStatus.value = label },
+      () => editorStore.FILE_SAVE()
+    ))
+  },
+  { flush: 'post' }
+)
+
 const getSearchSelection = (): string => editor.value?.getSearchSelection() ?? ''
 watch(() => commandCenterStore.activeKeybindings, () => {
   editor.value?.refreshShortcutHints()

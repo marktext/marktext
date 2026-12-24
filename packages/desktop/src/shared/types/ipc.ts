@@ -224,7 +224,7 @@ export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::editor-ask-file-save': []
   'mt::editor-ask-file-save-as': []
   'mt::editor-close-tab': [tabId?: string]
-  'mt::editor-edit-action': [action: string]
+  'mt::editor-edit-action': [action: string, accelerator?: string]
   'mt::editor-format-action': [payload: { type: string }]
   'mt::editor-move-file': []
   'mt::editor-paragraph-action': [payload: { type: string }]
