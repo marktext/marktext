@@ -30,6 +30,11 @@ it('copies a long image destination with its title', () => {
     expect(html.includes('title="title"')).toBe(true);
 });
 
+it('keeps the long destination when an alert body is parsed again', () => {
+    const html = getClipBoardHtml(`> [!NOTE]\n> ![photo](${url})`, { githubAlerts: true });
+    expect(html.includes(`src="${url}"`)).toBe(true);
+});
+
 it('exports a long angle-bracket destination with fancy lists enabled', () => {
     const html = getHighlightHtml(`![photo](<${url}>)`, { fancyLists: true });
     expect(html.includes(`src="${url}"`)).toBe(true);
