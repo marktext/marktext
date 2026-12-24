@@ -7,6 +7,11 @@ export function sourceView(cm: CodeMirror.Editor): View<number> {
   const root = cm.getWrapperElement()
   const input = cm.getInputField()
   const point = (block: number, offset: number) => ({ block, offset, text: cm.getLine(block) })
+  // A terminal newline adds an empty CodeMirror line beyond Vim's last line.
+  const lastLine = () => {
+    const last = cm.lastLine()
+    return last > cm.firstLine() && !cm.getLine(last) ? last - 1 : last
+  }
   const readOnly = cm.getOption('readOnly')
   return {
     root,
@@ -18,11 +23,11 @@ export function sourceView(cm: CodeMirror.Editor): View<number> {
     collapsed: () => !cm.somethingSelected(),
     adjacent(p, down) {
       const index = p.block + (down ? 1 : -1)
-      if (index < cm.firstLine() || index > cm.lastLine()) return null
+      if (index < cm.firstLine() || index > lastLine()) return null
       return point(index, down ? 0 : cm.getLine(index).length)
     },
     edge(last) {
-      return point(last ? cm.lastLine() : cm.firstLine(), 0)
+      return point(last ? lastLine() : cm.firstLine(), 0)
     },
     before(a, b) {
       return a.block < b.block || (a.block === b.block && a.offset < b.offset)
@@ -50,7 +55,7 @@ export function sourceView(cm: CodeMirror.Editor): View<number> {
         const from = { line, ch: line === block ? 0 : cm.getLine(line).length }
         const to = last ? { line: block, ch: text.length } : { line: block + 1, ch: 0 }
         cm.replaceRange('', from, to, 'vim')
-        cm.setCursor({ line, ch: 0 })
+        cm.setCursor({ line: Math.min(line, lastLine()), ch: 0 })
       })
       return true
     },

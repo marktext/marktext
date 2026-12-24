@@ -160,6 +160,29 @@ test('edits use the native history and save pipeline', async() => {
   await expect(status()).toHaveText('NORMAL')
 })
 
+test('repeated dd moves forward and undo restores the deleted paragraph', async() => {
+  await toggle()
+  await sendIpcToRenderer(app, 'mt::new-untitled-tab', true, 'first\n\nsecond\n\nthird\n\nlast\n')
+  await page.locator('.mu-paragraph').filter({ hasText: 'second' }).click()
+  await page.keyboard.type('dd')
+  expect((await snapshot()).text).toBe('third')
+  await page.keyboard.type('dd')
+  expect(await snapshot()).toMatchObject({ text: 'last', markdown: 'first\n\nlast\n' })
+  await page.keyboard.type('u')
+  expect(await snapshot()).toMatchObject({ text: 'third', markdown: 'first\n\nthird\n\nlast\n' })
+})
+
+test('an unsupported counted edit cannot turn the next motion into a deletion', async() => {
+  await toggle()
+  await expect(status()).toHaveText('NORMAL')
+  const original = (await snapshot()).markdown
+  for (const keys of ['2dd', 'd2d']) {
+    await page.keyboard.type('gg' + keys + 'w')
+    expect(await snapshot()).toMatchObject({ markdown: original, offset: 6 })
+    await expect(status()).toHaveText('NORMAL')
+  }
+})
+
 test('deleting a logical line cannot remove a list subtree', async() => {
   await toggle()
   await expect(status()).toHaveText('NORMAL')
@@ -176,6 +199,18 @@ test('deleting a logical line cannot remove a list subtree', async() => {
   expect((await snapshot()).text).toBe('new line')
   await page.keyboard.type('0dw')
   expect((await snapshot()).text).toBe('line')
+})
+
+test('source motions and dd leave the terminal newline intact', async() => {
+  await toggle()
+  await enterSourceMode(page, app)
+  await page.locator('.source-code .CodeMirror-line').first().click()
+  const original = (await source()).value
+  expect(original).toMatch(/- gamma\n$/)
+  await page.keyboard.type('Gjdd')
+  expect(await source()).toMatchObject({ value: original.replace(/- gamma\n$/, ''), line: 3 })
+  await page.keyboard.type('u')
+  expect((await source()).value).toBe(original)
 })
 
 test('source deletes and restores complete graphemes and lines', async() => {

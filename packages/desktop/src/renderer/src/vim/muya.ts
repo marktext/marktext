@@ -110,8 +110,14 @@ export function muyaView(muya: Muya, pause: (paused: boolean) => void): View<Con
       }
       // deleteParagraph removes the outermost block, including any nested list.
       if (block.blockName !== 'paragraph.content' || block.parent !== block.outMostBlock) return false
-      muya.editor.activeContentBlock = block
-      muya.deleteParagraph()
+      // Muya normally selects the previous paragraph. Consecutive dd commands
+      // should continue forward and only move back at the end of the document.
+      const next = this.adjacent(p, true)
+      muya.transact(() => {
+        muya.editor.activeContentBlock = block
+        muya.deleteParagraph()
+        if (next) this.select(next)
+      })
       return true
     },
     openLine(p, below, text) {

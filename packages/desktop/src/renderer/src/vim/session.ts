@@ -51,20 +51,21 @@ export function attachVim<T>(view: View<T>, status: (s: string) => void, save: (
       view.select(normal(p))
       return
     }
-    if (/^\d*$/.test(prefix) && (/^[1-9]$/.test(key) || (key === '0' && prefix))) {
-      if (prefix.length < 4) prefix += key
+    if (/^\d*(?:[dc]\d*)?$/.test(prefix) && (/^[1-9]$/.test(key) || (key === '0' && /\d$/.test(prefix)))) {
+      if (!/\d{4}$/.test(prefix)) prefix += key
       show()
       return
     }
-    const pending = prefix + key
-    if (/^\d*g$/.test(pending) || (!visual && ['d', 'c', 'ci', ':', ':w'].includes(pending))) {
-      prefix = pending
+    // Discard unsupported edits like 2dd and d2d as a unit. A leftover d would
+    // turn the next w motion into a deletion.
+    const cmd = prefix.replace(/\d+/g, '') + key
+    if (cmd === 'g' || (!visual && ['d', 'c', 'ci', ':', ':w'].includes(cmd))) {
+      prefix += key
       show()
       return
     }
     const count = parseInt(prefix) || 1
-    const cmd = prefix.replace(/^\d+/, '') + key
-    const numbered = /^\d/.test(prefix)
+    const numbered = /\d/.test(prefix)
     prefix = ''
     show()
     normal(p)
