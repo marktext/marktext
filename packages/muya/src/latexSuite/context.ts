@@ -58,8 +58,11 @@ function spanAt(text: string, i: number, caret: number, options: IMathDelimiterO
 
     const end = findClosing(text, '$', i + 1);
     const caretInside = caret > i && caret <= end;
+    // `$HOME and $PATH`: a dollar after a space and before a word opens something else.
+    const opensWord = end > 0 && /\s/.test(text[end - 1]) && /[\p{L}\p{N}_{]/u.test(text[end + 1] ?? '');
     if (
         end < 0
+        || opensWord
         || /\d/.test(text[end + 1] ?? '')
         || (!caretInside && (/\s/.test(text[i + 1]) || /\s/.test(text[end - 1])))
     ) {
