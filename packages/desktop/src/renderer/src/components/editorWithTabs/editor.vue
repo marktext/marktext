@@ -10,6 +10,11 @@
       ref="editorRef"
       class="editor-component"
     />
+    <span
+      v-if="vimStatus"
+      class="vim-status"
+      role="status"
+    >{{ vimStatus }}</span>
     <media-viewer
       ref="mediaViewer"
       @open-change="viewerOpen = $event"
@@ -118,6 +123,8 @@ import {
   type ISerializedHistory,
   type IHeadingFoldState
 } from '@muyajs/core'
+import { attachVim } from '@/vim/session'
+import { muyaView } from '@/vim/muya'
 import { getMuyaLocale } from '@/util/muyaLocale'
 import { createMuyaShortcutResolvers } from '@/util/muyaShortcuts'
 import { useCommandCenterStore } from '@/store/commandCenter'
@@ -263,6 +270,11 @@ const selectionChange = ref<ISelectionChangePayload | null>(null)
 // `shallowRef`: the engine instance is `markRaw`d anyway, and a deep ref
 // would map `Muya` through `UnwrapRef` and lose the class's own type.
 const editor = shallowRef<Muya | null>(null)
+const vimStatus = ref('')
+watch([editor, () => preferencesStore.vimMode && !sourceCode.value && !currentFile.value?.readOnly && currentFile.value?.id],
+  ([muya, id], _, cleanup) => {
+    if (muya && id) cleanup(attachVim(muyaView(muya), label => { vimStatus.value = label }))
+  }, { flush: 'post' })
 const getSearchSelection = (): string => editor.value?.getSearchSelection() ?? ''
 watch(() => commandCenterStore.activeKeybindings, () => {
   editor.value?.refreshShortcutHints()
@@ -2120,6 +2132,41 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
+.vim-status {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  z-index: 2;
+  pointer-events: none;
+  font: bold 11px/20px monospace;
+  letter-spacing: 1px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--editorColor);
+  color: var(--editorBgColor);
+}
+
+.vim-normal {
+  position: relative;
+}
+
+.vim-normal:focus::after {
+  content: '';
+  position: absolute;
+  top: var(--vim-y);
+  left: var(--vim-x);
+  height: var(--vim-height, 0);
+  width: calc(var(--vim-height, 0px) * 0.42);
+  background: var(--editorColor);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.vim-normal,
+.vim-normal [contenteditable=true] {
+  -webkit-user-modify: read-only !important;
+}
+
 .editor-wrapper {
   height: 100%;
   position: relative;

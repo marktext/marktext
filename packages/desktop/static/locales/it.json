@@ -119,6 +119,7 @@
       "toggleSidebar": "Mostra/nascondi barra laterale",
       "toggleTabbar": "Mostra/nascondi barra delle schede",
       "commandPalette": "Elenco dei comandi",
+      "vimMode": "Attiva o disattiva la modalità Vim",
       "sourceCodeMode": "Modalità codice sorgente",
       "typewriterMode": "Modalità macchina da scrivere",
       "focusMode": "Modalità focalizzata",
@@ -575,6 +576,7 @@
         "autoCheck": "Collegamento delle attività principali e secondarie",
         "autoNormalizeLineEndings": "Conversione automatica dei caratteri di fine riga in LF all’apertura",
         "wrapCodeBlocks": "Possibilità di andare a capo (word wrap) nei blocchi di codice",
+        "vimMode": "Abilita le scorciatoie di Vim",
         "sourceCodeLineNumbers": "Visualizza i numeri di linea in modalità codice-sorgente"
       }
     },

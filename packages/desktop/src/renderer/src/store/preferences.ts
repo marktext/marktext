@@ -44,6 +44,7 @@ export interface PreferencesState {
   codeFontSize: number
   codeFontFamily: string
   codeBlockLineNumbers: boolean
+  vimMode: boolean
   sourceCodeLineNumbers: boolean
   trimUnnecessaryCodeBlockEmptyLines: boolean
   wrapCodeBlocks: boolean
@@ -170,6 +171,7 @@ export const usePreferencesStore = defineStore('preferences', {
     codeFontSize: 14,
     codeFontFamily: 'DejaVu Sans Mono',
     codeBlockLineNumbers: false,
+    vimMode: false,
     sourceCodeLineNumbers: true,
     trimUnnecessaryCodeBlockEmptyLines: true,
     wrapCodeBlocks: false,
@@ -283,6 +285,10 @@ export const usePreferencesStore = defineStore('preferences', {
     },
 
     TOGGLE_VIEW_MODE(entryName: keyof PreferencesState | string): void {
+      if (entryName === 'vimMode') {
+        this.SET_SINGLE_PREFERENCE({ type: 'vimMode', value: !this.vimMode })
+        return
+      }
       if (
         (useEditorStore().currentFile?.readOnly || useEditorStore().currentFile?.modeChanging) &&
         ['sourceCode', 'typewriter', 'focus'].includes(entryName)

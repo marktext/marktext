@@ -35,6 +35,14 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
       }
     },
     {
+      id: 'vimModeMenuItem',
+      label: t('menu.view.vimMode'),
+      accelerator: keybindings.getAccelerator('view.vim-mode') ?? undefined,
+      click(_item, focusedWindow) {
+        actions.toggleVimMode(focusedWindow as BrowserWindow | undefined)
+      }
+    },
+    {
       id: 'typewriterModeMenuItem',
       label: t('menu.view.typewriterMode'),
       accelerator: keybindings.getAccelerator('view.typewriter-mode') ?? undefined,

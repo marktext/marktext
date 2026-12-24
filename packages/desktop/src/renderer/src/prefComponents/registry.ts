@@ -190,6 +190,10 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.editor.misc.autoCheck",
     "notes": "preferences.explanations.taskCascade"
   },
+  "vimMode": {
+    "category": "editor",
+    "label": "preferences.editor.misc.vimMode"
+  },
   "sourceCodeLineNumbers": {
     "category": "editor",
     "label": "preferences.editor.misc.sourceCodeLineNumbers"

@@ -125,6 +125,7 @@ const COMMAND_KEY_MAP: Record<string, string> = {
   'view.toggle-toc': 'commands.view.toggleToc',
 
   'view.toggle-source-code-mode': 'commands.view.toggleSourceCodeMode',
+  'view.vim-mode': 'menu.view.vimMode',
   'view.source-code-mode': 'commands.view.sourceCodeMode',
   'view.toggle-typewriter-mode': 'commands.view.toggleTypewriterMode',
   'view.typewriter-mode': 'commands.view.typewriterMode',

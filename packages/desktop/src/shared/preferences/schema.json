@@ -138,6 +138,11 @@
     "type": "boolean",
     "default": true
   },
+  "vimMode": {
+    "description": "Editor--Enable Vim keybindings",
+    "type": "boolean",
+    "default": false
+  },
   "sourceCodeLineNumbers": {
     "description": "Editor--Show line numbers in source code mode",
     "type": "boolean",
