@@ -73,7 +73,7 @@ export default function footnoteExtension(): MarkedExtension {
                         .replace(/^[ \t]*/, '')
                         .replace(/^\n+/, '')
                         .replace(/^ {4}/, '')
-                        .replace(/\n {4}(?=\S)/g, '\n')
+                        .replace(/\n {4}/g, '\n')
                         .replace(/\n+$/, '');
 
                     // Use the bound lexer so nested content is parsed with the
