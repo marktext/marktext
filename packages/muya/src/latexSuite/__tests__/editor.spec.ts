@@ -98,6 +98,18 @@ describe('laTeX Suite in the editor', () => {
         expect(markdown(muya)).toBe('@a alpha x/ sr');
     });
 
+    it('stays off where a space keeps the text from being a formula', () => {
+        const muya = formula();
+        type(muya, ' sq x/ @a');
+        expect(markdown(muya)).toBe('$ sq x/ @a$');
+    });
+
+    it('pairs a bracket once after a space inside a formula', () => {
+        const muya = formula();
+        type(muya, 'x (y');
+        expect(markdown(muya)).toBe('$x (y)$');
+    });
+
     it('changes nothing when the option is off', () => {
         const muya = formula(false);
         type(muya, '@a x/ (');

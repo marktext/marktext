@@ -20,8 +20,8 @@ function findClosing(text: string, token: string, from: number): number {
     return -1;
 }
 
-// Deliberately more lenient than the renderer: a formula being typed (`$|$`,
-// `$x |$`) must already count as math.
+// Follows the renderer's `inline_math` rule: what is not shown as a formula gets
+// no snippets. The one exception is the empty `$|$` left by auto-pairing.
 function spanAt(text: string, i: number, caret: number, options: IMathDelimiterOptions): ISpan | number {
     const delimited = (open: string, close: string, display: boolean): ISpan | number => {
         const end = findClosing(text, close, i + open.length);
@@ -57,14 +57,11 @@ function spanAt(text: string, i: number, caret: number, options: IMathDelimiterO
     }
 
     const end = findClosing(text, '$', i + 1);
-    const caretInside = caret > i && caret <= end;
-    // `$HOME and $PATH`: a dollar after a space and before a word opens something else.
-    const opensWord = end > 0 && /\s/.test(text[end - 1]) && /[\p{L}\p{N}_{]/u.test(text[end + 1] ?? '');
     if (
         end < 0
-        || opensWord
         || /\d/.test(text[end + 1] ?? '')
-        || (!caretInside && (/\s/.test(text[i + 1]) || /\s/.test(text[end - 1])))
+        || /\s/.test(text[i + 1])
+        || /\s/.test(text[end - 1])
     ) {
         return i + 1;
     }

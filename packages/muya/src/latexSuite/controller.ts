@@ -34,8 +34,8 @@ export class LatexSuite {
         return this._muya.options.latexSuite && !this._muya.isReadOnly;
     }
 
-    private _context(block: Content, caret: number): IMathContext | null {
-        const { blockName, text } = block;
+    private _context(block: Content, caret: number, text = block.text): IMathContext | null {
+        const { blockName } = block;
         if (blockName === 'codeblock.content') {
             const outer = (block as CodeBlockContent).outContainer!;
             if (outer.blockName !== 'math-block')
@@ -57,8 +57,11 @@ export class LatexSuite {
     handlesPairing(block: Content, caret: number, data: string | null): boolean {
         if (!this._enabled || !data || !/^[()[\]{}"']$/.test(data))
             return false;
-        // `block.text` still holds the value from before this keystroke.
-        return this._inMath(this._context(block, caret - data.length));
+        // `block.text` still holds the value from before this keystroke, and `$x |$`
+        // only becomes a formula once the character is in: judge the result.
+        const at = caret - data.length;
+        const typed = block.text.slice(0, at) + data + block.text.slice(at);
+        return this._inMath(this._context(block, caret, typed));
     }
 
     /** Returns true when the key was consumed. */

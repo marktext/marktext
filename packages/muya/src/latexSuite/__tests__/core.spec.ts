@@ -10,7 +10,12 @@ const mode = (marked: string) => inlineContext(marked.replace('|', ''), marked.i
 describe('formula detection', () => {
     it.each([
         ['$|$', 'inline'],
-        ['$a |$', 'inline'],
+        // Spaces against a delimiter: the renderer shows plain text.
+        ['$a |$', 'text'],
+        ['$ sq|$', 'text'],
+        ['$ |$', 'text'],
+        ['$a b|$', 'inline'],
+        ['$$ sq|$$', 'block'],
         ['$$x|$$', 'block'],
         ['$a$ b| $c$', 'text'],
         ['$a$|', 'text'],
