@@ -394,6 +394,7 @@ export class MarkdownToState {
                 // Keep reference definitions as raw paragraph text for rendering and lossless Markdown round-trips.
                 state = {
                     name: 'paragraph' as const,
+                    ...(tokens[0]?.type === 'def' ? { meta: { packedWithNext: true } } : {}),
                     text: token.raw.replace(/\n+$/, ''),
                 };
                 parentList[0].push(state);
