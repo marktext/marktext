@@ -23,6 +23,8 @@ describe.each([false, true])('marked compatibility with fancyLists=%s', (fancyLi
         expect(states[1]).toMatchObject({ name: 'paragraph', text: 'outside' });
 
         const saved = new StateToMarkdown({ listIndentation: 1 }).generate(states);
+        // Text cannot stay directly below a list, so saving separates them.
+        delete states[1].blankLinesBefore;
         expect(parse(saved)).toEqual(states);
     });
 

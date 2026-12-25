@@ -27,6 +27,7 @@ import I18n from './i18n/index';
 import { selectedReadingText } from './inline/readingText';
 
 import {
+    CURSOR_SENTINELS,
     injectSentinels,
     injectStateSentinels,
     locateSentinelOffsets,
@@ -1169,7 +1170,7 @@ export class Muya {
             return null;
 
         const sentinelMarkdown
-            = this.editor.jsonState.getMarkdownFromState(sentinelState);
+            = this.editor.jsonState.getMarkdownFromState(sentinelState, CURSOR_SENTINELS);
 
         return locateSentinelOffsets(sentinelMarkdown);
     }
