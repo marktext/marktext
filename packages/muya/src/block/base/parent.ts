@@ -4,6 +4,7 @@ import type { TBlockPath } from '../types';
 import { LinkedList } from '../../block/base/linkedList/linkedList';
 import TreeNode from '../../block/base/treeNode';
 import { CLASS_NAMES } from '../../config';
+import { stateAtPath } from '../../state/paths';
 import { ChangeSource } from '../../types';
 import { operateClassName } from '../../utils/dom';
 import logger from '../../utils/logger';
@@ -175,17 +176,22 @@ class Parent extends TreeNode {
             return;
         }
 
-        this.parent.insertBefore(block, this, source);
+        const replaced = source === ChangeSource.User
+            ? stateAtPath(this.transactions.candidateState, this._getJsonPath()) as TState | undefined
+            : undefined;
+        this.parent.insertBefore(block, this, source, replaced?.blankLinesBefore);
         block.parent = this.parent;
         this.remove(source);
 
         return block;
     }
 
+    /** `blankLinesBefore` is source spacing to keep; only the document state holds it, not the block. */
     insertBefore(
         newNode: Parent,
         refNode: Nullable<Parent> = null,
         source: ChangeSource = ChangeSource.User,
+        blankLinesBefore?: number,
     ) {
         if (!this.muya.canMutate)
             return;
@@ -203,6 +209,8 @@ class Parent extends TreeNode {
         if (source === ChangeSource.User) {
             const path = newNode._getJsonPath();
             const state = newNode.getState();
+            if (blankLinesBefore !== undefined)
+                state.blankLinesBefore = blankLinesBefore;
             this.transactions.insertOperation(path, state);
         }
 

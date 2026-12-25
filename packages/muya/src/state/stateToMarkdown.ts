@@ -54,6 +54,11 @@ function wouldMergeAdjacentLists(previous: TListMeta, meta: TListMeta): boolean 
     return 'marker' in previous && 'marker' in meta && previous.marker === meta.marker;
 }
 
+/** Fancy lists such as `a.` or `(1)` cannot start directly below paragraph text. */
+function isFancyList({ meta }: { meta: TListMeta }): boolean {
+    return 'delimiter' in meta && ((meta.style ?? 'decimal') !== 'decimal' || meta.delimiter === '()');
+}
+
 function escapeText(str: string) {
     return str.replace(/(?<!\\)\|/g, '\\|');
 }
@@ -61,10 +66,12 @@ function escapeText(str: string) {
 export interface IExportMarkdownOptions {
     listIndentation?: number | string;
     fancyLists?: boolean;
+    // Strings inserted to locate the cursor; the line layout ignores them.
+    cursorMarkers?: readonly string[];
 }
 
 export default class ExportMarkdown {
-    private _blockBoundary = new BlockBoundaryResolver();
+    private _blockBoundary: BlockBoundaryResolver;
 
     // Open list metadata stack; innermost settings control nested item serialization.
     private _listType: TListMeta[];
@@ -78,6 +85,7 @@ export default class ExportMarkdown {
         {
             listIndentation,
             fancyLists = false,
+            cursorMarkers,
         }: IExportMarkdownOptions = {
             listIndentation: 1,
         },
@@ -86,6 +94,7 @@ export default class ExportMarkdown {
         // helper to translate the first tight item in a nested list
         this._isLooseParentList = true;
         this._fancyLists = fancyLists;
+        this._blockBoundary = new BlockBoundaryResolver(cursorMarkers);
 
         this._listIndentation = 'number';
         if (listIndentation === 'tab') {
@@ -131,8 +140,12 @@ export default class ExportMarkdown {
             }
 
             if (isAnyListState(state)) {
+                const listNeedsSeparator = this._listNeedsParagraphSeparator(state);
                 const needsParagraphSeparator = previousState?.name === 'paragraph'
-                    && previousState.text.trim() !== '' && this._listNeedsParagraphSeparator(state);
+                    && this._blockBoundary.textOf(previousState).trim() !== '' && listNeedsSeparator;
+                const listInterruptsParagraph = !listNeedsSeparator && !isFancyList(state);
+                const keepsAdjacent = state.blankLinesBefore === 0 && previousState !== undefined
+                    && this._blockBoundary.resolve(previousState, state, { tightListItem: false, listInterruptsParagraph }) === 'adjacent';
                 const followsTightList = previousState !== undefined
                     && isAnyListState(previousState)
                     && !previousState.meta.loose
@@ -145,6 +158,7 @@ export default class ExportMarkdown {
                     previousList,
                     needsParagraphSeparator,
                     followsTightList,
+                    keepsAdjacent,
                 );
             }
             else if (state.name === 'list-item' || state.name === 'task-list-item') {
@@ -182,7 +196,7 @@ export default class ExportMarkdown {
         separation: TBlockSeparation,
     ) {
         if (state.name !== 'frontmatter' && separation !== 'adjacent')
-            this._insertLineBreak(result, indent);
+            this._insertLineBreak(result, indent, state.blankLinesBefore);
 
         switch (state.name) {
             case 'frontmatter':
@@ -249,15 +263,16 @@ export default class ExportMarkdown {
     }
 
     private _serializeListBlock(
-        state: IOrderListState | IBulletListState | ITaskListState,
+        state: Extract<TState, IOrderListState | IBulletListState | ITaskListState>,
         result: string[],
         indent: string,
         listIndent: string,
         previousList: IWrittenList | undefined,
         needsParagraphSeparator = false,
         followsTightList = false,
+        keepsAdjacent = false,
     ): IWrittenList {
-        let insertNewLine = this._isLooseParentList || needsParagraphSeparator;
+        let insertNewLine = (this._isLooseParentList && !keepsAdjacent) || needsParagraphSeparator;
         this._isLooseParentList = true;
         const meta = deepClone(state.meta);
         if (state.name !== 'bullet-list' && 'sourceMarkers' in meta && !this._shouldPreserveOrderMarkers(state))
@@ -285,7 +300,7 @@ export default class ExportMarkdown {
         }
 
         if (insertNewLine)
-            this._insertLineBreak(result, indent);
+            this._insertLineBreak(result, indent, state.blankLinesBefore);
 
         this._listType.push(meta);
         result.push(this._serializeList(state, indent, listIndent));
@@ -324,7 +339,7 @@ export default class ExportMarkdown {
         if (state.name === 'task-list')
             return false;
         const first = state.children[0]?.children[0];
-        return !first || (first.name === 'paragraph' && first.text.trim() === '');
+        return !first || (first.name === 'paragraph' && this._blockBoundary.textOf(first).trim() === '');
     }
 
     private _serializeListItemBlock(
@@ -346,14 +361,14 @@ export default class ExportMarkdown {
         this._isLooseParentList = true;
     }
 
-    private _insertLineBreak(result: unknown[], indent: string) {
+    private _insertLineBreak(result: unknown[], indent: string, sourceBlankLines = 1) {
         if (!result.length)
             return;
         // Blank lines inside a list item should be empty, not carry the
         // item's indent as trailing whitespace. For blockquote-style indents
         // like `> ` we keep the `>` so the quote stays continuous — only
         // strip the trailing run of plain spaces.
-        result.push(`${indent.replace(/ +$/, '')}\n`);
+        result.push(`${indent.replace(/ +$/, '')}\n`.repeat(Math.max(1, sourceBlankLines)));
     }
 
     private _serializeFrontMatter(state: IFrontmatterState) {
