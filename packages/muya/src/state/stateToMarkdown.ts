@@ -1,4 +1,4 @@
-import type { TBlockSeparation } from './blockBoundary';
+import type { IBlockBoundaryContext, TBlockSeparation } from './blockBoundary';
 import type {
     IAtxHeadingState,
     IBlockQuoteState,
@@ -129,7 +129,7 @@ export default class ExportMarkdown {
         let previousList: IWrittenList | undefined;
         let previousState: TState | undefined;
 
-        for (const originalState of states) {
+        for (const [index, originalState] of states.entries()) {
             let state = originalState;
             if (
                 state.name !== 'order-list'
@@ -165,7 +165,7 @@ export default class ExportMarkdown {
                 this._serializeListItemBlock(state, result, indent, listIndent, previousState === undefined);
             }
             else {
-                const prepared = this._prepareBlockBoundary(state, previousState, isTightItem);
+                const prepared = this._prepareBlockBoundary(state, previousState, { tightListItem: isTightItem, following: states[index + 1] });
                 state = prepared.state;
                 this._serializeSimpleBlock(state, result, indent, prepared.separation);
             }
@@ -176,15 +176,15 @@ export default class ExportMarkdown {
         return result.join('');
     }
 
-    private _prepareBlockBoundary(state: TState, previous: TState | undefined, tightListItem: boolean) {
+    private _prepareBlockBoundary(state: TState, previous: TState | undefined, context: IBlockBoundaryContext) {
         let separation: TBlockSeparation = previous
-            ? this._blockBoundary.resolve(previous, state, { tightListItem })
+            ? this._blockBoundary.resolve(previous, state, context)
             : 'adjacent';
         if (separation === 'rewrite-required' && state.name === 'code-block') {
             // Blank lines remain part of indented code. Fence the next
             // block on output to keep two code blocks without mutating state.
             state = { ...state, meta: { ...state.meta, type: 'fenced' } };
-            separation = tightListItem ? 'adjacent' : 'blank-line';
+            separation = context.tightListItem ? 'adjacent' : 'blank-line';
         }
         return { state, separation };
     }

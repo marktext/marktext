@@ -57,6 +57,9 @@ describe('blank lines between blocks', () => {
         ['paragraph and quote', 'a\n> b\n'],
         ['paragraph and HTML', 'a\n<div>\nb\n</div>\n'],
         ['paragraph and thematic break', 'a\n***\nb\n'],
+        ['paragraphs around math', 'a\n$$\nb\n$$\nc\n'],
+        ['paragraph and math in a list', '- a\n  $$\n  b\n  $$\n- c\n'],
+        ['paragraph and footnote', 'a[^1]\n[^1]: b\n'],
         ['HTML comments', '<!-- a -->\n<!-- b -->\nc\n'],
         ['list and heading', '- a\n# b\n'],
         ['list and fenced code', '- a\n```\nb\n```\n'],
@@ -90,6 +93,23 @@ describe('blank lines between blocks', () => {
         expect(markdown).toBe(`a\n\n${item}\n`);
     });
 
+    it.each([
+        ['an underline', '---'],
+        ['an underlined heading', 'c\n==='],
+        ['an empty list item', '- '],
+        ['math that touches an underline', '$$\nc\n$$\n---'],
+    ])('keeps a paragraph and math out of a heading made by %s', (_name, below) => {
+        const states = parse(`a\n\n$$\nb\n$$\n${below}\n`);
+        states[1].blankLinesBefore = 0;
+        expect(parse(write(states)).map(state => state.name)).toEqual(states.map(state => state.name));
+    });
+
+    it('keeps a paragraph apart from math with an underline in it', () => {
+        const states = parse('a\n\n$$\nb\n=\nc\n$$\n');
+        states[1].blankLinesBefore = 0;
+        expect(write(states)).toBe('a\n\n$$\nb\n=\nc\n$$\n');
+    });
+
     it('records only spacing that differs from one blank line', () => {
         expect(parse('# a\nb\n\nc\n\n\nd\n')).toEqual([
             { name: 'atx-heading', meta: { level: 1 }, text: '# a' },
@@ -108,6 +128,7 @@ describe('blank lines between blocks', () => {
         ['paragraphs', '# a\n# b\nc\n', 1, '# a\nc\n'],
         ['a paragraph and the paragraph below a heading', 'a\n# b\nc\n', 1, 'a\n\nc\n'],
         ['a list and the paragraph below a heading', '- a\n# b\nc\n', 1, '- a\n\nc\n'],
+        ['a list and math', '- a\n# b\n$$\nc\n$$\n', 1, '- a\n\n$$\nc\n$$\n'],
         ['a paragraph and a list that cannot interrupt it', 'a\n# b\n2. c\n', 1, 'a\n\n2. c\n'],
         ['a paragraph and dashes that would underline it', 'a\n***\n---\n', 1, 'a\n\n---\n'],
         ['raw HTML and the paragraph below a heading', '<div>a</div>\n\n# b\nc\n', 1, '<div>a</div>\n\nc\n'],

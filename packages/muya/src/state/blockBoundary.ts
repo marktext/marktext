@@ -1,6 +1,6 @@
 import type { IHtmlBlockBoundary } from '../utils/marked/htmlBlockBoundary';
 import type { IParagraphBoundary } from '../utils/marked/paragraphBoundary';
-import type { TState } from './types';
+import type { IMathBlockState, TState } from './types';
 import { getHtmlBlockBoundary } from '../utils/marked/htmlBlockBoundary';
 import { getParagraphBoundary } from '../utils/marked/paragraphBoundary';
 import { isAnyListState } from './types';
@@ -11,6 +11,8 @@ export interface IBlockBoundaryContext {
     tightListItem: boolean;
     // Whether `next` is a list that can start directly below paragraph text.
     listInterruptsParagraph?: boolean;
+    // The block below `next`.
+    following?: TState;
 }
 
 // These spellings end their block without consuming the next line.
@@ -22,6 +24,35 @@ const SELF_TERMINATING_BLOCKS = new Set<TState['name']>([
     'math-block',
     'diagram',
 ]);
+
+const SETEXT_UNDERLINE_REG = /^ {0,3}(?:=+|-+)[ \t]*$/m;
+
+// Whether text above could read on through this block to a Setext underline.
+// Blocks that would need a look at the one below them count as if it could.
+function canReachUnderline(state: TState, text: string): boolean {
+    switch (state.name) {
+        case 'atx-heading':
+        case 'block-quote':
+        case 'diagram':
+        case 'table':
+        case 'task-list':
+            return false;
+
+        case 'code-block':
+            return state.meta.type !== 'fenced';
+
+        case 'bullet-list': {
+            const first = state.children[0]?.children[0];
+            return first === undefined || (first.name === 'paragraph' && first.text.trim() === '');
+        }
+
+        case 'paragraph':
+            return SETEXT_UNDERLINE_REG.test(text);
+
+        default:
+            return true;
+    }
+}
 
 // A plain paragraph can lazily continue a quote. Only an interrupting block
 // written outside its `>` prefix reliably ends that quote. Lists and table rows
@@ -100,7 +131,7 @@ export class BlockBoundaryResolver {
         return this._interruptsParagraph(next, context);
     }
 
-    private _interruptsParagraph(next: TState, context: IBlockBoundaryContext, setextPrecedence = true): boolean {
+    private _interruptsParagraph(next: TState, context: IBlockBoundaryContext, afterParagraph = true): boolean {
         switch (next.name) {
             case 'order-list':
             case 'bullet-list':
@@ -118,14 +149,34 @@ export class BlockBoundaryResolver {
             case 'thematic-break':
                 // Directly below paragraph text, contiguous dashes are a
                 // Setext underline instead of the intended thematic break.
-                return !setextPrecedence || !/^ {0,3}-+[ \t]*$/.test(this.textOf(next));
+                return !afterParagraph || !/^ {0,3}-+[ \t]*$/.test(this.textOf(next));
 
             case 'html-block':
                 return this._htmlBoundary(this.textOf(next)).interruptsParagraph;
 
+            // Only paragraph text stops at these; a list or table takes them in.
+            case 'math-block':
+                return afterParagraph && this._mathInterruptsParagraph(next, context);
+
+            case 'footnote':
+                return afterParagraph;
+
             default:
                 return false;
         }
+    }
+
+    private _mathInterruptsParagraph(math: IMathBlockState, context: IBlockBoundaryContext): boolean {
+        if (math.meta.mathStyle !== '')
+            return true;
+        // `$$` does not stop a Setext heading: with an underline further down,
+        // the paragraph and the math would become its text.
+        if (SETEXT_UNDERLINE_REG.test(this.textOf(math)))
+            return false;
+        const { following, tightListItem } = context;
+        if (!following || !(tightListItem || following.blankLinesBefore === 0))
+            return true;
+        return !canReachUnderline(following, 'text' in following ? this.textOf(following) : '');
     }
 
     private _paragraphBoundary(text: string): IParagraphBoundary {
