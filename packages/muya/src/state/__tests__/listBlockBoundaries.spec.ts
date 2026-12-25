@@ -45,6 +45,16 @@ describe('list block boundaries', () => {
     it('keeps a tight list inside a footnote body tight', () => {
         const markdown = '[^a]:\n    - a\n      ```\n      x\n      ```\n    - b\n';
         const before = parse(markdown, true);
+        expect(before).toMatchObject([{
+            name: 'footnote',
+            children: [{
+                name: 'bullet-list',
+                children: [
+                    { children: [{ name: 'paragraph', text: 'a' }, { name: 'code-block', text: 'x' }] },
+                    { children: [{ name: 'paragraph', text: 'b' }] },
+                ],
+            }],
+        }]);
         const output = serialize(before);
         expect(parse(output, true)).toEqual(before);
         expect(serialize(parse(output, true))).toBe(output);
