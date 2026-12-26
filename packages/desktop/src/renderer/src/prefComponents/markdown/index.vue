@@ -132,6 +132,13 @@
           :on-change="(value) => onSelectChange('multilineBlockquote', value)"
           more="https://docs.gitlab.com/user/markdown/#multiline-blockquote"
         />
+        <bool
+          id="setting-latexSuite"
+          :description="preferenceLabel('latexSuite')"
+          :bool="latexSuite"
+          :on-change="(value) => onSelectChange('latexSuite', value)"
+          more="https://github.com/artisticat1/obsidian-latex-suite#readme"
+        />
       </template>
     </compound>
 
@@ -269,6 +276,7 @@ const {
   highlightSyntax,
   inlineDiff,
   multilineBlockquote,
+  latexSuite,
   githubAlerts,
   isHtmlEnabled,
   softNewlineAsSpace,

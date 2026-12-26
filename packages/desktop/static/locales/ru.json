@@ -645,6 +645,7 @@
         "highlightSyntax": "Выделение (==текст==)",
         "inlineDiff": "Встроенный diff ({+ … +})",
         "multilineBlockquote": "Многострочная цитата (>>>)",
+        "latexSuite": "LaTeX Suite",
         "githubAlerts": "Включить оповещения GitHub",
         "frontmatterType": {
           "jsonBrace": "JSON с фигурными скобками",

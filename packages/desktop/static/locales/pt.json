@@ -645,6 +645,7 @@
         "highlightSyntax": "Realce (==texto==)",
         "inlineDiff": "Diff embutido ({+ … +})",
         "multilineBlockquote": "Citação multilinha (>>>)",
+        "latexSuite": "LaTeX Suite",
         "githubAlerts": "Ativar alertas do GitHub",
         "frontmatterType": {
           "jsonBrace": "JSON com Chaves",
