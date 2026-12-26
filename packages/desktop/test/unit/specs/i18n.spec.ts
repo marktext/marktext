@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest'
-import { matchSupportedLanguage } from '../../../src/common/i18n'
+import { getLanguageDirection, isRtlLanguage, matchSupportedLanguage } from '../../../src/common/language'
+import { getLanguageDirection as getLanguageDirectionFromI18n } from '../../../src/common/i18n'
 
 interface MockI18nUtils {
   loadTranslations: Mock
@@ -50,6 +51,29 @@ describe('common/i18n matchSupportedLanguage', () => {
   it('returns null for languages without a supported translation', () => {
     expect(matchSupportedLanguage('sv-SE')).toBeNull()
     expect(matchSupportedLanguage('xx-YY')).toBeNull()
+  })
+})
+
+describe('common/i18n getLanguageDirection', () => {
+  it.each(['ar', 'ar-SA', 'ar_EG', 'he', 'he-IL', 'fa', 'fa-IR', 'ur', 'ur-PK', 'ckb'])(
+    'treats %s as RTL',
+    (locale) => {
+      expect(getLanguageDirection(locale)).toBe('rtl')
+      expect(isRtlLanguage(locale)).toBe(true)
+    }
+  )
+
+  it.each(['en', 'en-US', 'zh-CN', 'fr', 'de-AT', 'tr', 'ru-RU', ''])(
+    'treats %s as LTR',
+    (locale) => {
+      expect(getLanguageDirection(locale)).toBe('ltr')
+      expect(isRtlLanguage(locale)).toBe(false)
+    }
+  )
+
+  it('re-exports the pure direction helpers from common/i18n', () => {
+    expect(getLanguageDirectionFromI18n('ar')).toBe('rtl')
+    expect(getLanguageDirectionFromI18n('en')).toBe('ltr')
   })
 })
 
