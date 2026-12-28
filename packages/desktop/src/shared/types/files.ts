@@ -64,6 +64,8 @@ export interface IFileState {
   pathname: string
   resourceBaseDirectory?: string
   markdown: string
+  // Last acknowledged disk/save content; unknown for recovered drafts.
+  lastSavedMarkdown?: string
   isSaved: boolean
   encoding: FileEncoding
   lineEnding: LineEnding | string

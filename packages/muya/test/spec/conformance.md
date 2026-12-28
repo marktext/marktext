@@ -16,8 +16,8 @@ output independently of export sanitization.
 
 | Suite | Passed | Total | Pass rate |
 | --- | --- | --- | --- |
-| CommonMark 0.31 | 593 | 652 | 91.0% |
-| GFM 0.29-gfm | 600 | 672 | 89.3% |
+| CommonMark 0.31 | 594 | 652 | 91.1% |
+| GFM 0.29-gfm | 601 | 672 | 89.4% |
 
 ## CommonMark 0.31 — pass rate by section
 
@@ -40,7 +40,7 @@ output independently of export sanitization.
 | Link reference definitions | 26 | 27 | 96.3% |
 | Links | 87 | 90 | 96.7% |
 | List items | 42 | 48 | 87.5% |
-| Lists | 20 | 26 | 76.9% |
+| Lists | 21 | 26 | 80.8% |
 | Paragraphs | 4 | 8 | 50.0% |
 | Precedence | 1 | 1 | 100.0% |
 | Raw HTML | 18 | 20 | 90.0% |
@@ -52,9 +52,9 @@ output independently of export sanitization.
 
 ### Failing examples (CommonMark 0.31)
 
-59 examples currently fail, as locked in `expected-failures.json`:
+58 examples currently fail, as locked in `expected-failures.json`:
 
-> 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 25, 28, 30, 32, 33, 34, 40, 49, 70, 82, 87, 93, 113, 148, 155, 174, 197, 222, 223, 224, 226, 241, 252, 255, 275, 276, 280, 294, 296, 307, 318, 319, 320, 321, 323, 503, 552, 556, 587, 602, 608, 611, 612, 620, 622, 645, 649, 650
+> 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 25, 28, 30, 32, 33, 34, 40, 49, 70, 82, 87, 93, 113, 148, 155, 174, 197, 222, 223, 224, 226, 241, 252, 255, 275, 276, 280, 294, 296, 307, 319, 320, 321, 323, 503, 552, 556, 587, 602, 608, 611, 612, 620, 622, 645, 649, 650
 
 ## GFM 0.29-gfm — pass rate by section
 
@@ -79,7 +79,7 @@ output independently of export sanitization.
 | Link reference definitions | 27 | 28 | 96.4% |
 | Links | 84 | 87 | 96.6% |
 | List items | 42 | 48 | 87.5% |
-| Lists | 20 | 26 | 76.9% |
+| Lists | 21 | 26 | 80.8% |
 | Paragraphs | 4 | 8 | 50.0% |
 | Precedence | 1 | 1 | 100.0% |
 | Raw HTML | 18 | 20 | 90.0% |
@@ -94,6 +94,6 @@ output independently of export sanitization.
 
 ### Failing examples (GFM 0.29-gfm)
 
-72 examples currently fail, as locked in `expected-failures.json`:
+71 examples currently fail, as locked in `expected-failures.json`:
 
-> 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 19, 40, 52, 57, 63, 83, 118, 125, 143, 166, 192, 193, 194, 196, 219, 230, 233, 253, 254, 258, 272, 274, 280, 287, 298, 299, 300, 301, 303, 308, 321, 324, 326, 328, 329, 330, 336, 398, 426, 434, 435, 436, 473, 474, 475, 477, 511, 560, 564, 595, 610, 616, 619, 620, 626, 630, 639, 641, 652, 665, 669, 670
+> 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 19, 40, 52, 57, 63, 83, 118, 125, 143, 166, 192, 193, 194, 196, 219, 230, 233, 253, 254, 258, 272, 274, 280, 287, 299, 300, 301, 303, 308, 321, 324, 326, 328, 329, 330, 336, 398, 426, 434, 435, 436, 473, 474, 475, 477, 511, 560, 564, 595, 610, 616, 619, 620, 626, 630, 639, 641, 652, 665, 669, 670

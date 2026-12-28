@@ -1,4 +1,5 @@
 import type { IHighlight } from '../../inline/model/types';
+import type { IReadingSpan } from '../../inline/readingText';
 import type { Muya } from '../../muya';
 import type { IContentCursor, INodeOffset, IRenderCursor } from '../../selection/types';
 import type { Nullable } from '../../types';
@@ -369,6 +370,12 @@ class Content extends TreeNode {
         return this.muya.editor.selection;
     }
 
+    renderedSpans?: IReadingSpan[];
+
+    getReadingSpans(): IReadingSpan[] {
+        return this.renderedSpans ?? [];
+    }
+
     protected get inlineEngine() {
         return this.muya.editor.inlineEngine;
     }
@@ -440,7 +447,10 @@ class Content extends TreeNode {
         if (!isMouseEvent(event))
             return;
 
+        const hadFocus = this.muya.hasFocus();
         requestAnimationFrame(() => {
+            if (hadFocus && !this.muya.hasFocus())
+                return;
             if (event.shiftKey && this.selection.anchorBlock !== this)
                 return;
 

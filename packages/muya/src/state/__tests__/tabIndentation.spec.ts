@@ -19,6 +19,7 @@ describe('tab list serialization', () => {
         ['10. a\n\n\t\tpass\n', 'pass'],
         ['100. a\n\n\t\t\tpass\n', '   pass'],
         ['-\t```python\n\t\tpass\n\t```\n', '\tpass'],
+        ['- a\n\t~~~python\n\t\tpass\n\n\t~~~\n', '\tpass\n'],
         ['- a\n\t~~~python\n\t\tpass\n\t~~~\n', '\tpass'],
         ['- a\n\t```\n\t\tpass\n', '\tpass'],
         ['- a\n\t- b\n\t  ```python\n\t  \tpass\n\t  ```\n', '\tpass'],

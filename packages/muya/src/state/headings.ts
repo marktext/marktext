@@ -1,10 +1,9 @@
-import { Lexer } from 'marked';
 import { beginRules } from '../inline/parser/rules';
 
 /** The inline Markdown body, without ATX markers or their surrounding whitespace. */
 export function atxHeadingBody(text: string): string {
-    const token = Lexer.lex(text, { gfm: true })[0];
-    return token?.type === 'heading' ? token.text : text;
+    const { start, end } = atxHeadingBodyRange(text);
+    return text.slice(start, end);
 }
 
 export function atxHeadingPrefixLength(text: string): number {
@@ -13,7 +12,21 @@ export function atxHeadingPrefixLength(text: string): number {
 
 export function atxHeadingBodyRange(text: string) {
     const start = atxHeadingPrefixLength(text);
-    return { start, end: start + atxHeadingBody(text).length };
+    if (!start)
+        return { start, end: text.length };
+
+    const skipPadding = (offset: number) => {
+        while (offset > start && (text[offset - 1] === ' ' || text[offset - 1] === '\t'))
+            offset--;
+        return offset;
+    };
+    let end = skipPadding(text.length);
+    let hashes = end;
+    while (hashes > start && text[hashes - 1] === '#')
+        hashes--;
+    if (hashes < end && (text[hashes - 1] === ' ' || text[hashes - 1] === '\t'))
+        end = skipPadding(hashes);
+    return { start, end };
 }
 
 // Structural splits keep trailing heading syntax out of the new paragraph.

@@ -4,6 +4,7 @@ import type { IRenderBlock, ISyntaxRenderOptions } from './types';
 import katex from 'katex';
 import { CLASS_NAMES } from '../../config';
 import { htmlToVNode } from '../../utils/snabbdom';
+import { renderedObject } from '../readingText';
 import { delimitedParts } from './delimitedParts';
 import 'katex/dist/contrib/mhchem.mjs';
 
@@ -99,30 +100,31 @@ export default function inlineMath(this: Renderer, {
         }
     }
 
+    const preview = h(mathSelector, [
+        h(
+            `span.${CLASS_NAMES.MU_INLINE_RULE}.${CLASS_NAMES.MU_MATH_TEXT}`,
+            {
+                attrs: { spellcheck: 'false' },
+            },
+            content,
+        ),
+        h(
+            previewSelector,
+            {
+                attrs: errorTitle
+                    ? { contenteditable: 'false', title: errorTitle }
+                    : { contenteditable: 'false' },
+                dataset: {
+                    start: String(start + marker.length),
+                    end: String(end - marker.length),
+                },
+            },
+            mathVnode,
+        ),
+    ]);
     return [
         h(markerSelector, startMarker),
-        h(mathSelector, [
-            h(
-                `span.${CLASS_NAMES.MU_INLINE_RULE}.${CLASS_NAMES.MU_MATH_TEXT}`,
-                {
-                    attrs: { spellcheck: 'false' },
-                },
-                content,
-            ),
-            h(
-                previewSelector,
-                {
-                    attrs: errorTitle
-                        ? { contenteditable: 'false', title: errorTitle }
-                        : { contenteditable: 'false' },
-                    dataset: {
-                        start: String(start + marker.length),
-                        end: String(end - marker.length),
-                    },
-                },
-                mathVnode,
-            ),
-        ]),
+        renderedObject(this.reading, preview, token.range),
         h(markerSelector, endMarker),
     ];
 }

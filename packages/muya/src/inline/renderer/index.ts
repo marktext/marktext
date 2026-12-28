@@ -1,12 +1,15 @@
 import type { VNode } from 'snabbdom';
 import type { Token } from '../model/types';
+import type { IReadingSpan } from '../readingText';
 import type { ImageMounts } from '../resources/imageMounts';
 import type { IContainerRenderOptions, IInlineCursor, IInlineEnvironment, IRenderBlock } from './types';
 import { CLASS_NAMES } from '../../config';
 import { conflict } from '../../utils';
 import { h } from '../../utils/snabbdom';
 import { vnodeToHTML } from '../../utils/vnodeToHTML';
+import { intersectingHighlights } from '../model/ranges';
 import { tokenEvents } from '../model/traversal';
+import { collectReadingSpans } from '../readingText';
 import { ImageResources } from '../resources/images';
 import autoLink from './autoLink';
 import autoLinkExtension from './autoLinkExtension';
@@ -25,7 +28,7 @@ import hr from './hr';
 import htmlEscape from './htmlEscape';
 import htmlRuby from './htmlRuby';
 import htmlTag, { isLiteralHtml } from './htmlTag';
-import image from './image';
+import image, { markdownImage } from './image';
 import inlineCode from './inlineCode';
 import inlineDiff from './inlineDiff';
 import inlineMath from './inlineMath';
@@ -44,6 +47,8 @@ import tailHeader from './tailHeader';
 import text from './text';
 
 class Renderer {
+    reading = false;
+
     backlashInToken = backlashInToken;
     highlight = highlight;
     lineBreakHighlights = lineBreakHighlights;
@@ -84,17 +89,15 @@ class Renderer {
     getClassName(
         outerClass: string | undefined,
         block: IRenderBlock,
-        token: Pick<Token, 'range'>,
+        token: Pick<Token, 'range' | 'highlights'>,
         cursor: IInlineCursor,
     ) {
         if (this.environment.readOnly)
             return CLASS_NAMES.MU_HIDE;
-        return (
-            outerClass
-            || (this._checkConflicted(block, token, cursor)
-                ? CLASS_NAMES.MU_GRAY
-                : CLASS_NAMES.MU_HIDE)
-        );
+        // Search highlights are drawn in the source text, so a match inside hidden syntax shows that syntax.
+        const revealed = this._checkConflicted(block, token, cursor)
+            || intersectingHighlights(token.range, token.highlights ?? []).length > 0;
+        return outerClass || (revealed ? CLASS_NAMES.MU_GRAY : CLASS_NAMES.MU_HIDE);
     }
 
     getHighlightClassName(active: boolean) {
@@ -131,7 +134,7 @@ class Renderer {
             case 'auto_link_extension':
                 return autoLinkExtension.call(this, { ...opts, token });
             case 'image':
-                return image.call(this, { ...opts, token });
+                return markdownImage.call(this, { ...opts, token });
             case 'emoji':
                 return emoji.call(this, { ...opts, token });
             case 'inline_code':
@@ -180,10 +183,11 @@ class Renderer {
         this.loadMathMap.clear();
     }
 
-    output(tokens: Token[], block: IRenderBlock, cursor: IInlineCursor) {
+    output(tokens: Token[], block: IRenderBlock, cursor: IInlineCursor, readingSpans?: IReadingSpan[]) {
         const snapshot = this.environment;
         const environment = { ...snapshot, root: block.domNode || snapshot.root };
         const session = new Renderer(() => environment, this.mounts, this.images);
+        session.reading = readingSpans !== undefined;
         session.loadMathMap = this.loadMathMap;
         const rendered = new Map<Token, (VNode | string)[]>();
         const childNodes = (children: readonly Token[]) => {
@@ -200,7 +204,10 @@ class Renderer {
                 continue;
             rendered.set(token, session.renderToken({ h, cursor, block, token, childNodes }));
         }
-        const rawHtml = vnodeToHTML(h('span', childNodes(tokens)));
+        const root = h('span', childNodes(tokens));
+        if (readingSpans)
+            collectReadingSpans(root, readingSpans);
+        const rawHtml = vnodeToHTML(root);
         return rawHtml.slice(6, -7);
     }
 }

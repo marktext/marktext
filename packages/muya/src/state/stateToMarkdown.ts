@@ -541,7 +541,7 @@ export default class ExportMarkdown {
 
         for (const rowState of state.children) {
             tableData.push(
-                rowState.children.map(cell => escapeText(cell.text.trim())),
+                rowState.children.map(cell => escapeText(cell.text.replace(/^[ \t]+|(?<![ \t])[ \t]+$/g, ''))),
             );
         }
 

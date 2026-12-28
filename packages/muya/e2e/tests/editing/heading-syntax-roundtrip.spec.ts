@@ -71,6 +71,16 @@ test('Enter inside an ATX body keeps the closing marker on the heading', async (
     await expect.poll(() => getMarkdown(page)).toBe('  ##   title rest  ####  \n');
 });
 
+test('Enter splits a heading with a leading NBSP at the source cursor', async ({ page }) => {
+    const source = '## \u00A0abc ##\n';
+    await loadMarkdown(page, source);
+    await seat(page, 5);
+    await page.keyboard.press('Enter');
+    await expect.poll(() => getMarkdown(page)).toBe('## \u00A0a ##\n\nbc\n');
+    await page.evaluate(() => window.muya!.undo());
+    await expect.poll(() => getMarkdown(page)).toBe(source);
+});
+
 for (const pasted of ['one\n\ntwo', '# one\n\ntwo', '- one\n\ntwo']) {
     test(`structural paste ${JSON.stringify(pasted)} keeps closing hashes on the heading`, async ({
         page,
@@ -139,11 +149,15 @@ test('an empty closed ATX heading stays empty in rendering and outline', async (
     await expect(page.locator(editor.paragraph)).toBeVisible();
 });
 
-test('NBSP accepted by marked imports without a second parser rejecting it', async ({ page }) => {
-    await loadMarkdown(page, '#\u00a0title\n');
-    await expect(page.locator(editor.atxHeading)).toBeVisible();
-    expect(await getMarkdown(page)).toBe('#\u00a0title\n');
-    expect(await page.evaluate(() => window.muya!.getTOC()[0].content)).toBe('title');
+test('a hash followed by NBSP stays literal when imported and edited', async ({ page }) => {
+    const text = '#\u00A0title';
+    await loadMarkdown(page, `${text}\n`);
+    await expect(page.locator(editor.paragraph)).toHaveText(text);
+    await seat(page, text.length);
+    await page.keyboard.type('!');
+    await expect.poll(() => getMarkdown(page)).toBe(`${text}!\n`);
+    await expect(page.locator(editor.paragraph)).toHaveText(`${text}!`);
+    expect(await page.evaluate(() => window.muya!.getTOC())).toEqual([]);
 });
 
 for (const source of ['# title ###\n', '  ##   title  ###  \n']) {

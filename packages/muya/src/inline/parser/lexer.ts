@@ -118,7 +118,7 @@ function matchTailHeader(state: ILexState): RegExpExecArray | null {
     // For an empty ATX body, the opening token already consumed the separator.
     const afterOpening = state.tokens.length === 1 && !state.pending;
     const tailTo = state.inlineRules.tail_header.exec(state.src)
-        ?? (afterOpening ? /^(#+)(\s*)$/.exec(state.src) : null);
+        ?? (afterOpening ? /^(#+)([ \t]*)$/.exec(state.src) : null);
     return tailTo;
 }
 

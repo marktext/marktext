@@ -1,3 +1,30 @@
+## 0.24.0
+
+### Features
+
+- Open multiple folders in one window, search across them, and drag files and folders within each sidebar root (#5835, #5836, #5837, #5838, #5945).
+- Restore windows, workspaces, document views, and unsaved edits with configurable startup behavior (#5916, #5917, #5918, #5920, #5922).
+- Search preferences and shortcuts together, identify conflicting shortcuts, preview light and dark themes, and choose font fallbacks (#5927–#5935, #5944).
+- Find recent files in Quick Open, reorder opened files, and collapse or expand the outline (#5864, #5940, #5867).
+- Drag selected text, indent selected lines, copy blocks as Markdown, HTML, or rich text, and optionally use Pandoc-style ordered-list markers (#5947, #5905, #5958, #5754).
+- Find text in Reading Mode and reveal matching Markdown syntax in editing mode (#6119, #6123).
+- Choose Mermaid themes and configure native smooth scrolling (#5862, #6036).
+- Added Italian and Polish localization and expanded translations across existing languages (#5538, #6059, #6111, #6120).
+
+### Fixes
+
+- Preserve later edits when a file watcher repeats an earlier auto-save, and prevent lossy saves when a legacy encoding cannot represent the document (#5902, #5904).
+- Improved Markdown round trips for links, images, escapes, emphasis, and heading styles. Added CJK emphasis compatibility for editing and HTML export (#5878, #5973, #5986, #5993, #6017, #6020, #6021).
+- Isolate Mermaid diagrams during rendering and export, and correct table-of-contents anchors and PDF footer spacing (#6001, #6009, #5942, #5990).
+- Keep heading folds across tab switches and preserve spaces typed after search matches (#6060, #6029).
+- Reduce work when editing large documents, scrolling past headings, and listing files in the sidebar (#4942, #5856, #6061, #6078).
+- Preserve literal dollar-sign patterns in document names when generating image folder paths (#6094).
+- Restore Windows redo and macOS window cycling, and use native macOS controls in Preferences (#5858, #5855, #6063).
+
+### Runtime and packaging
+
+- Upgraded the desktop runtime to Electron 45 and added persistent editor logs for troubleshooting (#5908, #5909, #5868).
+
 ## 0.23.0
 
 ### Features
