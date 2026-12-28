@@ -29,28 +29,30 @@ afterAll(() => fs.rmSync(dir, { recursive: true, force: true }))
 it('only opens existing Windows Markdown drive targets inside the editor', async() => {
   const click = handlers.get('mt::format-link-click')
   if (!click) throw new Error('Missing format-link-click handler')
-  const file = path.join(dir, '中文 notes.md')
-  fs.writeFileSync(file, '')
-  const markdownPath = encodeURI(file.replaceAll('\\', '/')) + '#section'
-  await click({}, { data: { markdownPath }, readOnly: true })
-  if (process.platform === 'win32') {
-    expect(ipcMain.emit).toHaveBeenCalledWith('app-open-file-by-id', 1, file, {
-      anchor: 'section',
-      readOnly: true
-    })
-  } else {
-    expect(ipcMain.emit).not.toHaveBeenCalled()
-  }
+  for (const [name, anchor] of [['中文 notes.md', 'section'], ['a.markdown', ''], ['C#.md', '']]) {
+    const file = path.join(dir, name)
+    fs.writeFileSync(file, '')
+    const markdownPath = encodeURI(file.replaceAll('\\', '/')) + (anchor ? '#' + anchor : '')
+    await click({}, { data: { markdownPath }, readOnly: true })
+    if (process.platform === 'win32') {
+      expect(ipcMain.emit).toHaveBeenCalledWith('app-open-file-by-id', 1, file, {
+        anchor,
+        readOnly: true
+      })
+    } else {
+      expect(ipcMain.emit).not.toHaveBeenCalled()
+    }
 
-  expect(shell.openExternal).not.toHaveBeenCalled()
-  expect(shell.openPath).not.toHaveBeenCalled()
-  vi.clearAllMocks()
+    expect(shell.openExternal).not.toHaveBeenCalled()
+    expect(shell.openPath).not.toHaveBeenCalled()
+    vi.clearAllMocks()
+  }
   const other = path.join(dir, 'other.bin')
   fs.writeFileSync(other, '')
   for (const target of [
     'D:relative.md',
     'x://example.org/doc.md',
-    markdownPath.replace('notes.md', 'missing.md'),
+    path.join(dir, 'missing.md').replaceAll('\\', '/'),
     other.replaceAll('\\', '/')
   ]) {
     await click({}, { data: { markdownPath: target } })

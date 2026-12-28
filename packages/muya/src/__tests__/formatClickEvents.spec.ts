@@ -90,7 +90,13 @@ describe('format-click on links', () => {
         expect(handler.mock.calls[0][0].formatType).toBe('link');
     });
 
-    it.each(['D:/docs/target.md', 'e:/中文/my%20notes.md#标题', '<D:/my notes.md>'])('keeps %s out of href but sends the Windows Markdown path on Ctrl-click', (destination) => {
+    it.each([
+        'D:/docs/target.md',
+        'D:/docs/a.markdown',
+        'D:/docs/C#.md',
+        'e:/中文/my%20notes.md#标题',
+        '<D:/my notes.md>',
+    ])('keeps %s out of href but sends the Windows drive path on Ctrl-click', (destination) => {
         platform.windows = true;
         const muya = bootMuya(`[target](${destination})`);
         const link = muya.domNode.querySelector<HTMLElement>(`span.${CLASS_NAMES.MU_LINK}`)!;
@@ -112,7 +118,7 @@ describe('format-click on links', () => {
         [true, 'D:target.md'],
         [true, 'x://host/target.md'],
         [true, 'javascript:target.md'],
-        [true, 'D:/docs/app.exe'],
+        [true, 'file:///D:/docs/target.md'],
     ] as const)('does not dispatch %s (Windows) %s', (windows, destination) => {
         platform.windows = windows;
         const muya = bootMuya(`[target](${destination})`);

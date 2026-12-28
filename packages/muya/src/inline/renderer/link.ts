@@ -104,8 +104,8 @@ export default function link(
                         props: hyperlinkProps(token.href + encodeURI(token.backlash.second), token.title),
                         dataset: {
                             ...sourceDataset(token),
-                            // A drive letter looks like a URI scheme. Keep the local target off href (#6216).
-                            ...(isWin && /^[a-z]:\/(?![\\/])[^#]+\.md(?:#.*)?$/i.test(token.href)
+                            // Keep drive paths off href. Only the desktop can resolve literal # names and check the file type.
+                            ...(isWin && /^[a-z]:\/[^\\/]/i.test(token.href)
                                 ? { drive: token.href }
                                 : {}),
                         },
