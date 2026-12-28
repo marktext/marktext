@@ -1,7 +1,7 @@
 import type { LinkToken } from '../model/types';
 import type Renderer from './index';
 import type { IContainerRenderOptions } from './types';
-import { CLASS_NAMES } from '../../config';
+import { CLASS_NAMES, isWin } from '../../config';
 import { isLengthEven } from '../../utils';
 import { hyperlinkProps, sourceDataset } from './linkData';
 
@@ -102,7 +102,13 @@ export default function link(
                     `span.${CLASS_NAMES.MU_INLINE_RULE}.${CLASS_NAMES.MU_LINK}`,
                     {
                         props: hyperlinkProps(token.href + encodeURI(token.backlash.second), token.title),
-                        dataset: sourceDataset(token),
+                        dataset: {
+                            ...sourceDataset(token),
+                            // A drive letter looks like a URI scheme. Keep the local target off href (#6216).
+                            ...(isWin && /^[a-z]:\/(?![\\/])[^#]+\.md(?:#.*)?$/i.test(token.href)
+                                ? { drive: token.href }
+                                : {}),
+                        },
                     },
                     [
                         ...childNodes(token.children),

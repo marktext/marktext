@@ -4,6 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLASS_NAMES } from '../config';
 import { Muya } from '../muya';
 
+const platform = vi.hoisted(() => ({ windows: false }));
+vi.mock('../config', async importOriginal => ({
+    ...await importOriginal<typeof import('../config')>(),
+    get isWin() { return platform.windows; },
+}));
+
 // Coverage for the desktop-migration interaction events ported from legacy
 // `packages/muyajs` (`clickCtrl.js` link path + `clickEvent.js` image path):
 //
@@ -28,6 +34,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    platform.windows = false;
     while (bootedHosts.length) {
         const host = bootedHosts.pop()!;
         host.remove();
@@ -81,6 +88,39 @@ describe('format-click on links', () => {
 
         expect(handler).toHaveBeenCalledTimes(1);
         expect(handler.mock.calls[0][0].formatType).toBe('link');
+    });
+
+    it.each(['D:/docs/target.md', 'e:/中文/my%20notes.md#标题', '<D:/my notes.md>'])('keeps %s out of href but sends the Windows Markdown path on Ctrl-click', (destination) => {
+        platform.windows = true;
+        const muya = bootMuya(`[target](${destination})`);
+        const link = muya.domNode.querySelector<HTMLElement>(`span.${CLASS_NAMES.MU_LINK}`)!;
+        const handler = vi.fn();
+        muya.on('format-click', handler);
+
+        dispatchClick(link);
+        expect(handler).not.toHaveBeenCalled();
+        dispatchClick(link, { ctrlKey: true });
+        expect(handler).toHaveBeenCalledTimes(1);
+        expect(handler.mock.calls[0][0].data).toMatchObject({
+            href: null,
+            markdownPath: destination.replace(/^<(.+)>$/, '$1'),
+        });
+    });
+
+    it.each([
+        [false, 'D:/docs/target.md'],
+        [true, 'D:target.md'],
+        [true, 'x://host/target.md'],
+        [true, 'javascript:target.md'],
+        [true, 'D:/docs/app.exe'],
+    ] as const)('does not dispatch %s (Windows) %s', (windows, destination) => {
+        platform.windows = windows;
+        const muya = bootMuya(`[target](${destination})`);
+        const link = muya.domNode.querySelector<HTMLElement>(`span.${CLASS_NAMES.MU_LINK}`)!;
+        const handler = vi.fn();
+        muya.on('format-click', handler);
+        dispatchClick(link, { ctrlKey: true });
+        expect(handler).not.toHaveBeenCalled();
     });
 
     it('does NOT emit format-click on a plain (no-modifier) link click', () => {
