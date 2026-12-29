@@ -43,6 +43,19 @@ it('repaints on keyup after native synchronization and then advances the applied
     expect(block.checkNeedRender()).toBe(false);
 });
 
+it('keeps the native caret intact on IME keyups after a heading marker', () => {
+    const muya = bootMuya('# \n');
+    const block = muya.editor.scrollPage!.firstContentInDescendant()! as Format;
+    block.setCursor(2, 2, true);
+    const reset = vi.spyOn(document.getSelection()!, 'removeAllRanges');
+
+    for (const key of 'nihao')
+        block.domNode!.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
+
+    expect(reset).not.toHaveBeenCalled();
+    expect(block.getCursor()?.anchor.offset).toBe(2);
+});
+
 it('does not repaint a plain-text caret movement', () => {
     const muya = bootMuya('hello world\n');
     const block = muya.editor.scrollPage!.firstContentInDescendant()! as Format;

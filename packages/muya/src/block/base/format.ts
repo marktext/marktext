@@ -604,19 +604,17 @@ class Format extends Content {
             return;
 
         const { anchor, focus } = currentCursor;
-        const cursor = {
-            anchor,
-            focus,
-            block: this,
-        };
-        const needUpdate = this.checkNeedRender(cursor)
-            || (this.selection.anchorBlock === this && this.checkNeedRender());
-
+        // Sogou can emit only keyup while composing on Windows. Restoring an
+        // unchanged selection interrupts the pending candidate (#6190).
         if (
-            anchor.offset !== oldAnchor?.offset
+            this.selection.anchorBlock !== this
+            || this.selection.focusBlock !== this
+            || anchor.offset !== oldAnchor?.offset
             || focus.offset !== oldFocus?.offset
-            || needUpdate
         ) {
+            const cursor = { anchor, focus, block: this };
+            const needUpdate = this.checkNeedRender(cursor)
+                || (this.selection.anchorBlock === this && this.checkNeedRender());
             if (needUpdate)
                 this.update(cursor);
 
