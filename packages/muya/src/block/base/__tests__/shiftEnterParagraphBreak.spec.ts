@@ -200,6 +200,17 @@ describe('shift+Enter that would leave an empty line breaks the paragraph', () =
 });
 
 describe('shift+Enter that leaves no empty line still inserts a soft break', () => {
+    it('collapses a backward selection after a soft break in a setext heading', async () => {
+        const muya = bootMuya('one two three\n===\n');
+        const content = contentByText(muya, 'one two three');
+        placeCaret(muya, content, 8, 3);
+
+        await pressShiftEnter(muya);
+
+        expect(content.text).toBe('one\nthree');
+        expect(content.getCursor()).toMatchObject({ isCollapsed: true, start: { offset: 4 } });
+    });
+
     it('inserts a line between two lines when the caret is before a soft break', async () => {
         const muya = bootMuya('abc\ndef\n');
         placeCaret(muya, contentByText(muya, 'abc\ndef'), 3);
