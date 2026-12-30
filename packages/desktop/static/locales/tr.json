@@ -645,6 +645,7 @@
         "highlightSyntax": "Vurgu (==metin==)",
         "inlineDiff": "Satır içi fark ({+ … +})",
         "multilineBlockquote": "Çok satırlı alıntı (>>>)",
+        "latexSuite": "LaTeX Suite",
         "githubAlerts": "GitHub uyarılarını etkinleştir",
         "frontmatterType": {
           "jsonBrace": "Süslü Parantezli JSON",

@@ -85,6 +85,7 @@ export interface PreferencesState {
   highlightSyntax: boolean
   inlineDiff: boolean
   multilineBlockquote: boolean
+  latexSuite: boolean
   githubAlerts: boolean
   isHtmlEnabled: boolean
   softNewlineAsSpace: boolean
@@ -211,6 +212,7 @@ export const usePreferencesStore = defineStore('preferences', {
     highlightSyntax: false,
     inlineDiff: false,
     multilineBlockquote: false,
+    latexSuite: false,
     githubAlerts: false,
     isHtmlEnabled: true,
     softNewlineAsSpace: false,

@@ -108,6 +108,8 @@ export default antfu(
         // rules around indent / line length don't apply to data files.
         ignores: [
             'test/spec/fixtures/**',
+            // Generated from the upstream LaTeX Suite files
+            'src/latexSuite/generated.ts',
             'test/spec/expected-failures.json',
             'test/spec/conformance.md',
             'examples/**',

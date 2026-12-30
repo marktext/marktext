@@ -119,6 +119,7 @@ export interface UserPreferences extends RecoveryPreferences {
   inlineDiff: boolean
   githubAlerts: boolean
   multilineBlockquote: boolean
+  latexSuite: boolean
   isHtmlEnabled: boolean
   softNewlineAsSpace: boolean
   sequenceTheme: 'hand' | 'simple'
