@@ -1,6 +1,7 @@
 // Copy from https://github.com/utatti/simple-pandoc/blob/master/index.js
 import { spawn } from 'child_process'
 import path from 'path'
+import { StringDecoder } from 'string_decoder'
 import { isExecutableFile } from 'common/filesystem'
 import { resolveCommand } from './resolveCommand'
 import type { PandocCommandInfo } from '@shared/types/pandoc'
@@ -299,11 +300,13 @@ const pandoc = (async(from: string, to: string, ...args: string[]): Promise<stri
   return new Promise((resolve, reject) => {
     const proc = spawn(command, option)
     proc.on('error', reject)
+    // A chunk can end in the middle of a character, so the decoder keeps its first bytes.
+    const decoder = new StringDecoder('utf8')
     let data = ''
     proc.stdout.on('data', (chunk: Buffer | string) => {
-      data += chunk.toString()
+      data += decoder.write(chunk)
     })
-    proc.stdout.on('end', () => resolve(data))
+    proc.stdout.on('end', () => resolve(data + decoder.end()))
     proc.stdout.on('error', reject)
     proc.stdin.end()
   })
@@ -414,9 +417,10 @@ export const listLinkedMedia = async(input: string, reader: string): Promise<str
   const command = await getCommand()
   return new Promise((resolve) => {
     const proc = spawn(command, ['-f', reader, '-t', 'json'])
+    const decoder = new StringDecoder('utf8')
     let ast = ''
     proc.stdout.on('data', (chunk: Buffer | string) => {
-      ast += chunk.toString()
+      ast += decoder.write(chunk)
     })
     proc.stdin.on('error', () => {})
     // A document pandoc cannot parse has nothing to mirror; the conversion says why.

@@ -76,6 +76,14 @@ const startProcess = () => {
   return proc
 }
 
+/** Emits `text` as two chunks, cut after the first byte of `character`. */
+const emitSplitAt = (stream: EventEmitter, text: string, character: string): void => {
+  const bytes = Buffer.from(text)
+  const cut = bytes.indexOf(character) + 1
+  stream.emit('data', bytes.subarray(0, cut))
+  stream.emit('data', bytes.subarray(cut))
+}
+
 /** The spawn stub plus the pending conversion, stderr emitted before the exit included. */
 const runToFile = async(
   to: string,
@@ -466,5 +474,26 @@ describe('pandoc export', () => {
     await expect(pending).resolves.toEqual(['pics/a.png'])
     expect(spawnMock).toHaveBeenCalledWith(expect.any(String), ['-f', 'gfm', '-t', 'json'])
     expect(proc.stdin.end).toHaveBeenCalledWith('# Title')
+  })
+
+  it('keeps a character of an image path that is split between two chunks', async() => {
+    const proc = startProcess()
+    const pending = listLinkedMedia('x', 'gfm')
+    await proc.spawned()
+    const ast = JSON.stringify([{ t: 'Image', c: [[], [], ['pics/图片.png', '']] }])
+    emitSplitAt(proc.stdout, ast, '图')
+    proc.emit('close', 0)
+
+    await expect(pending).resolves.toEqual(['pics/图片.png'])
+  })
+
+  it('keeps a character of an imported document that is split between two chunks', async() => {
+    const proc = startProcess()
+    const pending = pandoc('in.docx', 'markdown')
+    await proc.spawned()
+    emitSplitAt(proc.stdout, '# Relatório 日本語\n', '日')
+    proc.stdout.emit('end')
+
+    await expect(pending).resolves.toBe('# Relatório 日本語\n')
   })
 })
