@@ -91,14 +91,40 @@ function alignToGraphemeClusters(text: string, matches: IStringMatch[], expand: 
     return aligned;
 }
 
+// `\b` only knows ASCII letters: it never matches around a Cyrillic word, and it
+// ends a word before the "í" of "día". Latin and other scripts are checked
+// separately because a Latin word in Chinese or Korean text ("使用Git管理") often
+// has no other edge than the change of script. For the same reason a digit
+// belongs to a Cyrillic or Greek word ("слово1") but not to one in a script that
+// writes numbers without a space ("第3章", "2027년").
+const DIGIT = '\\p{Nd}_';
+const NOT_LATIN = '(?!\\p{Script=Latin})';
+const UNSPACED = ['Han', 'Hiragana', 'Katakana', 'Hangul', 'Thai', 'Lao', 'Khmer', 'Myanmar']
+    .map(script => `\\p{Script_Extensions=${script}}`)
+    .join('');
+const MARKS = '[\\p{M}\\p{Join_Control}]*';
+const INSIDE_WORD = [
+    `[\\p{Script=Latin}${DIGIT}]`,
+    `${NOT_LATIN}[\\p{L}_]`,
+    `${NOT_LATIN}(?![${UNSPACED}])[\\p{L}${DIGIT}]`,
+]
+    .map(char => `(?=${MARKS}${char})(?<=${char}${MARKS})`)
+    .join('|');
+
+function wholeWordSource(source: string, isUnicode: boolean) {
+    // `\p{…}` needs the Unicode flag.
+    const edge = isUnicode ? `(?!${INSIDE_WORD})` : '\\b';
+    return `${edge}(?:${source})${edge}`;
+}
+
 // User patterns get the Unicode flag so `.` and character classes match an
 // emoji whole. Patterns that are only valid without it (e.g. `\-`) fall back to
 // the plain flags.
-function createSearchRegExp(source: string, flags: string, isRegexp: boolean): RegExp | null {
-    const candidates = isRegexp ? [`${flags}u`, flags] : [flags];
+function createSearchRegExp(source: string, flags: string, { isRegexp, isWholeWord }: ISearchOption): RegExp | null {
+    const candidates = isRegexp || isWholeWord ? [`${flags}u`, flags] : [flags];
     for (const candidate of candidates) {
         try {
-            return new RegExp(source, candidate);
+            return new RegExp(isWholeWord ? wholeWordSource(source, candidate.includes('u')) : source, candidate);
         }
         catch {
         }
@@ -108,7 +134,7 @@ function createSearchRegExp(source: string, flags: string, isRegexp: boolean): R
 }
 
 export function matchString(text: string, value: string, options: ISearchOption): IStringMatch[] {
-    const { isCaseSensitive, isWholeWord, isRegexp } = options;
+    const { isCaseSensitive, isRegexp } = options;
 
     const SPECIAL_CHAR_REG = /[[\]\\^$.|?*+(){}/]/g;
 
@@ -124,10 +150,7 @@ export function matchString(text: string, value: string, options: ISearchOption)
         });
     }
 
-    if (isWholeWord)
-        regStr = `\\b${regStr}\\b`;
-
-    const regexp = createSearchRegExp(regStr, flag, !!isRegexp);
+    const regexp = createSearchRegExp(regStr, flag, options);
 
     return regexp ? alignToGraphemeClusters(text, execAll(regexp, text), !!isRegexp) : [];
 }

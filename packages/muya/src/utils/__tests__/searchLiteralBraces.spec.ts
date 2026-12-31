@@ -26,6 +26,6 @@ describe('matchString — literal query with braces', () => {
 
     it('does not match `aa` for the query `a{2}` as a whole word', () => {
         const matches = matchString('aa a{2}', 'a{2}', { ...options, isWholeWord: true });
-        expect(matches.map(m => m.match)).toEqual([]);
+        expect(matches.map(m => [m.index, m.match])).toEqual([[3, 'a{2}']]);
     });
 });
