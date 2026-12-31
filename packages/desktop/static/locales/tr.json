@@ -305,6 +305,12 @@
       "open": "Belge istatistiklerini aç"
     }
   },
+  "mathCompletion": {
+    "label": "LaTeX komutları",
+    "select": "Seç",
+    "insert": "Ekle",
+    "close": "Kapat"
+  },
   "commandPalette": {
     "placeholder": "Çalıştırmak için bir komut yazın",
     "placeholders": {

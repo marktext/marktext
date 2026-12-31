@@ -305,6 +305,12 @@
       "open": "Dokumentstatistik öffnen"
     }
   },
+  "mathCompletion": {
+    "label": "LaTeX-Befehle",
+    "select": "Wählen",
+    "insert": "Einfügen",
+    "close": "Schließen"
+  },
   "commandPalette": {
     "placeholder": "Befehl zum Ausführen eingeben",
     "placeholders": {

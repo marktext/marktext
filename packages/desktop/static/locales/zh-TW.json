@@ -305,6 +305,12 @@
       "open": "開啟文件統計"
     }
   },
+  "mathCompletion": {
+    "label": "LaTeX 指令",
+    "select": "選擇",
+    "insert": "插入",
+    "close": "關閉"
+  },
   "commandPalette": {
     "placeholder": "輸入要執行的命令",
     "placeholders": {

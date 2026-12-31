@@ -305,6 +305,12 @@
       "open": "文書の統計を開く"
     }
   },
+  "mathCompletion": {
+    "label": "LaTeX コマンド",
+    "select": "選択",
+    "insert": "挿入",
+    "close": "閉じる"
+  },
   "commandPalette": {
     "placeholder": "実行するコマンドの入力",
     "placeholders": {

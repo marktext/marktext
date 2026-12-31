@@ -305,6 +305,12 @@
       "open": "Открыть статистику документа"
     }
   },
+  "mathCompletion": {
+    "label": "Команды LaTeX",
+    "select": "Выбрать",
+    "insert": "Вставить",
+    "close": "Закрыть"
+  },
   "commandPalette": {
     "placeholder": "Введите команду",
     "placeholders": {
