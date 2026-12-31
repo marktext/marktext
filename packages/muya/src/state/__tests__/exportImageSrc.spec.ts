@@ -81,6 +81,7 @@ describe('resolveExportImageSrc', () => {
         ['\\\\host\\share\\c.png', 'file://host/share/c.png'],
         ['%5C%5Chost%5Cshare%5Cc.png', 'file://host/share/c.png'],
         ['../img/a.png', 'file:///img/a.png'],
+        ['img/cover.avif', 'file:///docs/img/cover.avif'],
     ])('resolves %s', (src, expected) => {
         expect(resolveExportImageSrc(src)).toBe(expected);
     });

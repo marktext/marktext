@@ -55,6 +55,14 @@ describe('searchFilesAndDir', () => {
     expect(result.find((e) => e.file === 'images')?.type).toBe('directory')
   })
 
+  it('includes AVIF files in image path suggestions', async() => {
+    const dir = seedDir()
+    tmpDirs.push(dir)
+    fs.writeFileSync(path.join(dir, 'cover.AVIF'), '')
+
+    expect(await searchFilesAndDir(dir, 'cover')).toEqual([{ file: 'cover.AVIF', type: 'image' }])
+  })
+
   it('starts watching the directory it scans', async() => {
     const dir = seedDir()
     tmpDirs.push(dir)

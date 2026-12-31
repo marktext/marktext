@@ -419,7 +419,7 @@ export const punctuation = [
     '~',
 ];
 // Electron detection (kept for reference; renderer-process check).
-export const IMAGE_EXT_REG = /\.(jpeg|jpg|png|gif|svg|webp)(?=\?|$)/i;
+export const IMAGE_EXT_REG = /\.(jpeg|jpg|png|gif|svg|webp|avif)(?=\?|$)/i;
 export const isFirefox
     = typeof navigator !== 'undefined' && navigator.userAgent.includes('Firefox');
 export const isOsx

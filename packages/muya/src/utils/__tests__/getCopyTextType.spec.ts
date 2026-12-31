@@ -45,6 +45,7 @@ describe('resolveClipboardImagePath', () => {
             '/a/b.gif',
             '/a/b.svg',
             '/a/b.webp',
+            '/a/b.avif',
         ]) {
             expect(await resolveClipboardImagePath(() => Promise.resolve(path))).toBe(
                 path,
