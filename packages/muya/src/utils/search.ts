@@ -94,11 +94,21 @@ function alignToGraphemeClusters(text: string, matches: IStringMatch[], expand: 
 // `\b` only knows ASCII letters: it never matches around a Cyrillic word, and it
 // ends a word before the "í" of "día". Latin and other scripts are checked
 // separately because a Latin word in Chinese or Korean text ("使用Git管理") often
-// has no other edge than the change of script.
-const LATIN_CHAR = '[\\p{Script=Latin}\\p{Nd}_]';
-const OTHER_LETTER = '(?!\\p{Script=Latin})\\p{L}';
-const INSIDE_WORD = [LATIN_CHAR, OTHER_LETTER]
-    .map(char => `(?=${char})(?<=${char}[\\p{M}\\p{Join_Control}]*)`)
+// has no other edge than the change of script. For the same reason a digit
+// belongs to a Cyrillic or Greek word ("слово1") but not to one in a script that
+// writes numbers without a space ("第3章", "2027년").
+const DIGIT = '\\p{Nd}_';
+const NOT_LATIN = '(?!\\p{Script=Latin})';
+const UNSPACED = ['Han', 'Hiragana', 'Katakana', 'Hangul', 'Thai', 'Lao', 'Khmer', 'Myanmar']
+    .map(script => `\\p{Script_Extensions=${script}}`)
+    .join('');
+const MARKS = '[\\p{M}\\p{Join_Control}]*';
+const INSIDE_WORD = [
+    `[\\p{Script=Latin}${DIGIT}]`,
+    `${NOT_LATIN}[\\p{L}_]`,
+    `${NOT_LATIN}(?![${UNSPACED}])[\\p{L}${DIGIT}]`,
+]
+    .map(char => `(?=${MARKS}${char})(?<=${char}${MARKS})`)
     .join('|');
 
 function wholeWordSource(source: string, isUnicode: boolean) {

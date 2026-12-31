@@ -162,6 +162,10 @@ describe('matchString — search option matrix', () => {
             ['does not split a word at a zero-width non-joiner', 'می\u200Cخواهم', 'خواهم', []],
             ['finds a Chinese word between spaces only', '学习中文 中文 text', '中文', [5]],
             ['keeps finding a Latin word inside Chinese text', '使用Git管理', 'Git', [2]],
+            ['keeps a digit or an underscore in a Cyrillic word', 'слово1 слово_два слово', 'слово', [17]],
+            ['keeps an underscore in a Korean word', '변수_이름 변수', '변수', [6]],
+            ['keeps finding a number inside Chinese text', '第3章 和 3', '3', [1, 6]],
+            ['keeps finding a number inside Korean text', '2027년 1월', '2027', [0]],
             ['finds a word that ends in a symbol', 'C++ is not C', 'C++', [0]],
         ])('%s', (_, text, query, expected) => {
             const matches = matchString(text, query, { isWholeWord: true });
@@ -171,6 +175,14 @@ describe('matchString — search option matrix', () => {
         it('applies to every alternative of a regexp', () => {
             const matches = matchString('catalog bobcat cat dog', 'cat|dog', { isWholeWord: true, isRegexp: true });
             expect(matches.map(m => m.index)).toEqual([15, 19]);
+        });
+
+        it.each([
+            ['a combining accent', 'сло\u0301во сло\u0301', 'сло', [7, 'сло\u0301']],
+            ['a zero-width non-joiner', 'می\u200Cخواهم می', 'می', [9, 'می']],
+        ])('does not end a regexp match before %s', (_, text, query, expected) => {
+            const matches = matchString(text, query, { isWholeWord: true, isRegexp: true });
+            expect(matches.map(m => [m.index, m.match])).toEqual([expected]);
         });
 
         it('still accepts a regexp that is only valid without the Unicode flag', () => {
