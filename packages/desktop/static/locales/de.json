@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "Klicken, um den vollständigen Pfad zu kopieren · Rechtsklick zum Anzeigen im Explorer",
+    "pathCopied": "Vollständiger Pfad kopiert",
+    "pathCopyFailed": "Pfad konnte nicht kopiert werden",
     "applicationMenu": "Anwendungsmenü",
     "minimize": "Minimieren",
     "maximize": "Maximieren",

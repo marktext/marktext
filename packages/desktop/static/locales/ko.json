@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "클릭하여 전체 경로 복사 · 마우스 오른쪽 버튼으로 클릭하여 파일 탐색기에서 표시",
+    "pathCopied": "전체 경로를 복사했습니다",
+    "pathCopyFailed": "경로를 복사할 수 없습니다",
     "applicationMenu": "애플리케이션 메뉴",
     "minimize": "최소화",
     "maximize": "최대화",

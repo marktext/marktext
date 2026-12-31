@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "Clic para copiar la ruta completa · Clic derecho para mostrar en el Explorador de archivos",
+    "pathCopied": "Ruta completa copiada",
+    "pathCopyFailed": "No se pudo copiar la ruta",
     "applicationMenu": "Menú de la aplicación",
     "minimize": "Minimizar",
     "maximize": "Maximizar",

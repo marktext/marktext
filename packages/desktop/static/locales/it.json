@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "Fai clic per copiare il percorso completo · Clic destro per mostrare in Esplora file",
+    "pathCopied": "Percorso completo copiato",
+    "pathCopyFailed": "Impossibile copiare il percorso",
     "applicationMenu": "Menu applicazione",
     "minimize": "Riduci a icona",
     "maximize": "Ingrandisci",

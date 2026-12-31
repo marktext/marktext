@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "单击复制完整路径 · 右键在资源管理器中定位",
+    "pathCopied": "已复制完整路径",
+    "pathCopyFailed": "复制路径失败",
     "applicationMenu": "应用程序菜单",
     "minimize": "最小化",
     "maximize": "最大化",

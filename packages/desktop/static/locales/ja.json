@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "クリックでフルパスをコピー · 右クリックでエクスプローラーに表示",
+    "pathCopied": "フルパスをコピーしました",
+    "pathCopyFailed": "パスをコピーできませんでした",
     "applicationMenu": "アプリケーションメニュー",
     "minimize": "最小化",
     "maximize": "最大化",

@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "Klik om het volledige pad te kopiëren · Rechtsklik om het bestand in Verkenner te tonen",
+    "pathCopied": "Volledig pad gekopieerd",
+    "pathCopyFailed": "Kan het pad niet kopiëren",
     "applicationMenu": "Toepassingsmenu",
     "minimize": "Minimaliseren",
     "maximize": "Maximaliseren",
