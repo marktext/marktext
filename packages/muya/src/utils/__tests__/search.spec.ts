@@ -153,6 +153,30 @@ describe('matchString — search option matrix', () => {
             expect(matches[0].index).toBe(4);
             expect(matches[0].match).toBe('cat');
         });
+
+        it.each([
+            ['finds a Cyrillic word', 'слово и словом', 'слово', [0]],
+            ['finds a word that ends in an accented letter', 'um café, por favor', 'café', [3]],
+            ['does not split a word at an accented letter', 'el día a día', 'a', [7]],
+            ['does not split a word at a combining accent', 'di\u0301a a', 'a', [5]],
+            ['does not split a word at a zero-width non-joiner', 'می\u200Cخواهم', 'خواهم', []],
+            ['finds a Chinese word between spaces only', '学习中文 中文 text', '中文', [5]],
+            ['keeps finding a Latin word inside Chinese text', '使用Git管理', 'Git', [2]],
+            ['finds a word that ends in a symbol', 'C++ is not C', 'C++', [0]],
+        ])('%s', (_, text, query, expected) => {
+            const matches = matchString(text, query, { isWholeWord: true });
+            expect(matches.map(m => m.index)).toEqual(expected);
+        });
+
+        it('applies to every alternative of a regexp', () => {
+            const matches = matchString('catalog bobcat cat dog', 'cat|dog', { isWholeWord: true, isRegexp: true });
+            expect(matches.map(m => m.index)).toEqual([15, 19]);
+        });
+
+        it('still accepts a regexp that is only valid without the Unicode flag', () => {
+            const matches = matchString('a-b a-bc', 'a\\-b', { isWholeWord: true, isRegexp: true });
+            expect(matches.map(m => m.index)).toEqual([0]);
+        });
     });
 
     describe('isRegexp', () => {
