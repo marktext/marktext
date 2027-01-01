@@ -87,6 +87,70 @@ describe('LaTeX keyboard handling', () => {
     expect(press('Tab')).toBe(false)
   })
 
+  it('leaves both Tab directions to the table until a suggestion is accepted', () => {
+    view.inTableCell = true
+    const navigate = vi.fn()
+    root.addEventListener('keydown', navigate)
+    input('$\\fr$', 4)
+    expect(press('Tab')).toBe(false)
+    expect(render).toBeUndefined()
+    expect(view.text).toBe('$\\fr$')
+    input('$\\fr$', 4)
+    render?.(0)
+    expect(press('Tab', true)).toBe(false)
+    expect(navigate).toHaveBeenCalledTimes(2)
+    expect(view.text).toBe('$\\fr$')
+    expect(root.hasAttribute('aria-controls')).toBe(false)
+  })
+
+  it('shows the insert key for the current block even with an unchanged prefix', () => {
+    const shortcut = () => document.querySelector('.mt-tex-popup:not([hidden]) .mt-tex-keys kbd:nth-of-type(2)')?.textContent
+    input('$\\fr$', 4)
+    render?.(0)
+    expect(shortcut()).toBe('Tab')
+    view.inTableCell = true
+    input('$\\fr$', 4)
+    render?.(0)
+    expect(shortcut()).toBe('Enter')
+    expect(press('Tab')).toBe(false)
+    expect(shortcut()).toBeUndefined()
+    view.inTableCell = false
+    input('$\\fr$', 4)
+    render?.(0)
+    expect(shortcut()).toBe('Tab')
+    expect(press('Tab')).toBe(true)
+  })
+
+  it('uses Enter in a cell and gives Shift+Tab back to the table on Escape', () => {
+    view.inTableCell = true
+    input('$\\fr$', 4)
+    expect(press('Enter')).toBe(true)
+    expect(view.text).toBe('$\\frac{}{}$')
+    expect(view.caret).toBe(7)
+    input('$\\frac{x}{}$', 8)
+    expect(press('Tab')).toBe(true)
+    expect(view.caret).toBe(10)
+    expect(press('Tab', true)).toBe(true)
+    expect(view.caret).toBe(8)
+    expect(press('Escape')).toBe(true)
+    expect(press('Tab', true)).toBe(false)
+    expect(press('Tab')).toBe(false)
+  })
+
+  it('navigates active fields before accepting a nested suggestion in a table', () => {
+    view.inTableCell = true
+    input('$\\fr$', 4)
+    press('Enter')
+    input('$\\frac{\\sq}{}$', 10)
+    render?.(0)
+    expect(press('Tab')).toBe(true)
+    expect(view.text).toBe('$\\frac{\\sq}{}$')
+    expect(view.caret).toBe(12)
+    expect(press('Tab')).toBe(true)
+    expect(view.caret).toBe(13)
+    expect(press('Tab')).toBe(false)
+  })
+
   it('leaves Tab alone outside math, in another block, or during composition', () => {
     view.math = () => false
     input('\\fr', 3)

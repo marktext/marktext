@@ -54,7 +54,7 @@ export function bindCompletion(root: HTMLElement, read: () => View | null) {
       return
     }
     shown = view
-    menu.show(prefix.query, rect)
+    menu.show(prefix.query, rect, view.inTableCell ? 'Enter' : 'Tab')
   }
 
   function input() {
@@ -109,7 +109,9 @@ export function bindCompletion(root: HTMLElement, read: () => View | null) {
       }
       const view = read()
       if (menu.visible && !samePosition(shown, view)) hide()
-      if (menu.visible && !event.shiftKey) {
+      // In a table, only active snippet fields take precedence over Muya's cell navigation.
+      const tableTab = key === 'Tab' && view?.inTableCell
+      if (menu.visible && !event.shiftKey && !tableTab) {
         take(event)
         if (key === 'ArrowUp' || key === 'ArrowDown') menu.step(key === 'ArrowUp' ? -1 : 1)
         else accept(menu.selected)

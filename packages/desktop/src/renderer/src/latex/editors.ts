@@ -4,6 +4,7 @@ import { inFormula, type Options, type Snapshot } from './completion'
 import { bindCompletion } from './controller'
 
 export interface View extends Snapshot {
+  inTableCell?: boolean
   math: () => boolean
   coords: () => Pick<DOMRect, 'left' | 'top' | 'bottom'> | null
   replace: (start: number, end: number, insert: string, caret: number) => void
@@ -19,6 +20,7 @@ export function bindMuya(muya: Muya) {
     const { text } = block
     return {
       owner: block, text, caret,
+      inTableCell: block.blockName === 'table.cell.content',
       math() {
         if (block.blockName === 'codeblock.content') {
           return !!block.domNode?.closest('.mu-math-block')

@@ -18,6 +18,7 @@ export class Menu {
   private readonly panel = element('div', 'mt-tex-popup')
   private readonly list = element('div', 'mt-tex-list')
   private readonly keys = element('div', 'mt-tex-keys')
+  private readonly insertKey = element('kbd', '')
   private readonly status = element('span', 'mt-tex-status')
   private rows: Command[] = []
   private index = 0
@@ -54,7 +55,7 @@ export class Menu {
     return !this.panel.hidden
   }
 
-  show(query: string, rect: Anchor) {
+  show(query: string, rect: Anchor, insertKey: 'Tab' | 'Enter') {
     const available = Math.max(window.innerHeight - rect.bottom, rect.top)
     const capacity = Math.min(6, Math.max(1, Math.floor((available - 60) / 36)))
     if (query !== this.query || capacity !== this.capacity) {
@@ -68,13 +69,15 @@ export class Menu {
       this.index = this.first = 0
       this.render()
     }
+    this.insertKey.textContent = insertKey
     if (!this.visible) {
       this.list.setAttribute('aria-label', t('mathCompletion.label'))
-      this.keys.replaceChildren()
-      for (const [key, action] of [['↑↓', 'select'], ['Tab', 'insert'], ['Esc', 'close']]) {
-        this.keys.append(element('kbd', '', key), element('span', '', t('mathCompletion.' + action)))
-      }
-      this.keys.append(this.status)
+      this.keys.replaceChildren(
+        element('kbd', '', '↑↓'), element('span', '', t('mathCompletion.select')),
+        this.insertKey, element('span', '', t('mathCompletion.insert')),
+        element('kbd', '', 'Esc'), element('span', '', t('mathCompletion.close')),
+        this.status
+      )
     }
     this.panel.hidden = false
     const { offsetWidth: w, offsetHeight: h } = this.panel
