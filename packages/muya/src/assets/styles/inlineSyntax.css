@@ -425,9 +425,9 @@ blockquote .mu-hide.mu-math > .mu-math-render {
     color: var(--editor-color-50);
 }
 
-/* header space */
+/* header space: collapse the space after a hidden `#` marker, whatever the font */
 .mu-header-tight-space {
-    margin-left: -0.3em;
+    font-size: 0;
 }
 
 /* inline image and <img> image */
