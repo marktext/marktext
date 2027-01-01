@@ -1633,7 +1633,8 @@ class Format extends Content {
         const { start, end } = this.getCursor()!;
         this.text
             = `${oldText.substring(0, start.offset)}\n${oldText.substring(end.offset)}`;
-        this.setCursor(start.offset + 1, end.offset + 1, true);
+        const offset = start.offset + 1;
+        this.setCursor(offset, offset, true);
     }
 
     // Markdown ends a paragraph at a blank line, so Shift+Enter must not leave an

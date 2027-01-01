@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures/muya';
 import { getMarkdown } from '../helpers/api';
-import { slowType } from '../helpers/keyboard';
+import { lineStartKey, slowType } from '../helpers/keyboard';
 import { editor, floats, quickInsertItem } from '../helpers/selectors';
 
 test.describe('paragraphs and headings', () => {
@@ -113,6 +113,21 @@ test.describe('paragraphs and headings', () => {
         expect(await getMarkdown(page)).toBe('ab\n');
         await expect(page.locator(editor.paragraph)).toHaveCount(1);
         await expect(page.locator(editor.softLineBreak)).toHaveCount(0);
+    });
+
+    test('typing after Shift+Enter preserves the text after the selection', async ({ page }) => {
+        await page.evaluate(() => window.muya!.setContent('Total 1200'));
+        await page.locator(editor.paragraph).first().click();
+        await page.keyboard.press(lineStartKey());
+        for (let i = 0; i < 'Total'.length; i++)
+            await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('Shift+ArrowRight');
+        expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(' ');
+
+        await page.keyboard.press('Shift+Enter');
+        await slowType(page, 'USD ');
+
+        expect(await getMarkdown(page)).toBe('Total\nUSD 1200\n');
     });
 
     // #5296: a paragraph cannot keep an empty line, so the second press ends it.
