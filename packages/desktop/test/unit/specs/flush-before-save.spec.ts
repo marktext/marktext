@@ -33,6 +33,8 @@ vi.mock('@/services/notification', () => ({
 
 import { useEditorStore, setSessionActions, type SessionActions } from '@/store/editor'
 import bus from '@/bus'
+import { usePreferencesStore } from '@/store/preferences'
+import { createDocumentState } from '@/store/help'
 
 // A save command must flush before the session service captures the document (#3803).
 const STALE = 'hello' // what the pre-flush snapshot holds
@@ -169,5 +171,48 @@ describe('editor store — flush pending edits before saving (#3803)', () => {
     expect(flushOrder).toBeDefined()
     expect(renameOrder).toBeDefined()
     expect(flushOrder as number).toBeLessThan(renameOrder as number)
+  })
+})
+
+describe('disabling Auto Save', () => {
+  afterEach(() => {
+    setSessionActions(null)
+    vi.useRealTimers()
+  })
+
+  it.each(['broadcast', 'single preference'])('cancels pending saves in every tab via %s', async(source) => {
+    vi.useFakeTimers()
+    setActivePinia(createPinia())
+    const editor = useEditorStore()
+    const preferences = usePreferencesStore()
+    const save = vi.fn(async() => ({ status: 'failed' } as const))
+    setSessionActions({
+      save,
+      checkpoint: vi.fn(),
+      scheduleCheckpoint: vi.fn(),
+      captureView: vi.fn(),
+      create: vi.fn(),
+      close: vi.fn(),
+      saveAll: vi.fn()
+    })
+    preferences.SET_USER_PREFERENCE({ autoSave: true, autoSaveDelay: 2000 })
+    editor.tabs = ['a', 'b'].map(id => createDocumentState({ pathname: '/notes/' + id + '.md' }, id))
+    editor.updateTabIdToIndex()
+    for (const tab of editor.tabs) {
+      editor.LISTEN_FOR_CONTENT_CHANGE({ id: tab.id, markdown: 'pending' })
+    }
+    await vi.advanceTimersByTimeAsync(500)
+    if (source === 'broadcast') preferences.SET_USER_PREFERENCE({ autoSave: false })
+    else preferences.SET_SINGLE_PREFERENCE({ type: 'autoSave', value: false })
+
+    // Enabling again before the deadline must not revive an earlier timer.
+    preferences.SET_USER_PREFERENCE({ autoSave: true })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(save).not.toHaveBeenCalled()
+    expect(editor.tabs.every(tab => !tab.isSaved)).toBe(true)
+
+    editor.LISTEN_FOR_CONTENT_CHANGE({ id: 'b', markdown: 'new edit' })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(save).toHaveBeenCalledExactlyOnceWith('b')
   })
 })

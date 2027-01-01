@@ -1158,6 +1158,11 @@ export const useEditorStore = defineStore('editor', {
       scheduleWindowCheckpoint()
     },
 
+    CANCEL_PENDING_AUTO_SAVES(): void {
+      for (const timer of autoSaveTimers.values()) clearTimeout(timer)
+      autoSaveTimers.clear()
+    },
+
     HANDLE_AUTO_SAVE({ id, pathname }: AutoSavePayload): void {
       if (!id || !pathname) {
         throw new Error('HANDLE_AUTO_SAVE: Invalid tab.')
@@ -1174,6 +1179,7 @@ export const useEditorStore = defineStore('editor', {
 
       const timer = setTimeout(() => {
         autoSaveTimers.delete(id)
+        if (!preferencesStore.autoSave) return
 
         const tab = this.tabs.find((t) => t.id === id)
         if (tab && !tab.isSaved && !tab.readOnly && !tab.modeChanging && !tab.diskConflict) {
