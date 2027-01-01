@@ -95,6 +95,13 @@ export function getClipBoardHtml(src: string, options: ILexOption = {}) {
 
     html += marked.parse(src);
 
+    // Word guesses direction from the first character, so a bullet or space
+    // before Arabic text flips the line to LTR. dir=auto lets the browser
+    // (and Word) pick from the first strong character instead (#4053).
+    if (/[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(src)) {
+        html = html.replace(/<(p|li|h[1-6]|blockquote|td|th)(?=[\s>])(?![^>]*\sdir=)/g, '<$1 dir="auto"');
+    }
+
     return html;
 }
 
