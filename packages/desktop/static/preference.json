@@ -25,6 +25,7 @@
   "codeFontSize": 14,
   "codeFontFamily": "DejaVu Sans Mono",
   "codeBlockLineNumbers": false,
+  "vimMode": false,
   "sourceCodeLineNumbers": true,
   "trimUnnecessaryCodeBlockEmptyLines": true,
   "wrapCodeBlocks": false,

@@ -119,6 +119,7 @@
       "toggleSidebar": "Kenar Çubuğunu Aç/Kapat",
       "toggleTabbar": "Sekme Çubuğunu Aç/Kapat",
       "commandPalette": "Komut Paleti",
+      "vimMode": "Vim modunu değiştir",
       "sourceCodeMode": "Kaynak Kod Modu",
       "typewriterMode": "Daktilo Modu",
       "focusMode": "Odak Modu",
@@ -575,6 +576,7 @@
         "autoCheck": "Üst ve alt görevlerin işaretlerini bağla",
         "autoNormalizeLineEndings": "Açılışta satır sonlarını LF'ye otomatik normalleştir",
         "wrapCodeBlocks": "Kod bloklarını kaydır",
+        "vimMode": "Vim tuş atamalarını etkinleştir",
         "sourceCodeLineNumbers": "Kaynak kod modunda satır numaralarını göster"
       }
     },

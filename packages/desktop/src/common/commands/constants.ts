@@ -96,6 +96,7 @@ const COMMANDS = Object.freeze({
   VIEW_DEV_RELOAD: 'view.dev-reload',
   VIEW_FOCUS_MODE: 'view.focus-mode',
   VIEW_FORCE_RELOAD_IMAGES: 'view.reload-images',
+  VIEW_VIM_MODE: 'view.vim-mode',
   VIEW_SOURCE_CODE_MODE: 'view.source-code-mode',
   VIEW_TOGGLE_DEV_TOOLS: 'view.toggle-dev-tools',
   VIEW_TOGGLE_SIDEBAR: 'view.toggle-sidebar',

@@ -119,6 +119,7 @@
       "toggleSidebar": "切換側邊欄",
       "toggleTabbar": "切換標籤欄",
       "commandPalette": "命令面板",
+      "vimMode": "切換 Vim 模式",
       "sourceCodeMode": "原始碼模式",
       "typewriterMode": "打字機模式",
       "focusMode": "專注模式",
@@ -575,6 +576,7 @@
         "autoCheck": "連動勾選父子任務",
         "autoNormalizeLineEndings": "開啟時自動將行尾標準化為 LF",
         "wrapCodeBlocks": "換行程式碼區塊",
+        "vimMode": "啟用 Vim 鍵位",
         "sourceCodeLineNumbers": "在原始碼模式中顯示行號"
       }
     },

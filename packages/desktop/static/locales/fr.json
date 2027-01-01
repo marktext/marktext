@@ -119,6 +119,7 @@
       "toggleSidebar": "Basculer la barre latérale",
       "toggleTabbar": "Basculer la barre d'onglets",
       "commandPalette": "Palette de commandes",
+      "vimMode": "Basculer le mode Vim",
       "sourceCodeMode": "Mode code source",
       "typewriterMode": "Mode machine à écrire",
       "focusMode": "Mode focus",
@@ -575,6 +576,7 @@
         "autoCheck": "Lier les tâches parentes et leurs sous-tâches",
         "autoNormalizeLineEndings": "Normaliser automatiquement les fins de ligne en LF à l'ouverture",
         "wrapCodeBlocks": "Retour à la ligne des blocs de code",
+        "vimMode": "Activer les raccourcis Vim",
         "sourceCodeLineNumbers": "Afficher les numéros de ligne en mode code source"
       }
     },

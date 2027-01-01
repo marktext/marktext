@@ -119,6 +119,7 @@
       "toggleSidebar": "Zijbalk in-/uitschakelen",
       "toggleTabbar": "Tabbalk in-/uitschakelen",
       "commandPalette": "Opdrachtpalet",
+      "vimMode": "Vim-modus in-/uitschakelen",
       "sourceCodeMode": "Broncodeweergave",
       "typewriterMode": "Typemachinestand",
       "focusMode": "Focusstand",
@@ -575,6 +576,7 @@
         "autoCheck": "Bovenliggende taken en subtaken koppelen",
         "autoNormalizeLineEndings": "Regeleindes automatisch normaliseren naar LF bij openen",
         "wrapCodeBlocks": "Codeblokken terugloopbaar",
+        "vimMode": "Vim-sneltoetsen inschakelen",
         "sourceCodeLineNumbers": "Regelnummers tonen in broncodeweergave"
       }
     },

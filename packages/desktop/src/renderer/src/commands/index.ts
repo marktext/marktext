@@ -570,6 +570,10 @@ const commands: CommandDescriptor[] = [
 
 
   {
+    id: 'view.vim-mode',
+    execute: () => bus.emit('view:toggle-view-entry', 'vimMode')
+  },
+  {
     id: 'view.source-code-mode',
     execute: async() => {
       bus.emit('view:toggle-view-entry', 'sourceCode')

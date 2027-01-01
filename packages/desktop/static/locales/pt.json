@@ -119,6 +119,7 @@
       "toggleSidebar": "Alternar Barra Lateral",
       "toggleTabbar": "Alternar Barra de Abas",
       "commandPalette": "Paleta de Comandos",
+      "vimMode": "Alternar modo Vim",
       "sourceCodeMode": "Modo Código Fonte",
       "typewriterMode": "Modo Máquina de Escrever",
       "focusMode": "Modo Foco",
@@ -575,6 +576,7 @@
         "autoCheck": "Vincular tarefas principais e subtarefas",
         "autoNormalizeLineEndings": "Normalizar automaticamente finais de linha para LF ao abrir",
         "wrapCodeBlocks": "Quebrar blocos de código",
+        "vimMode": "Ativar atalhos do Vim",
         "sourceCodeLineNumbers": "Mostrar números de linha no modo código fonte"
       }
     },

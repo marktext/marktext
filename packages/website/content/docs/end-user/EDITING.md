@@ -102,6 +102,29 @@ The focus mode will help you to focus on the currently line only by fading out o
 
 In typewriter mode, the cursor is always keep in the middle of the editor.
 
+#### Vim mode
+
+Press <kbd>F8</kbd> or choose **View → Toggle Vim Mode** to turn Vim keybindings on or off. This preference starts off and applies to both editing views. You can rebind the shortcut with `view.vim-mode`.
+
+The indicator shows your current mode and any unfinished command. Start in Normal, press `i` to type, then press `Esc` to return to Normal. Switching documents or views starts a new session.
+
+| Keys | Action |
+| --- | --- |
+| `h` `j` `k` `l` | Move left, down, up or right. Prefix a motion with a count, as in `3j`. |
+| `gj` `gk` | Move by wrapped display lines. |
+| `0` `^` `$` | Move to the start, first nonblank character or last character of the line. |
+| `w` `b` `e` | Move to the next word, previous word or end of a word. |
+| `gg` `G` | Go to the first or last line. A count selects a specific line. |
+| `i` `a` `I` `A` | Insert before or after the cursor, at the first nonblank character or at line end. |
+| `v` `V` `y` | Select characters or lines, then copy plain text with `y`. |
+| `x` `dw` `ciw` | Delete a character, delete to the next word on this line or change the current word. |
+| `dd` `o` `O` | Delete the current line or open a line below or above. |
+| `p` | Put the last copied or deleted text from this session after the cursor. |
+| `u` `Ctrl+R` | Undo or redo. Use **Edit → Replace** to open Replace while in Normal mode. |
+| `:w` then `Enter` | Save through MarkText. |
+
+In the formatted editor, motions follow visible text blocks and skip folded content. The indicator reads `PAUSED` when table cells or language fields take over typing. `dd` can remove a top-level paragraph or a line inside a multiline block. It leaves single-line headings and nested items intact to protect their structure. Use source code mode for exact Markdown line edits. This subset does not load Vim configuration files or macros.
+
 ## File encoding
 
 MarkText tries to automatically detect the encoding and byte-order mark (BOM) of a file upon opening it. New documents use the configured default encoding (UTF-8 by default). Opening an existing file first checks for UTF-8/UTF-16 byte-order marks. If automatic guessing is disabled, files without a recognized BOM are decoded as UTF-8; with guessing enabled, valid UTF-8 is preferred before trying the legacy-encoding detector. The currently used encoding can be shown and changed via command palette.
