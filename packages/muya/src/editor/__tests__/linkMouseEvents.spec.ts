@@ -2,6 +2,7 @@
 
 import type { Muya } from '../../muya';
 import { afterEach, describe, expect, it } from 'vitest';
+import { CLASS_NAMES } from '../../config';
 import EventCenter from '../../event';
 import { attachLinkMouseHandlers } from '../linkMouseEvents';
 
@@ -334,5 +335,58 @@ describe('linkMouseEvents — dispatches muya-link-tools on hover', () => {
 
         mouseover(link);
         expect(emits).toHaveLength(0);
+    });
+});
+
+describe('linkMouseEvents — modifier-held cursor class', () => {
+    const modifierClass = CLASS_NAMES.MU_MODIFIER_HELD;
+
+    function key(type: 'keydown' | 'keyup', init: KeyboardEventInit) {
+        document.dispatchEvent(new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init }));
+    }
+
+    it('marks the editor while Ctrl is held and clears it on keyup', () => {
+        const { muya, eventCenter, domNode } = makeMuya();
+        attachLinkMouseHandlers(muya);
+
+        key('keydown', { key: 'Control', ctrlKey: true });
+        expect(domNode.classList.contains(modifierClass)).toBe(true);
+
+        key('keyup', { key: 'Control', ctrlKey: false });
+        expect(domNode.classList.contains(modifierClass)).toBe(false);
+        eventCenter.detachAllDomEvents();
+    });
+
+    it('marks the editor while Meta (Cmd) is held and clears it on keyup', () => {
+        const { muya, eventCenter, domNode } = makeMuya();
+        attachLinkMouseHandlers(muya);
+
+        key('keydown', { key: 'Meta', metaKey: true });
+        expect(domNode.classList.contains(modifierClass)).toBe(true);
+
+        key('keyup', { key: 'Meta', metaKey: false });
+        expect(domNode.classList.contains(modifierClass)).toBe(false);
+        eventCenter.detachAllDomEvents();
+    });
+
+    it('does NOT mark the editor for an ordinary key press', () => {
+        const { muya, eventCenter, domNode } = makeMuya();
+        attachLinkMouseHandlers(muya);
+
+        key('keydown', { key: 'a' });
+        expect(domNode.classList.contains(modifierClass)).toBe(false);
+        eventCenter.detachAllDomEvents();
+    });
+
+    it('clears the held state when the window loses focus', () => {
+        const { muya, eventCenter, domNode } = makeMuya();
+        attachLinkMouseHandlers(muya);
+
+        key('keydown', { key: 'Control', ctrlKey: true });
+        expect(domNode.classList.contains(modifierClass)).toBe(true);
+
+        window.dispatchEvent(new Event('blur'));
+        expect(domNode.classList.contains(modifierClass)).toBe(false);
+        eventCenter.detachAllDomEvents();
     });
 });

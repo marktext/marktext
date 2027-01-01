@@ -287,6 +287,11 @@ body {
     cursor: pointer;
 }
 
+.mu-modifier-held .mu-link,
+.mu-modifier-held a[href] {
+    cursor: pointer;
+}
+
 .mu-code-copy {
     background: transparent;
     border: 0;
