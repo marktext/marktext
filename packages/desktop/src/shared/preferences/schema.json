@@ -25,6 +25,11 @@
     "type": "boolean",
     "default": false
   },
+  "closeWindowOnLastTabDetach": {
+    "description": "General--Close the source window after its last tab is detached.",
+    "type": "boolean",
+    "default": true
+  },
   "zoom": {
     "description": "General--The zoom level. Between 0.5 and 2.0 inclusive.",
     "type": "number",

@@ -32,6 +32,7 @@ export interface UserPreferences extends RecoveryPreferences {
   titleBarStyle: 'custom' | 'native'
   openFilesInNewWindow: boolean
   openFolderInNewWindow: boolean
+  closeWindowOnLastTabDetach: boolean
   zoom: number
   hideScrollbar: boolean
   smoothScrolling: boolean

@@ -16,6 +16,16 @@ afterEach(() =>
 )
 
 describe('tolerant preference persistence', () => {
+  it('closes windows on last-tab detachment by default and persists opting out', () => {
+    const directory = profile()
+    writeFileSync(join(directory, 'preferences.json'), JSON.stringify({ autoSave: true }))
+    const file = new PreferenceFile(directory)
+    expect(file.get().closeWindowOnLastTabDetach).toBe(true)
+    expect(file.update({ closeWindowOnLastTabDetach: false }).status).toBe('persisted')
+    expect(new PreferenceFile(directory).get().closeWindowOnLastTabDetach).toBe(false)
+    expect(file.update({ closeWindowOnLastTabDetach: 'false' }).status).toBe('failed')
+    expect(file.get().closeWindowOnLastTabDetach).toBe(false)
+  })
   it('defaults CJK compatibility on for existing profiles and persists opting out', () => {
     const directory = profile()
     writeFileSync(join(directory, 'preferences.json'), JSON.stringify({ autoSave: true }))

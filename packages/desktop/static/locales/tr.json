@@ -216,7 +216,9 @@
       "rename": "Yeniden Adlandır",
       "copyPath": "Yolu kopyala",
       "showInFolder": "Klasörde göster",
-      "showInSideBar": "Kenar çubuğunda göster"
+      "showInSideBar": "Kenar çubuğunda göster",
+      "moveToNewWindow": "Move Tab to New Window",
+      "moveToWindow": "Move Tab to Window"
     }
   },
   "search": {
@@ -442,6 +444,8 @@
         "openFoldersInNewWindow": "Klasörleri yeni pencerede aç",
         "zoom": "Yakınlaştırma",
         "openFilesInNewWindowNote": "Etkinleştirildiğinde dosyalar yeni bir pencerede açılır. Devre dışı bırakıldığında geçerli pencerenin sekmelerinde açılır.",
+        "closeWindowOnLastTabDetach": "Close window when its last tab is detached",
+        "closeWindowOnLastTabDetachNote": "When enabled, the source window closes after its last tab is detached. When disabled, the source window stays open with a blank tab.",
         "openFoldersInNewWindowNote": "Etkinleştirildiğinde klasörler yeni bir pencerede açılır. Devre dışı bırakıldığında geçerli penceredeki klasörün yerini alır."
       },
       "startup": {
@@ -1026,7 +1030,11 @@
     },
     "tabs": {
       "close": "Kapat: {name}",
-      "preview": "{name}, önizleme sekmesi"
+      "preview": "{name}, önizleme sekmesi",
+      "transfer": {
+        "duplicate": "This file is already open in the destination window.",
+        "failed": "The tab could not be moved."
+      }
     }
   },
   "readingMode": {
