@@ -322,8 +322,19 @@ export class TextDrag {
         if (dragging && target)
             dropText(this._muya, source, target.endpoint, copy);
         else if (!dragging && target)
-            target.endpoint.block.setCursor(target.endpoint.offset, target.endpoint.offset, true);
+            this._placeCaret(target.endpoint);
     };
+
+    // Rebuilding the DOM discards Chromium's spelling markers, so a right-click
+    // that follows finds no misspelled word. Render only when a token has to be
+    // revealed at the new caret or hidden again at the old selection.
+    private _placeCaret({ block, offset }: IAnchorFocusInfo): void {
+        const caret = { offset };
+        const needRender = block.blockName === 'codeblock.content'
+            || (block as Format).checkNeedRender()
+            || (block as Format).checkNeedRender({ anchor: caret, focus: caret });
+        block.setCursor(offset, offset, needRender);
+    }
 
     private _overlay(className: string): HTMLElement {
         const element = document.createElement('div');

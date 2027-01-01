@@ -284,3 +284,51 @@ describe('text drag lifecycle', () => {
         vi.restoreAllMocks();
     });
 });
+
+describe('clicking selected text without dragging', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    // happy-dom has no layout, so hit testing is stubbed to land on `offset`.
+    function clickAt(block: Content, offset: number) {
+        const rect = new DOMRect(0, 0, 10, 10);
+        const walker = document.createTreeWalker(block.domNode!, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode()!;
+        let rest = offset;
+        while (rest > node.textContent!.length) {
+            rest -= node.textContent!.length;
+            node = walker.nextNode()!;
+        }
+        vi.spyOn(Range.prototype, 'getClientRects').mockReturnValue([rect] as unknown as DOMRectList);
+        document.elementFromPoint = () => block.domNode!;
+        document.caretPositionFromPoint = () => ({ offsetNode: node, offset: rest }) as unknown as CaretPosition;
+        for (const type of ['mousedown', 'mouseup'])
+            block.domNode!.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 5, clientY: 5 }));
+    }
+
+    it('keeps the rendered DOM of plain text, which carries the spelling markers (#6170)', () => {
+        const [block] = leaves();
+        block.setCursor(1, 3, true);
+        const rendered = block.domNode!.firstChild;
+
+        clickAt(block, 2);
+
+        expect(muya.getSelection()).toMatchObject({ anchor: { offset: 2 }, focus: { offset: 2 } });
+        expect(block.domNode!.firstChild).toBe(rendered);
+    });
+
+    it.each([
+        ['hides the syntax of the old selection', 2, 16, 14],
+        ['reveals the syntax at the new caret', 10, 16, 0],
+    ])('%s', (_name, start, end, offset) => {
+        muya.setContent('**bold** and plain');
+        const [block] = leaves();
+        block.setCursor(offset, offset, true);
+        const expected = block.domNode!.innerHTML;
+        block.setCursor(start, end, true);
+        expect(block.domNode!.innerHTML).not.toBe(expected);
+
+        clickAt(block, offset);
+
+        expect(block.domNode!.innerHTML).toBe(expected);
+    });
+});
