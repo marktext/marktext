@@ -32,6 +32,16 @@
       />
     </div>
     <div class="sidebar-footer">
+      <icon-tooltip :content="t('menu.view.toggleSidebar')">
+        <button
+          type="button"
+          class="plain-button collapse-button"
+          :aria-label="t('menu.view.toggleSidebar')"
+          @click="layoutStore.TOGGLE_LAYOUT_ENTRY('showSideBar')"
+        >
+          <Fold aria-hidden="true" />
+        </button>
+      </icon-tooltip>
       <icon-tooltip :content="t('sideBar.icons.settings')">
         <button
           type="button"
@@ -58,6 +68,42 @@
       class="drag-bar"
     />
   </div>
+  <div
+    v-show="!showSideBar"
+    class="side-bar-collapsed"
+  >
+    <div class="collapsed-spacer" />
+    <icon-tooltip :content="t('menu.file.addFolder')">
+      <button
+        type="button"
+        class="plain-button add-folder-button"
+        :aria-label="t('menu.file.addFolder')"
+        @click="projectStore.ASK_FOR_OPEN_PROJECT()"
+      >
+        <Plus aria-hidden="true" />
+      </button>
+    </icon-tooltip>
+    <icon-tooltip :content="t('sideBar.icons.settings')">
+      <button
+        type="button"
+        class="plain-button settings-button"
+        :aria-label="t('sideBar.icons.settings')"
+        @click="projectStore.OPEN_SETTING_WINDOW()"
+      >
+        <Setting aria-hidden="true" />
+      </button>
+    </icon-tooltip>
+    <icon-tooltip :content="t('menu.view.toggleSidebar')">
+      <button
+        type="button"
+        class="plain-button expand-button"
+        :aria-label="t('menu.view.toggleSidebar')"
+        @click="toggleSideBar"
+      >
+        <Expand aria-hidden="true" />
+      </button>
+    </icon-tooltip>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -66,7 +112,7 @@ import { useLayoutStore } from '@/store/layout'
 import { useProjectStore } from '@/store/project'
 import { useEditorStore } from '@/store/editor'
 
-import { Search, Setting, Plus } from '@element-plus/icons-vue'
+import { Search, Setting, Plus, Fold, Expand } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import Tree from './tree.vue'
 import SideBarSearch from './search.vue'
@@ -140,6 +186,10 @@ onMounted(() => {
 
 const openSearch = (): void => {
   layoutStore.SET_LAYOUT({ rightColumn: 'search' })
+}
+
+const toggleSideBar = (): void => {
+  layoutStore.TOGGLE_LAYOUT_ENTRY('showSideBar')
 }
 
 const returnToFiles = (restoreFocus = true): void => {
@@ -226,4 +276,47 @@ const returnToFiles = (restoreFocus = true): void => {
 .drag-bar:hover {
   border-right: 2px solid var(--iconColor);
 }
+
+/* Thin strip that stays visible while the sidebar is collapsed. */
+.side-bar-collapsed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 100vh;
+  padding-top: 32px;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+  color: var(--sideBarColor);
+  user-select: none;
+  background: var(--sideBarBgColor);
+  border-right: 1px solid var(--itemBgColor);
+}
+
+/* Push the button down to mirror the expanded sidebar's footer position. */
+.collapsed-spacer {
+  flex: 1;
+}
+
+.side-bar-collapsed button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 2px;
+  border-radius: 4px;
+  color: var(--sideBarIconColor);
+}
+
+.side-bar-collapsed button:hover {
+  background: var(--sideBarItemHoverBgColor);
+}
+
+.side-bar-collapsed svg {
+  width: 16px;
+  height: 16px;
+}
+
 </style>
