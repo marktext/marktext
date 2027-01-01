@@ -305,6 +305,12 @@
       "open": "Documentstatistieken openen"
     }
   },
+  "mathCompletion": {
+    "label": "LaTeX-opdrachten",
+    "select": "Kiezen",
+    "insert": "Invoegen",
+    "close": "Sluiten"
+  },
   "commandPalette": {
     "placeholder": "Typ een opdracht om uit te voeren",
     "placeholders": {

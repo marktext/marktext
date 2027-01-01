@@ -305,6 +305,12 @@
       "open": "문서 통계 열기"
     }
   },
+  "mathCompletion": {
+    "label": "LaTeX 명령",
+    "select": "선택",
+    "insert": "삽입",
+    "close": "닫기"
+  },
   "commandPalette": {
     "placeholder": "실행할 명령을 입력하세요",
     "placeholders": {

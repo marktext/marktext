@@ -119,6 +119,7 @@ import {
   type IHeadingFoldState
 } from '@muyajs/core'
 import { getMuyaLocale } from '@/util/muyaLocale'
+import { bindMuya } from '@/latex/editors'
 import { createMuyaShortcutResolvers } from '@/util/muyaShortcuts'
 import { useCommandCenterStore } from '@/store/commandCenter'
 import { exportStyledHTML, type HeaderFooterPart } from '@/util/exportHtml'
@@ -263,6 +264,8 @@ const selectionChange = ref<ISelectionChangePayload | null>(null)
 // `shallowRef`: the engine instance is `markRaw`d anyway, and a deep ref
 // would map `Muya` through `UnwrapRef` and lose the class's own type.
 const editor = shallowRef<Muya | null>(null)
+let completion: ReturnType<typeof bindMuya> | undefined
+watch(() => currentFile.value?.id, () => completion?.reset())
 const getSearchSelection = (): string => editor.value?.getSearchSelection() ?? ''
 watch(() => commandCenterStore.activeKeybindings, () => {
   editor.value?.refreshShortcutHints()
@@ -1815,6 +1818,7 @@ onMounted(() => {
   const muya = markRaw(new Muya(ele, options))
   muya.init({ focus: editorStore.TAKE_OPEN_INTENT(currentFile.value?.pathname) !== false })
   editor.value = muya
+  completion = bindMuya(muya)
   muya.on('image-drop-error', () => {
     void notice.notify({ title: t('editor.imageDrop.failed'), type: 'error' })
   })
@@ -2061,6 +2065,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  completion?.destroy()
   releaseViewState?.()
   registerDocumentView(null)
   document.removeEventListener('selectionchange', readingSelectionChanged)

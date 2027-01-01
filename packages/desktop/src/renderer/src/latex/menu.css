@@ -1,0 +1,77 @@
+.mt-tex-popup {
+  position: fixed;
+  z-index: 4000;
+  box-sizing: border-box;
+  width: min(330px, calc(100vw - 16px));
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid var(--editorColor10);
+  border-radius: 10px;
+  color: var(--editorColor);
+  background: var(--editorBgColor);
+  box-shadow: 0 6px 24px #0002, 0 1px 5px #0001;
+  font: 13px/1.3 system-ui, sans-serif;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+.mt-tex-popup[hidden] { display: none; }
+/* The editor normally puts its live preview in the same space as the list. */
+.mu-editor[aria-controls^="mt-tex-options-"] .mu-math:not(.mu-hide) > .mu-math-render,
+.mu-editor[aria-controls^="mt-tex-options-"] .mu-active.mu-math-block > .mu-math-preview {
+  visibility: hidden;
+}
+.mt-tex-row {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  gap: 9px;
+  padding: 0 10px 0 2px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.mt-tex-row:hover { background: var(--editorColor04); }
+.mt-tex-row[aria-selected="true"] { background: var(--themeColor10); }
+.mt-tex-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 36px;
+  flex: none;
+  overflow: hidden;
+  font-size: 14px;
+}
+.mt-tex-symbol .katex { font-size: 1.12em; }
+.mt-tex-row[aria-selected="true"] .mt-tex-symbol { color: var(--themeColor); }
+.mt-tex-command {
+  font: 14px var(--mu-code-font-family, monospace);
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.mt-tex-row[aria-selected="true"] .mt-tex-command { font-weight: 600; }
+.mt-tex-hint { font: 13px monospace; opacity: .8; white-space: nowrap; }
+.mt-tex-keys {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  padding: 7px 6px 2px;
+  gap: 5px;
+  margin-top: 4px;
+  border-top: 1px solid var(--editorColor10);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.mt-tex-keys > span { opacity: .77; }
+.mt-tex-keys kbd {
+  font: 11px/16px system-ui, sans-serif;
+  border-radius: 4px;
+  padding: 0 5px;
+  background: var(--editorColor10);
+}
+.mt-tex-keys kbd:not(:first-child) { margin-left: 6px; }
+.mt-tex-status { margin-left: auto; font-variant-numeric: tabular-nums; }
+@media (max-width: 310px) {
+  .mt-tex-status, .mt-tex-hint { display: none; }
+}

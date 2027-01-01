@@ -305,6 +305,12 @@
       "open": "打开文档统计"
     }
   },
+  "mathCompletion": {
+    "label": "LaTeX 命令",
+    "select": "选择",
+    "insert": "补全",
+    "close": "关闭"
+  },
   "commandPalette": {
     "placeholder": "输入要执行的命令",
     "placeholders": {

@@ -28,6 +28,7 @@ import codeMirror, { setCursorAtFirstLine, setTextDirection } from '../../codeMi
 import { wordCount as getWordCount } from '@muyajs/core'
 import { adjustCursor, isWindows } from '../../util'
 import { getSourceExtraKeys } from '../../codeMirror/keybindings'
+import { bindSource } from '@/latex/editors'
 import bus from '../../bus'
 import { oneDarkThemes, railscastsThemes } from '@/config'
 
@@ -50,6 +51,8 @@ const sourceCodeContainer = ref<HTMLDivElement | null>(null)
 const editor = shallowRef<CodeMirror.Editor | null>(null)
 const viewDestroyed = ref(false)
 const tabId = ref<string | null>(null)
+let completion: ReturnType<typeof bindSource> | undefined
+watch(tabId, () => completion?.reset())
 let resizeObserver: ResizeObserver | undefined
 let releaseViewState: (() => void) | undefined
 
@@ -449,6 +452,7 @@ onMounted(() => {
   const codeMirrorInstance = markRaw(codeMirror(container, codeMirrorConfig))
 
   codeMirrorInstance.setOption('mode', markdownMathMode())
+  completion = bindSource(codeMirrorInstance, markdownMathMode)
 
   codeMirrorInstance.on('contextmenu', (_cm: CodeMirror.Editor, event: Event) => {
     event.preventDefault()
@@ -490,6 +494,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  completion?.destroy()
   releaseViewState?.()
   editor.value?.off('cursorActivity', documentViewChanged)
   resizeObserver?.disconnect()
