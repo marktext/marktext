@@ -1,3 +1,17 @@
+!macro customInit
+  !ifdef APP_ARM64
+    !ifndef APP_64
+      !ifndef APP_32
+        ${IfNot} ${IsNativeARM64}
+          MessageBox MB_OK|MB_ICONSTOP "This installer requires Windows on ARM64. For 64-bit Intel or AMD PCs, download the x64 installer for MarkText." /SD IDOK
+          SetErrorLevel 1633
+          Quit
+        ${EndIf}
+      !endif
+    !endif
+  !endif
+!macroend
+
 ; Windows remembers an "Open with" choice as a UserChoice naming this ProgId,
 ; and that pin outlives any reinstall, so the name must stay as it is.
 !define MT_PROGID "MarkText.Document"
