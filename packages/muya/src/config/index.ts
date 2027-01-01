@@ -159,6 +159,7 @@ export const CLASS_NAMES = genUpper2LowerKeyHash([
     'MU_LANGUAGE_INPUT',
     'MU_LINK',
     'MU_LINK_IN_BRACKET',
+    'MU_MODIFIER_HELD',
     'MU_LIST_ITEM',
     'MU_LOOSE_LIST_ITEM',
     'MU_DISPLAY_MATH',

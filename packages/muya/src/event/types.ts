@@ -11,7 +11,7 @@ export type Listener = (...args: any[]) => void;
 
 export interface IEvent {
     eventId: string;
-    target: HTMLElement | Document;
+    target: HTMLElement | Document | Window;
     event: string;
     listener: EventListenerOrEventListenerObject;
     capture?: boolean | AddEventListenerOptions;

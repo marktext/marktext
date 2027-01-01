@@ -88,6 +88,19 @@ function isPopoverTarget(wrapper: HTMLElement): boolean {
 export function attachLinkMouseHandlers(muya: Muya): void {
     const { eventCenter, domNode } = muya;
 
+    // Cmd/Ctrl-click follows a link, so advertise it with a pointer cursor
+    // while either modifier is held. Read the flags off the keyboard event
+    // itself: keydown and keyup then both settle the state, including when
+    // one of two held modifiers is released.
+    const setModifierHeld = (held: boolean) => {
+        domNode.classList.toggle(CLASS_NAMES.MU_MODIFIER_HELD, held);
+    };
+    const modifierKeyHandler = (event: Event) => {
+        if (event instanceof KeyboardEvent)
+            setModifierHeld(event.ctrlKey || event.metaKey);
+    };
+    const clearModifierHeld = () => setModifierHeld(false);
+
     const overHandler = (event: Event) => {
         // marktext `eventHandler/mouseEvent.js` gated the link-tools dispatch
         // on `!hideLinkPopup`: when the user sets `hideLinkPopup: true`, the
@@ -199,4 +212,13 @@ export function attachLinkMouseHandlers(muya: Muya): void {
     eventCenter.attachDOMEvent(domNode, 'mouseover', overHandler);
     eventCenter.attachDOMEvent(domNode, 'mouseout', outHandler);
     eventCenter.attachDOMEvent(domNode, 'click', clickHandler);
+
+    // Capture so a handler that stops propagation cannot hide a modifier
+    // press from the cursor state, and clear it if the window loses focus
+    // while the key is still down (the matching keyup then never arrives).
+    const { ownerDocument } = domNode;
+    eventCenter.attachDOMEvent(ownerDocument, 'keydown', modifierKeyHandler, true);
+    eventCenter.attachDOMEvent(ownerDocument, 'keyup', modifierKeyHandler, true);
+    if (ownerDocument.defaultView)
+        eventCenter.attachDOMEvent(ownerDocument.defaultView, 'blur', clearModifierHeld);
 }

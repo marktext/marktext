@@ -23,7 +23,7 @@ class EventCenter {
      * this ID
      */
     attachDOMEvent(
-        target: HTMLElement | Document,
+        target: HTMLElement | Document | Window,
         event: string,
         listener: EventListener,
         capture?: boolean | AddEventListenerOptions,
@@ -141,7 +141,7 @@ class EventCenter {
 
     // Determine whether the event has been bind
     private _checkHasBind(
-        cTarget: HTMLElement | Document,
+        cTarget: HTMLElement | Document | Window,
         cEvent: string,
         cListener: EventListenerOrEventListenerObject,
         cCapture?: boolean | AddEventListenerOptions,
