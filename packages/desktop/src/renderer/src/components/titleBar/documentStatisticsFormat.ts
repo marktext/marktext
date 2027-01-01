@@ -33,3 +33,19 @@ export const formatTimestamp = (
     return new Intl.DateTimeFormat('en', options).format(value)
   }
 }
+
+/**
+ * The creation time to display for the open document. Saving replaces the
+ * file atomically (temp file + rename), so the replacement's birthtime is
+ * the save time, not when the document was created. Keep the earliest
+ * birthtime observed for the document instead of the latest stat.
+ */
+export const resolveCreatedAt = (
+  previous: number | null | undefined,
+  next: number | null | undefined
+): number | null => {
+  const candidates = [previous, next].filter(
+    (value): value is number => value != null && Number.isFinite(value) && value > 0
+  )
+  return candidates.length ? Math.min(...candidates) : null
+}
