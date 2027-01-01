@@ -66,12 +66,9 @@ test.describe('math and diagrams', () => {
         // `$x^2$` source span is collapsed.
         await expect(mathWrapper).toHaveClass(/mu-hide/);
 
-        // Clicking the rendered KaTeX runs `_handleClickInlineRuleRender`,
-        // which `setCursor`s across the math source range read from the
-        // preview's data-start/data-end. That re-renders the token with the
-        // caret *inside* it, dropping the `mu-hide` class and revealing the
-        // editable `.mu-math-text` source span.
-        await page.locator(`${editor.mathRender} ${editor.katex}`).first().click();
+        // The preview owns the source range and can receive the click directly,
+        // even at the center of the nested KaTeX span (#6304).
+        await mathWrapper.locator(editor.mathRender).click();
         await expect(mathWrapper).not.toHaveClass(/mu-hide/);
         await expect(page.locator(editor.inlineMathText).first()).toBeVisible();
 
