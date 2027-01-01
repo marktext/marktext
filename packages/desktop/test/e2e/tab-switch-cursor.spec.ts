@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { ElectronApplication, Page } from 'playwright'
-import { launchWithMarkdown, sendIpcToRenderer, waitForMenuReady } from './helpers'
+import { readFileSync } from 'node:fs'
+import { clickMenuById, enterSourceMode, exitSourceMode, launchWithMarkdown, sendIpcToRenderer, waitForMenuReady } from './helpers'
 
 const tabSelector = '.tabs-container > li'
 
@@ -107,6 +108,29 @@ test.describe('Tab switch restores the per-tab caret', () => {
 // `engineHistoryByTab`; the `file-changed` handler replays it via
 // `editor.setHistory(...)` after the `setContent` swap, so an undo issued on a
 // returned-to tab walks that tab's history — not the tab that was last active.
+test('source mode keeps keyboard input in the visible editor after switching tabs (#6323)', async() => {
+  const { app, page, filePath } = await launchWithMarkdown('# List\n\nCamera\n')
+  try {
+    await enterSourceMode(page, app)
+    const line = page.locator('.source-code .CodeMirror-line')
+    await line.nth(2).click()
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+ArrowLeft' : 'Home')
+    await sendIpcToRenderer(app, 'mt::new-untitled-tab', true, 'beta\n')
+    await expect(line.first()).toHaveText('beta')
+    await sendIpcToRenderer(app, 'mt::switch-tab-by-index', 0)
+    await expect(line.nth(2)).toHaveText('Camera')
+    await page.keyboard.type('Z')
+    await expect(line.nth(2)).toHaveText('ZCamera')
+    await clickMenuById(app, 'fileSaveMenuItem')
+    await expect.poll(() => readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n'))
+      .toBe('# List\n\nZCamera\n')
+    await exitSourceMode(page, app)
+    await expect(page.locator('.editor-component .mu-paragraph').first()).toHaveText('ZCamera')
+  } finally {
+    await app.close()
+  }
+})
+
 test.describe('Tab switch restores the per-tab undo history', () => {
   let app: ElectronApplication
   let page: Page

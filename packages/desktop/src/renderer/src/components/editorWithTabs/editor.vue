@@ -1511,13 +1511,18 @@ const handleFileChange = (payload: unknown) => {
   const {
     id,
     markdown: newMarkdown,
-    cursor: newCursor,
-    muyaIndexCursor,
+    cursor,
+    muyaIndexCursor: indexCursor,
     history: payloadHistory,
     scrollTop,
     isReload,
     reason
   } = (payload ?? {}) as FileChangePayload
+  // Muya stays mounted behind CodeMirror. Restoring a native selection there
+  // takes keyboard focus even while the source view is covering it.
+  const restoreSelection = !sourceCode.value || reason === 'source-handoff'
+  const newCursor = restoreSelection ? cursor : undefined
+  const muyaIndexCursor = restoreSelection ? indexCursor : undefined
   if (!editor.value) return
   const container = getScrollContainer()
   if (!container) return
