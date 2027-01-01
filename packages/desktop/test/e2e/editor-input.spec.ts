@@ -261,3 +261,30 @@ test.describe('Edit > Select All (item 169)', () => {
     await expect(page.locator('.search-bar')).toBeHidden({ timeout: 5000 })
   })
 })
+
+test('Select All from the custom title bar keeps the editor selection target (#5787)', async() => {
+  test.skip(process.platform === 'darwin', 'macOS uses the system application menu')
+  const { app, page } = await launchWithMarkdown('First paragraph.\n\nLast paragraph.\n', {
+    preferences: { titleBarStyle: 'custom', language: 'en' }
+  })
+  try {
+    // Playwright cannot click a native popup. Invoke the actual menu item when the popup opens.
+    await app.evaluate(({ Menu }) => {
+      const menu = Menu.getApplicationMenu()
+      const item = menu?.items.flatMap(entry => entry.submenu?.items ?? [])
+        .find(entry => entry.label === 'Select All')
+      if (!menu || !item) throw new Error('Select All menu item not found')
+      menu.popup = options => item.click(undefined, options?.window)
+    })
+
+    await page.locator('.mu-paragraph').first().click()
+    const button = page.locator('.frameless-titlebar-menu')
+    const selection = () => page.evaluate(() => window.getSelection()?.toString())
+    await button.click()
+    await expect.poll(selection).toBe('First paragraph.')
+    await button.click()
+    await expect.poll(selection).toContain('Last paragraph.')
+  } finally {
+    await app.close()
+  }
+})

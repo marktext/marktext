@@ -56,6 +56,7 @@
           class="plain-button frameless-titlebar-menu title-no-drag"
           aria-haspopup="menu"
           :aria-label="t('titleBar.applicationMenu')"
+          @mousedown.prevent
           @click.stop="handleMenuClick"
         >
           <span class="text-center-vertical">&#9776;</span>
