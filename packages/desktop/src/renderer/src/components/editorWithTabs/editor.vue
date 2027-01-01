@@ -4,7 +4,6 @@
     :class="[
       { typewriter: typewriter, focus: focus, source: sourceCode, 'viewer-open': viewerOpen }
     ]"
-    :dir="textDirection"
   >
     <div
       ref="editorRef"
@@ -1451,6 +1450,34 @@ const handleInlineFormat = (type: unknown) => {
   editor.value && editor.value.format(type as string)
 }
 
+const applyDocumentDir = (dir: 'rtl' | 'ltr' | null) => {
+  ;(editor.value?.domNode as HTMLElement | null)?.setAttribute('dir', dir ?? 'ltr')
+  sendDirectionMenuState(dir)
+}
+
+const sendDirectionMenuState = (
+  documentDir: 'rtl' | 'ltr' | null,
+  blockDir: 'rtl' | 'ltr' | null = null
+) => {
+  const { windowId } = (window.marktext?.env ?? { windowId: -1 }) as { windowId: number }
+  window.electron.ipcRenderer.send('mt::update-direction-menu', windowId, { documentDir, blockDir })
+}
+
+const handleDirectionAction = (payload: unknown) => {
+  const { scope, dir } = (payload ?? {}) as {
+    scope: 'document' | 'block'
+    dir: 'rtl' | 'ltr' | null
+  }
+  if (!editor.value) return
+  if (scope === 'document') {
+    editor.value.setDocumentDirection(dir)
+    applyDocumentDir(dir)
+  } else {
+    editor.value.setBlockDirection(dir)
+    sendDirectionMenuState(editor.value.documentDir ?? null, editor.value.getBlockDirection())
+  }
+}
+
 const handleDialogTableConfirm = () => {
   dialogTableVisible.value = false
   editor.value && editor.value.createTable(tableChecker)
@@ -1469,6 +1496,7 @@ const setMarkdownToEditor = (payload: unknown) => {
     // `setContent` resets the document and clears the undo history; only set a
     // cursor afterwards (a freshly-opened file has no history to restore).
     editor.value.setContent(newMarkdown ?? '')
+    applyDocumentDir(editor.value.documentDir ?? null)
     renderedDocumentId = id ?? currentFile.value?.id ?? null
     renderedMarkdown = newMarkdown ?? ''
     // Seed baseline ID 0 from engine serialization so undoing the first edit marks the tab clean.
@@ -1559,6 +1587,9 @@ const handleFileChange = (payload: unknown) => {
         loadingContent = false
       }
       preSourceModeSelection = null
+      // Apply the document direction parsed from the source-mode markdown so the
+      // editor DOM reflects any direction change the user made in source mode.
+      applyDocumentDir(editor.value.documentDir ?? null)
       editorStore.UPDATE_TOC(editor.value.getTOC())
       // Map the CodeMirror `{ line, ch }` cursor onto a block-key cursor so the
       // WYSIWYG caret lands where the source-mode cursor was (PG2).
@@ -1575,6 +1606,7 @@ const handleFileChange = (payload: unknown) => {
       } finally {
         loadingContent = false
       }
+      applyDocumentDir(editor.value.documentDir ?? null)
       editorStore.UPDATE_TOC(editor.value.getTOC())
       if (newCursor) {
         applyCursor(editor.value, newCursor)
@@ -1582,6 +1614,7 @@ const handleFileChange = (payload: unknown) => {
     } else {
       // setContent clears history; restore this tab’s engine history after replacing its document.
       editor.value.setContent(newMarkdown)
+      applyDocumentDir(editor.value.documentDir ?? null)
       // Tab switch swaps content without firing `json-change`, so re-seed the
       // TOC (otherwise returning to an open tab keeps the other tab's TOC).
       editorStore.UPDATE_TOC(editor.value.getTOC())
@@ -1865,6 +1898,9 @@ onMounted(() => {
   )
   document.addEventListener('selectionchange', readingSelectionChanged)
   registerDocumentView((value) => muya.setReadOnly(value))
+  // The constructor captures documentDir, but nothing sets the DOM `dir`
+  // attribute for the first document; only later setContent calls do.
+  applyDocumentDir(muya.documentDir ?? null)
   // The first document's content is set via constructor options, so no
   // `file-loaded` / `setMarkdownToEditor` runs for it — seed its TOC here.
   editorStore.UPDATE_TOC(muya.getTOC())
@@ -1917,6 +1953,7 @@ onMounted(() => {
   bus.on('duplicate', handleParagraph)
   bus.on('createParagraph', handleParagraph)
   bus.on('deleteParagraph', handleParagraph)
+  bus.on('direction-action', handleDirectionAction)
   bus.on('insertParagraph', handleInsertParagraph)
   bus.on('scroll-to-header', scrollToHeader)
   bus.on('scroll-to-anchor-element', scrollToAnchorElement)
@@ -1925,6 +1962,10 @@ onMounted(() => {
   bus.on('switch-spellchecker-language', switchSpellcheckLanguage)
   bus.on('open-command-spellchecker-switch-language', openSpellcheckerLanguageCommand)
   bus.on('replace-misspelling', replaceMisspelling)
+
+  editor.value.on('muya-document-dir-change', (dir: unknown) => {
+    applyDocumentDir((dir as 'rtl' | 'ltr' | null) ?? null)
+  })
 
   // Engine json-change emits operations; the desktop pipeline consumes a derived document snapshot.
   editor.value.on('json-change', () => {
@@ -2054,6 +2095,9 @@ onMounted(() => {
       editorStore.PERSIST_CURSOR(currentFile.value.id, editor.value.getSelectionState())
     }
     pushSelectionMenuState(changes)
+    if (editor.value) {
+      sendDirectionMenuState(editor.value.documentDir ?? null, editor.value.getBlockDirection())
+    }
   })
 
 
@@ -2090,6 +2134,7 @@ onBeforeUnmount(() => {
   bus.off('duplicate', handleParagraph)
   bus.off('createParagraph', handleParagraph)
   bus.off('deleteParagraph', handleParagraph)
+  bus.off('direction-action', handleDirectionAction)
   bus.off('insertParagraph', handleInsertParagraph)
   bus.off('scroll-to-header', scrollToHeader)
   bus.off('scroll-to-anchor-element', scrollToAnchorElement)

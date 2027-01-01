@@ -171,6 +171,10 @@ export interface IpcSendChannels {
   'mt::set-user-preference': [partial: unknown]
   'mt::shell::open-external': [url: string]
   'mt::shell::show-item': [fullPath: string]
+  'mt::update-direction-menu': [
+    windowId: number,
+    state: { documentDir: 'rtl' | 'ltr' | null; blockDir: 'rtl' | 'ltr' | null }
+  ]
   'mt::update-format-menu': [windowId: number, state: Record<string, boolean>]
   'mt::update-line-ending-menu': [windowId: number, lineEnding: LineEnding]
   'mt::update-sidebar-menu': [windowId: number, visible: boolean]
@@ -224,6 +228,9 @@ export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::editor-ask-file-save': []
   'mt::editor-ask-file-save-as': []
   'mt::editor-close-tab': [tabId?: string]
+  'mt::editor-direction-action': [
+    payload: { scope: 'document' | 'block'; dir: 'rtl' | 'ltr' | null }
+  ]
   'mt::editor-edit-action': [action: string]
   'mt::editor-format-action': [payload: { type: string }]
   'mt::editor-move-file': []

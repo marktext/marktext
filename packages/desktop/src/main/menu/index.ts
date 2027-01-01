@@ -5,7 +5,11 @@ import log from 'electron-log'
 import { isOsx, isWindows } from '../config'
 import { updateSidebarMenu } from '../menu/actions/edit'
 import { updateFormatMenu } from '../menu/actions/format'
-import { updateSelectionMenus, type SelectionState } from '../menu/actions/paragraph'
+import {
+  updateDirectionMenu,
+  updateSelectionMenus,
+  type SelectionState
+} from '../menu/actions/paragraph'
 import { onInternalChannel } from '../utils/internalIpc'
 import { viewLayoutChanged } from '../menu/actions/view'
 import configureMenu, { configSettingMenu } from '../menu/templates'
@@ -96,7 +100,7 @@ class AppMenu {
 
   relocateRecentlyUsedDocuments(move: ResourceMove): void {
     const documents = this._recentDocuments.relocate(move)
-    this.updateAppMenu(documents.map(document => document.pathname))
+    this.updateAppMenu(documents.map((document) => document.pathname))
   }
 
   removeRecentlyUsedDocument(filePath: string): void {
@@ -422,6 +426,19 @@ class AppMenu {
       this._applyDocumentMode(windowId, () => this.updateLineEndingMenu(windowId, lineEnding))
     })
     ipcMain.on(
+      'mt::update-direction-menu',
+      (
+        _e,
+        windowId: number,
+        state: { documentDir: 'rtl' | 'ltr' | null; blockDir: 'rtl' | 'ltr' | null }
+      ) => {
+        if (!this.has(windowId)) return
+        this._applyDocumentMode(windowId, (menu) =>
+          updateDirectionMenu(menu, state.documentDir, state.blockDir)
+        )
+      }
+    )
+    ipcMain.on(
       'mt::update-format-menu',
       (_e, windowId: number, formats: Record<string, boolean>) => {
         if (!this.has(windowId)) {
@@ -505,7 +522,6 @@ const updateMenuItem = (oldMenus: Menu, newMenus: Menu, id: string): void => {
     newItem.checked = oldItem.checked
   }
 }
-
 
 // Each window owns a menu; switch the application menu when the active window changes.
 

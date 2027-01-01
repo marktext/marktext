@@ -130,13 +130,9 @@
           :options="getTabSizeOptions()"
           :on-change="(value) => onSelectChange('tabSize', value)"
         />
-        <cur-select
-          id="setting-textDirection"
-          :description="preferenceLabel('textDirection')"
-          :value="textDirection"
-          :options="getTextDirectionOptions()"
-          :on-change="(value) => onSelectChange('textDirection', value)"
-        />
+        <p class="pref-note">
+          {{ t('preferences.editor.misc.textDirection.deprecation') }}
+        </p>
         <bool
           id="setting-autoCheck"
           :description="preferenceLabel('autoCheck')"
@@ -239,7 +235,6 @@ import TextBox from '../common/textBox/index.vue'
 import {
   getTabSizeOptions,
   getEndOfLineOptions,
-  getTextDirectionOptions,
   getTrimTrailingNewlineOptions,
   getDefaultEncodingOptions
 } from './config'
@@ -264,7 +259,6 @@ const {
   autoPairQuote,
   tabSize,
   endOfLine,
-  textDirection,
   codeFontSize,
   codeFontFamily,
   codeBlockLineNumbers,
@@ -287,6 +281,12 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
 </script>
 
 <style scoped>
+.pref-note {
+  font-size: 13px;
+  color: var(--editorColor60);
+  margin: 8px 0;
+}
+
 .pref-editor .image-ctrl {
   font-size: 14px;
   user-select: none;
