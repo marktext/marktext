@@ -7,7 +7,8 @@ import {
 import {
   formatCount,
   formatCountPair,
-  formatTimestamp
+  formatTimestamp,
+  resolveCreatedAt
 } from '@/components/titleBar/documentStatisticsFormat'
 
 describe('document statistics persistence', () => {
@@ -52,6 +53,17 @@ describe('document statistics formatting', () => {
   it('localizes number grouping', () => {
     expect(formatCount(1024, 'en')).toBe('1,024')
     expect(formatCount(1024, 'de')).toBe('1.024')
+  })
+
+  it('keeps the earliest creation time across atomic saves', () => {
+    const created = Date.UTC(2025, 0, 1)
+    const saved = Date.UTC(2026, 0, 1)
+    // birthtime after an atomic save is the save time, not the creation time
+    expect(resolveCreatedAt(created, saved)).toBe(created)
+    expect(resolveCreatedAt(null, created)).toBe(created)
+    expect(resolveCreatedAt(created, 0)).toBe(created)
+    expect(resolveCreatedAt(null, 0)).toBeNull()
+    expect(resolveCreatedAt(undefined, Number.NaN)).toBeNull()
   })
 
   it('formats a valid timestamp and rejects unavailable values', () => {
