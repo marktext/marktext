@@ -425,8 +425,9 @@ blockquote .mu-hide.mu-math > .mu-math-render {
     color: var(--editor-color-50);
 }
 
-/* header space */
+/* Keep the hidden marker spacing outside the heading’s text decoration. */
 .mu-header-tight-space {
+    display: inline-block;
     margin-left: -0.3em;
 }
 
