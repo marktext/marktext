@@ -22,6 +22,12 @@ On Red Hat-based distributions:
 sudo dnf install libX11-devel libxkbfile-devel libsecret-devel fontconfig-devel
 ```
 
+On SLES/openSUSE:
+
+```sh
+sudo zypper install libX11-devel libxkbfile-devel libsecret-devel fontconfig-devel rpm-build
+```
+
 On Arch Linux:
 
 ```sh
