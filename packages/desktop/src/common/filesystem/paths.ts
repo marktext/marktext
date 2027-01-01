@@ -27,7 +27,8 @@ export const IMAGE_EXTENSIONS: readonly string[] = Object.freeze([
   'png',
   'gif',
   'svg',
-  'webp'
+  'webp',
+  'avif'
 ])
 
 // Extensions the OS shell will execute rather than open in an application.

@@ -156,7 +156,7 @@ export async function checkImageContentType(url: string): Promise<boolean | null
         if (!contentType)
             return null;
 
-        return /^image\/(?:jpeg|png|gif|svg\+xml|webp)$/.test(contentType);
+        return /^image\/(?:jpeg|png|gif|svg\+xml|webp|avif)$/.test(contentType);
     }
     catch {
         return null;

@@ -50,8 +50,8 @@ describe('checkImageContentType (#3837)', () => {
         expect(await checkImageContentType(sameOrigin('/badge'))).toBe(true);
     });
 
-    it('accepts a bare same-origin image content type', async () => {
-        mockFetch(200, 'image/png');
+    it.each(['image/png', 'image/avif'])('accepts the same-origin image content type %s', async (type) => {
+        mockFetch(200, type);
         expect(await checkImageContentType(sameOrigin('/badge'))).toBe(true);
     });
 
@@ -132,6 +132,12 @@ describe('getImageSrc — relative local image paths anchored to window.DIRNAME'
                 isUnknownType: false,
                 src: 'file:///home/user/docs/assets/foo.png',
             });
+        });
+    });
+
+    it('resolves a local AVIF image against the document directory', () => {
+        withDirname(DIRNAME, () => {
+            expect(getImageSrc('assets/cover.avif').src).toBe('file:///home/user/docs/assets/cover.avif');
         });
     });
 

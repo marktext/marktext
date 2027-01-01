@@ -1,7 +1,7 @@
 // Absolute POSIX, UNC and drive paths must not be resolved against the document directory.
 export const ABSOLUTE_LOCAL_REG = /^(?:\/|\\\\|[a-z]:\\|[a-z]:\/).+/i;
 
-const IMAGE_EXT_REG = /\.(?:jpeg|jpg|png|gif|svg|webp)(?=\?|$)/i;
+const IMAGE_EXT_REG = /\.(?:jpeg|jpg|png|gif|svg|webp|avif)(?=\?|$)/i;
 
 // At least two characters, so a Windows drive letter (`C:`) is not a scheme.
 const URL_SCHEME_REG = /^[a-z][a-z\d+.-]+:/i;
