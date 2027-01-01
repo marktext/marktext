@@ -399,6 +399,17 @@ class TextSelection {
             focus.offset,
         );
 
+        // Recreating an unchanged native range interrupts the platform's active text input state.
+        const selection = this._doc.getSelection();
+        if (
+            selection?.anchorNode === anchorNode
+            && selection.anchorOffset === anchorOffset
+            && selection.focusNode === focusNode
+            && selection.focusOffset === focusOffset
+        ) {
+            return;
+        }
+
         this._select(anchorNode, anchorOffset);
         this._setFocus(focusNode, focusOffset);
     }
