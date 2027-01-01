@@ -109,14 +109,22 @@ export const isImageFile = (filepath: string): boolean => {
 }
 
 /**
- * Returns true if the path is a markdown file or symbolic link to one.
+ * True when `filepath` is a markdown document: a regular file with a markdown
+ * extension, or a symlink to a regular file whose link path or target path
+ * has one. The link name is enough on its own, so `README.md` pointing at an
+ * extensionless blob still opens (#6172). A link without a markdown extension
+ * still needs one on the target, and a link to anything other than a regular
+ * file does not qualify.
  */
 export const isMarkdownFile = (filepath: string): boolean => {
   if (!isFile2(filepath)) return false
 
   if (isSymbolicLink(filepath)) {
     const targetPath = path.resolve(path.dirname(filepath), fs.readlinkSync(filepath))
-    return isFile(targetPath) && hasMarkdownExtension(targetPath)
+    // isFile is lstat, not stat: the immediate target has to be a regular
+    // file, so a directory or another symlink does not qualify.
+    if (!isFile(targetPath)) return false
+    return hasMarkdownExtension(filepath) || hasMarkdownExtension(targetPath)
   }
   return hasMarkdownExtension(filepath)
 }
