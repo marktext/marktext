@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  DOCUMENT_STATISTICS_CREATED_AT_MAX_ENTRIES,
+  DOCUMENT_STATISTICS_CREATED_AT_STORAGE_KEY,
   DOCUMENT_STATISTICS_METRIC_STORAGE_KEY,
+  loadCreatedAt,
   loadStatMetric,
+  rememberCreatedAt,
   saveStatMetric
 } from '@/components/titleBar/documentStatisticsPersistence'
 import {
@@ -41,6 +45,71 @@ describe('document statistics persistence', () => {
   })
 })
 
+describe('document creation time persistence', () => {
+  const created = Date.UTC(2025, 0, 1)
+  const saved = Date.UTC(2026, 0, 1)
+
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('keeps the earliest birthtime for a path across saves and tab switches', () => {
+    rememberCreatedAt('/notes/a.md', created)
+    rememberCreatedAt('/notes/b.md', saved)
+    // Switching back to A after an atomic save: the stat now reports the
+    // save time as birthtime, but the remembered date must win.
+    expect(rememberCreatedAt('/notes/a.md', saved)).toBe(created)
+    expect(loadCreatedAt('/notes/a.md')).toBe(created)
+    expect(loadCreatedAt('/notes/b.md')).toBe(saved)
+  })
+
+  it('remembers the creation time across restarts', () => {
+    rememberCreatedAt('/notes/a.md', created)
+    // A restart only loses in-memory state; localStorage is read again.
+    expect(loadCreatedAt('/notes/a.md')).toBe(created)
+  })
+
+  it('has no remembered date for a Save As target until it is observed', () => {
+    rememberCreatedAt('/notes/a.md', created)
+    expect(loadCreatedAt('/notes/a-copy.md')).toBeNull()
+    expect(rememberCreatedAt('/notes/a-copy.md', saved)).toBe(saved)
+    expect(loadCreatedAt('/notes/a.md')).toBe(created)
+  })
+
+  it('can replace a remembered date proven to belong to another file', () => {
+    rememberCreatedAt('/notes/a.md', saved)
+    expect(rememberCreatedAt('/notes/a.md', created, { replace: true })).toBe(created)
+    expect(loadCreatedAt('/notes/a.md')).toBe(created)
+  })
+
+  it('ignores corrupt or invalid stored data', () => {
+    localStorage.setItem(DOCUMENT_STATISTICS_CREATED_AT_STORAGE_KEY, 'not json')
+    expect(loadCreatedAt('/notes/a.md')).toBeNull()
+    localStorage.setItem(
+      DOCUMENT_STATISTICS_CREATED_AT_STORAGE_KEY,
+      JSON.stringify({ '/notes/a.md': { createdAt: 'yesterday' } })
+    )
+    expect(loadCreatedAt('/notes/a.md')).toBeNull()
+    expect(rememberCreatedAt('/notes/a.md', Number.NaN)).toBeNull()
+    expect(loadCreatedAt('/notes/a.md')).toBeNull()
+  })
+
+  it('does not throw when storage access fails', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new Error('storage unavailable')
+    })
+    expect(rememberCreatedAt('/notes/a.md', created)).toBe(created)
+  })
+
+  it('bounds the store by evicting the least recently seen paths', () => {
+    for (let i = 0; i <= DOCUMENT_STATISTICS_CREATED_AT_MAX_ENTRIES; i++) {
+      rememberCreatedAt(`/notes/${i}.md`, created, { now: created + i })
+    }
+    expect(loadCreatedAt('/notes/0.md')).toBeNull()
+    expect(loadCreatedAt(`/notes/${DOCUMENT_STATISTICS_CREATED_AT_MAX_ENTRIES}.md`)).toBe(created)
+  })
+})
+
 describe('document statistics formatting', () => {
   it('puts the selection before the document count', () => {
     expect(formatCountPair(5, 3, 'en')).toBe('3 / 5')
@@ -59,11 +128,18 @@ describe('document statistics formatting', () => {
     const created = Date.UTC(2025, 0, 1)
     const saved = Date.UTC(2026, 0, 1)
     // birthtime after an atomic save is the save time, not the creation time
-    expect(resolveCreatedAt(created, saved)).toBe(created)
+    expect(resolveCreatedAt(created, saved, saved)).toBe(created)
     expect(resolveCreatedAt(null, created)).toBe(created)
     expect(resolveCreatedAt(created, 0)).toBe(created)
     expect(resolveCreatedAt(null, 0)).toBeNull()
     expect(resolveCreatedAt(undefined, Number.NaN)).toBeNull()
+  })
+
+  it('distrusts a remembered date later than the last modification', () => {
+    const created = Date.UTC(2025, 0, 1)
+    const modified = Date.UTC(2025, 5, 1)
+    const rememberedFromAnotherFile = Date.UTC(2026, 0, 1)
+    expect(resolveCreatedAt(rememberedFromAnotherFile, created, modified)).toBe(created)
   })
 
   it('formats a valid timestamp and rejects unavailable values', () => {
