@@ -105,8 +105,19 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Calendar, Clock, Lock } from '@element-plus/icons-vue'
 import type { FileWordCount } from '@shared/types/files'
-import { formatCountPair, formatTimestamp } from './documentStatisticsFormat'
-import { loadStatMetric, saveStatMetric, type StatMetric } from './documentStatisticsPersistence'
+import {
+  formatCountPair,
+  formatTimestamp,
+  resolveCreatedAt,
+  resolveRefreshedCreatedAt
+} from './documentStatisticsFormat'
+import {
+  loadCreatedAt,
+  loadStatMetric,
+  rememberCreatedAt,
+  saveStatMetric,
+  type StatMetric
+} from './documentStatisticsPersistence'
 
 const props = defineProps<{
   pathname?: string
@@ -152,6 +163,7 @@ const visible = ref(false)
 const activeMetric = ref<StatMetric>(loadStatMetric())
 const fileInfo = ref<{ createdAt: number | null; modifiedAt: number | null } | null>(null)
 let fileInfoRequest = 0
+let fileInfoPathname: string | undefined
 
 const metricRows = computed(() => {
   const metrics = props.wordCount
@@ -197,15 +209,36 @@ const refreshFileInfo = async (): Promise<void> => {
     return
   }
 
+  const remembered = loadCreatedAt(pathname)
+  // The date already shown for this path counts as remembered too. If
+  // writing it to storage failed on an earlier refresh, storage has
+  // nothing to read back, and this in-memory value is the only record of
+  // the original creation time.
+  const previous = fileInfoPathname === pathname ? fileInfo.value : null
   try {
     const stats = await window.fileUtils.stat(pathname)
     if (request !== fileInfoRequest) return
-    fileInfo.value = {
-      createdAt: stats.birthtimeMs > 0 ? stats.birthtimeMs : null,
-      modifiedAt: stats.mtimeMs > 0 ? stats.mtimeMs : null
+    const modifiedAt = stats.mtimeMs > 0 ? stats.mtimeMs : null
+    const { createdAt, knownCreatedAt } = resolveRefreshedCreatedAt(
+      remembered,
+      previous?.createdAt,
+      stats.birthtimeMs,
+      modifiedAt
+    )
+    if (createdAt != null) {
+      rememberCreatedAt(pathname, createdAt, {
+        replace: knownCreatedAt != null && createdAt > knownCreatedAt
+      })
     }
+    fileInfoPathname = pathname
+    fileInfo.value = { createdAt, modifiedAt }
   } catch {
-    if (request === fileInfoRequest) fileInfo.value = null
+    if (request !== fileInfoRequest) return
+    // A failed stat must not erase a creation time we already know.
+    const createdAt = resolveCreatedAt(remembered, previous?.createdAt)
+    fileInfoPathname = pathname
+    fileInfo.value =
+      createdAt != null ? { createdAt, modifiedAt: previous?.modifiedAt ?? null } : null
   }
 }
 
@@ -213,10 +246,18 @@ watch(activeMetric, saveStatMetric)
 
 watch(
   () => props.pathname,
-  () => {
+  (pathname) => {
     fileInfoRequest += 1
-    fileInfo.value = null
-  }
+    fileInfoPathname = pathname
+    // Show the remembered creation time straight away, then refresh it.
+    // Observing the file when it becomes active captures its birthtime
+    // before an atomic save can replace it and reset that birthtime
+    // (#6351); the remembered value survives tab switches and restarts.
+    const remembered = pathname ? loadCreatedAt(pathname) : null
+    fileInfo.value = remembered != null ? { createdAt: remembered, modifiedAt: null } : null
+    void refreshFileInfo()
+  },
+  { immediate: true }
 )
 
 watch(
