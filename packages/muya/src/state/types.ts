@@ -3,6 +3,11 @@ import type { ListDelimiter, ListStyle } from '../utils/listMarker';
 
 export interface IParagraphState {
     name: 'paragraph';
+    meta?: {
+        // Set on a link reference definition whose source had no blank line
+        // before the next one. Ignored unless both are still definitions.
+        packedWithNext?: boolean;
+    };
     text: string;
 }
 

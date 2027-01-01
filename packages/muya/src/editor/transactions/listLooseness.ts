@@ -6,6 +6,7 @@ import { MarkdownToState } from '../../state/markdownToState';
 import { stateAtPath as atPath } from '../../state/paths';
 import ExportMarkdown from '../../state/stateToMarkdown';
 import { isAnyListState, markdownListMarker } from '../../state/types';
+import { isReferenceDefinition } from '../../utils/marked/referenceDefinition';
 
 type TList = IBulletListState | IOrderListState | ITaskListState;
 
@@ -31,9 +32,11 @@ function changesLayout(previous: readonly TState[], root: readonly TState[], pat
     if (isState(owner) && owner.name === 'paragraph') {
         const before = atPath(previous, path.slice(0, -1));
         // An empty final paragraph can disappear on export/import; its first
-        // visible character makes the separator affect list looseness.
+        // visible character makes the separator affect list looseness. Packed
+        // reference definitions need a separator once either stops being one.
         return !isState(before) || before.name !== 'paragraph'
-            || /^[ \t\r\n]*$/.test(before.text) !== /^[ \t\r\n]*$/.test(owner.text);
+            || /^[ \t\r\n]*$/.test(before.text) !== /^[ \t\r\n]*$/.test(owner.text)
+            || isReferenceDefinition(before.text) !== isReferenceDefinition(owner.text);
     }
     return isState(owner) && (owner.name === 'html-block' || owner.name === 'thematic-break');
 }
