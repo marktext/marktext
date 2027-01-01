@@ -6,9 +6,10 @@ const translations = vi.hoisted(() => ({
   'menu.file.openRecentMore': 'Search Recent (translated)',
   'menu.file.clearRecentlyUsed': 'Clear Recently Used (translated)'
 }))
+const openFileOrFolder = vi.hoisted(() => vi.fn())
 
 vi.mock('electron', () => ({ app: { quit: vi.fn() } }))
-vi.mock('main_renderer/menu/actions/file', () => ({}))
+vi.mock('main_renderer/menu/actions/file', () => ({ openFileOrFolder }))
 vi.mock('main_renderer/menu/actions/marktext', () => ({ userSetting: vi.fn() }))
 vi.mock('main_renderer/i18n', () => ({
   t: (key: keyof typeof translations) => translations[key] ?? key
@@ -60,5 +61,16 @@ describe('File menu recent documents', () => {
     )
 
     expect(recentEntries).toHaveLength(12)
+  })
+
+  it('keeps the end of long paths visible and opens the original path', async() => {
+    const filePath = `/notes/${'project/'.repeat(16)}meeting-notes.md`
+    const [item] = openRecentSubmenu(await buildFileSubmenu(false, [filePath]))
+    expect(item.label).toMatch(/^….+meeting-notes\.md$/)
+    expect(item.label?.length).toBeLessThan(filePath.length)
+
+    const window = {} as never
+    item.click?.(item as never, window, {} as never)
+    expect(openFileOrFolder).toHaveBeenCalledWith(window, filePath)
   })
 })
