@@ -216,7 +216,8 @@
       "rename": "Yeniden Adlandır",
       "copyPath": "Yolu kopyala",
       "showInFolder": "Klasörde göster",
-      "showInSideBar": "Kenar çubuğunda göster"
+      "showInSideBar": "Kenar çubuğunda göster",
+      "moveToNewWindow": "Yeni pencereye taşı"
     }
   },
   "search": {

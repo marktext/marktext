@@ -216,7 +216,8 @@
       "rename": "이름 바꾸기",
       "copyPath": "경로 복사",
       "showInFolder": "폴더에서 보기",
-      "showInSideBar": "사이드바에서 보기"
+      "showInSideBar": "사이드바에서 보기",
+      "moveToNewWindow": "새 창으로 이동"
     }
   },
   "search": {

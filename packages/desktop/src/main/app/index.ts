@@ -56,6 +56,9 @@ class App {
     this._windowManager = this._accessor.windowManager
 
     this._listenForIpcMain()
+    this._accessor.sessionHost.setWindowFactory((prepared) =>
+      this._createEditorWindow(null, [], [], {}, {}, prepared)
+    )
     this._themeListenerRegistered = false
   }
 

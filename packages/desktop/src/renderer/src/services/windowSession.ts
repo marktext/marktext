@@ -2,6 +2,7 @@ import { requestWindowCheckpoint } from '@/store/checkpoint'
 import { nextTick, watch, type WatchStopHandle } from 'vue'
 import debounce from 'lodash/debounce'
 import type {
+  DetachDocumentOptions,
   DocumentSnapshot,
   ManagedDocumentPayload,
   ManagedSaveResult,
@@ -147,6 +148,7 @@ class WindowSession {
         if (result.status !== 'registered') throw new Error('New document was not registered')
       },
       close: (ids) => this._close(ids),
+      detach: (id, options) => this._detach(id, options),
       saveAll: async(closeTabs) => {
         if (closeTabs) await this._close(this._editor.tabs.map((file) => file.id))
         else
@@ -555,6 +557,20 @@ class WindowSession {
       this._context.contextToken,
       ids
     )
+  }
+
+  private async _detach(id: string, options?: DetachDocumentOptions): Promise<void> {
+    if (!id || !this._context) return
+    this._schedule.cancel()
+    const result = await window.electron.ipcRenderer.invoke(
+      'mt::state::detach-document',
+      this._context.contextToken,
+      id,
+      options
+    )
+    if (result.status === 'failed') {
+      this._failure(new Error(result.reason ?? 'detach-failed'))
+    }
   }
 
   private _failure(error: unknown): void {

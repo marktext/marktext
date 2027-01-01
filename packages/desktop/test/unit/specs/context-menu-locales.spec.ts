@@ -35,4 +35,19 @@ describe('context menu locale coverage', () => {
       expect(copyPath).not.toBe('')
     }
   })
+
+  it('defines the tab Move to new window label for every supported desktop locale', () => {
+    for (const language of getSupportedLanguages()) {
+      const localePath = path.join(localesDir, `${language}.json`)
+      const locale = JSON.parse(fs.readFileSync(localePath, 'utf8')) as {
+        contextMenu?: { tabs?: { moveToNewWindow?: unknown } }
+      }
+
+      const moveToNewWindow = locale.contextMenu?.tabs?.moveToNewWindow
+      expect(moveToNewWindow, `${language} contextMenu.tabs.moveToNewWindow`).toEqual(
+        expect.any(String)
+      )
+      expect(moveToNewWindow).not.toBe('')
+    }
+  })
 })

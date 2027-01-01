@@ -21,6 +21,10 @@ export const closeAll = (): void => {
   useEditorStore().CLOSE_ALL_TABS()
 }
 
+export const moveToNewWindow = (tabId: string): void => {
+  useEditorStore().DETACH_TAB_TO_NEW_WINDOW(tabId)
+}
+
 export const rename = (tabId: string): void => {
   const store = useEditorStore()
   const tab = store.tabs.find(file => file.id === tabId)

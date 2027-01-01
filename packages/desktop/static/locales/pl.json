@@ -216,7 +216,8 @@
       "rename": "Zmień nazwę",
       "copyPath": "Kopiuj ścieżkę",
       "showInFolder": "Pokaż w folderze",
-      "showInSideBar": "Pokaż na pasku bocznym"
+      "showInSideBar": "Pokaż na pasku bocznym",
+      "moveToNewWindow": "Przenieś do nowego okna"
     }
   },
   "search": {
