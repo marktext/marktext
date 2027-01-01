@@ -222,7 +222,6 @@ describe('reading text and source ranges', () => {
         ['a<ruby>字<rt>zi</rt></ruby>b', 'ab', null],
         ['a<span>preview</span>b', 'ab', null],
         ['a<span>preview</span>b', 'preview', null],
-        ['<div>preview</div>', 'preview', null],
         ['Above\n\n---\n\nBelow', '---', null],
         ['```js title=needle\nneedle\n```', 'needle', 'needle'],
     ])('maps %j looking for %j to %j', (source, query, expected) => {

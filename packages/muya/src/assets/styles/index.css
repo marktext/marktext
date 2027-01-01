@@ -258,6 +258,15 @@ body {
     border-radius: 2px;
 }
 
+/* Find marks inside a rendered preview must not change its layout or swallow spaces. */
+.mu-html-preview [data-mu-preview-match] {
+    display: inline;
+    height: auto;
+    padding: 0;
+
+    line-height: inherit;
+}
+
 .mu-hide::selection {
     color: transparent;
 
