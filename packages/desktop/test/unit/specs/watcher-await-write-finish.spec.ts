@@ -71,6 +71,22 @@ describe('watcher awaitWriteFinish (#3955)', () => {
     expect(optionsForLastWatch().usePolling).toBe(true)
   })
 
+  it.each(['/run/user/1000/doc/a1b2c3/note.md', '/run/flatpak/doc/a1b2c3/note.md'])(
+    'forces polling for the document portal path %s, which delivers no inotify events (#6206)',
+    (pathname) => {
+      watcher.watch(win as never, pathname, 'file')
+      expect(optionsForLastWatch().usePolling).toBe(true)
+    }
+  )
+
+  it.each(['/home/me/run/user/1000/doc/note.md', '/run/user/1000/documents/note.md', '/run/media/me/usb/note.md'])(
+    'keeps the polling preference for the non-portal path %s',
+    (pathname) => {
+      watcher.watch(win as never, pathname, 'file')
+      expect(optionsForLastWatch().usePolling).toBe(process.platform === 'darwin')
+    }
+  )
+
   it('detects both backslash and slash UNC paths', () => {
     expect(isUncPath('\\\\server\\share\\project')).toBe(true)
     expect(isUncPath('//server/share/project')).toBe(true)
