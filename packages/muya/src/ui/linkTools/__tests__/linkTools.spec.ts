@@ -29,6 +29,7 @@ interface ILinkToolsView {
     } | null;
     selectItem: (event: Event, item: { type: string; icon: string }) => void;
     show: (reference: HTMLElement) => void;
+    hide: () => void;
     render: () => void;
     container: HTMLElement | null;
     status: boolean;
@@ -248,6 +249,45 @@ describe('linkTools hover — a pending hide must not close the next link\'s pop
         expect(tools.status).toBe(true);
 
         eventCenter.emit('muya-link-tools', { reference: null });
+        vi.advanceTimersByTime(1000);
+
+        expect(tools.status).toBe(false);
+    });
+
+    it('stays on its link while the pointer crosses another link into the popover (#3669)', () => {
+        const { muya, tools, domNode } = bootLinkTools();
+        const { eventCenter } = muya;
+        const show = vi.spyOn(tools, 'show');
+        const first = makeReference(domNode);
+        const second = makeReference(domNode);
+
+        eventCenter.emit('muya-link-tools', { reference: first, linkInfo, block: null });
+        vi.runOnlyPendingTimers();
+
+        // The popover overlaps the next line, so the pointer passes over the
+        // second link just before it enters the popover.
+        eventCenter.emit('muya-link-tools', { reference: null });
+        eventCenter.emit('muya-link-tools', { reference: second, linkInfo: secondLinkInfo, block: null });
+        vi.advanceTimersByTime(30);
+        eventCenter.emit('muya-link-tools', { reference: null });
+        tools.container!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        vi.advanceTimersByTime(1000);
+
+        expect(tools.status).toBe(true);
+        expect(show.mock.lastCall?.[0]).toBe(first);
+        expect(tools._linkInfo).toBe(linkInfo);
+    });
+
+    it('does not reopen for the next link once the popover is dismissed', () => {
+        const { muya, tools, domNode } = bootLinkTools();
+        const { eventCenter } = muya;
+        const first = makeReference(domNode);
+        const second = makeReference(domNode);
+
+        eventCenter.emit('muya-link-tools', { reference: first, linkInfo, block: null });
+        vi.runOnlyPendingTimers();
+        eventCenter.emit('muya-link-tools', { reference: second, linkInfo: secondLinkInfo, block: null });
+        tools.hide();
         vi.advanceTimersByTime(1000);
 
         expect(tools.status).toBe(false);
