@@ -645,6 +645,7 @@
         "highlightSyntax": "Surlignage (==texte==)",
         "inlineDiff": "Diff en ligne ({+ … +})",
         "multilineBlockquote": "Citation multiligne (>>>)",
+        "latexSuite": "LaTeX Suite",
         "githubAlerts": "Activer les alertes GitHub",
         "frontmatterType": {
           "jsonBrace": "Accolade JSON",

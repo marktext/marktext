@@ -198,6 +198,7 @@ const {
   highlightSyntax,
   inlineDiff,
   multilineBlockquote,
+  latexSuite,
   githubAlerts,
   isHtmlEnabled,
   softNewlineAsSpace,
@@ -580,6 +581,12 @@ watch(githubAlerts, (value, oldValue) => {
 
 watch(multilineBlockquote, (value, oldValue) => {
   if (value !== oldValue) applyOutlineAffectingOption({ multilineBlockquote: value })
+})
+
+watch(latexSuite, (value, oldValue) => {
+  if (value !== oldValue && editor.value) {
+    editor.value.setOptions({ latexSuite: value })
+  }
 })
 
 watch(softNewlineAsSpace, (value, oldValue) => {
@@ -1777,6 +1784,7 @@ onMounted(() => {
     highlightSyntax: highlightSyntax.value,
     inlineDiff: inlineDiff.value,
     multilineBlockquote: multilineBlockquote.value,
+    latexSuite: latexSuite.value,
     githubAlerts: githubAlerts.value,
     disableHtml: !isHtmlEnabled.value,
     softNewlineAsSpace: softNewlineAsSpace.value,

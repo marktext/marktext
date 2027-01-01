@@ -263,6 +263,10 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "markdown",
     "label": "preferences.markdown.extensions.multilineBlockquote"
   },
+  "latexSuite": {
+    "category": "markdown",
+    "label": "preferences.markdown.extensions.latexSuite"
+  },
   "isHtmlEnabled": {
     "category": "markdown",
     "label": "preferences.markdown.compatibility.enableHtml"

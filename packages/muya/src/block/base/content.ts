@@ -819,7 +819,11 @@ class Content extends TreeNode {
             return { text, needRender };
 
         if (this.text !== text) {
-            if (isInputEvent(event) && start.offset === end.offset && event.type === 'input') {
+            if (
+                isInputEvent(event) && start.offset === end.offset && event.type === 'input'
+                && !(this.muya.options.latexSuite && event.inputType === 'insertText'
+                    && this.muya.editor.latexSuite.handlesPairing(this, start.offset, event.data))
+            ) {
                 const collapsed = collapsedInputAutoPair(event, text, start, end, {
                     blockText: this.text,
                     options: this.muya.options,

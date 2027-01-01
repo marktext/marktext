@@ -39,6 +39,8 @@ export interface IMuyaOptions {
     cjkEmphasis: boolean;
     superSubScript: boolean;
     footnote: boolean;
+    /** Obsidian LaTeX Suite typing snippets. */
+    latexSuite: boolean;
     texMathDollars: boolean;
     texMathGfm: boolean;
     texMathSingleBackslash: boolean;
