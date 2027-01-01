@@ -110,6 +110,8 @@ describe('paragraphContent — Shift+Tab still outdents nested list items', () =
         ['nested task item (INDENT)', '- [ ] a\n  - [ ] b\n', 'b', '- [ ] a\n- [ ] b\n'],
         ['nested item with trailing paragraph (#4899)', '- a\n  - b\n\n  c\n', 'b', '- a\n\n- b\n\n  c\n'],
         ['nested list as the first child of an item (REPLACEMENT)', '- - b\n', 'b', '- b\n'],
+        ['keeps a child list', '- - b\n    - child\n', 'b', '- b\n  - child\n'],
+        ['keeps the first paragraph', '- - b\n\n    detail\n', 'detail', '- b\n\n  detail\n'],
     ];
 
     for (const [name, markdown, target, expected] of cases) {
