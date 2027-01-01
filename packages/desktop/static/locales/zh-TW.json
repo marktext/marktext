@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "按一下複製完整路徑 · 按右鍵在檔案總管中顯示",
+    "pathCopied": "已複製完整路徑",
+    "pathCopyFailed": "無法複製路徑",
     "applicationMenu": "應用程式選單",
     "minimize": "最小化",
     "maximize": "最大化",

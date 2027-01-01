@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "Clique para copiar o caminho completo · Clique com o botão direito para mostrar no Explorador de Arquivos",
+    "pathCopied": "Caminho completo copiado",
+    "pathCopyFailed": "Não foi possível copiar o caminho",
     "applicationMenu": "Menu do aplicativo",
     "minimize": "Minimizar",
     "maximize": "Maximizar",

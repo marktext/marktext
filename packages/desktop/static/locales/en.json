@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "Click to copy the full path · Right-click to show in File Explorer",
+    "pathCopied": "Full path copied",
+    "pathCopyFailed": "Could not copy the path",
     "applicationMenu": "Application Menu",
     "minimize": "Minimize",
     "maximize": "Maximize",

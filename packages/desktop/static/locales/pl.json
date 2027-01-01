@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "Kliknij, aby skopiować pełną ścieżkę · Kliknij prawym przyciskiem, aby pokazać plik w Eksploratorze",
+    "pathCopied": "Skopiowano pełną ścieżkę",
+    "pathCopyFailed": "Nie udało się skopiować ścieżki",
     "applicationMenu": "Menu aplikacji",
     "minimize": "Minimalizuj",
     "maximize": "Maksymalizuj",

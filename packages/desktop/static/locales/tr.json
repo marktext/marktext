@@ -291,6 +291,9 @@
     }
   },
   "titleBar": {
+    "pathActions": "Tam yolu kopyalamak için tıklayın · Dosya Gezgini’nde göstermek için sağ tıklayın",
+    "pathCopied": "Tam yol kopyalandı",
+    "pathCopyFailed": "Yol kopyalanamadı",
     "applicationMenu": "Uygulama Menüsü",
     "minimize": "Simge Durumuna Küçült",
     "maximize": "Ekranı Kapla",

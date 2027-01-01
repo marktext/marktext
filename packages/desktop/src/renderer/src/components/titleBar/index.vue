@@ -24,7 +24,11 @@
             class="save-dot"
             :class="{ show: !isSaved }"
           />
-          <span class="path">
+          <component
+            :is="filePath ? FilePathButton : 'span'"
+            class="path"
+            v-bind="filePath ? { pathname: filePath } : {}"
+          >
             <bdi dir="ltr">
               <span
                 v-for="(path, index) of paths"
@@ -46,7 +50,7 @@
                 {{ filename }}
               </span>
             </bdi>
-          </span>
+          </component>
         </span>
       </div>
       <div :class="showCustomTitleBar ? 'left-toolbar title-no-drag' : 'right-toolbar'">
@@ -151,6 +155,7 @@ import { minimizePath, restorePath, maximizePath, closePath } from '../../assets
 import { PATH_SEPARATOR } from '../../config'
 import { isMac as isOsxPlatform } from '@/util'
 import { pathBreadcrumb } from './pathBreadcrumb'
+import FilePathButton from './filePathButton.vue'
 import { buildWindowTitle } from './windowTitle'
 import { useEditorStore } from '@/store/editor'
 import { useI18n } from 'vue-i18n'
@@ -209,6 +214,7 @@ const { titleBarStyle } = storeToRefs(preferencesStore)
 const { showTabBar } = storeToRefs(layoutStore)
 
 const paths = computed(() => pathBreadcrumb(props.pathname ?? '', PATH_SEPARATOR))
+const filePath = computed(() => props.platform === 'win32' ? props.pathname : undefined)
 
 const showCustomTitleBar = computed(() => {
   return titleBarStyle.value === 'custom' && !isOsx
