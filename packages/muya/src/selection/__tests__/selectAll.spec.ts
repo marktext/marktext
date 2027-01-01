@@ -99,6 +99,22 @@ describe('selection.selectAll table escalation', () => {
         expect(tableSelection.isWholeTableSelected()).toBe(false);
     });
 
+    it('hands a frozen single cell back to text editing when a character is typed (#1556)', () => {
+        const muya = bootMuya(TABLE_MD);
+        const content = cellContent(getTable(muya), 1, 0);
+        const { selection } = muya.editor;
+
+        content.setCursor(0, 0, false);
+        selection.selectAll();
+        muya.domNode.focus();
+        const event = new KeyboardEvent('keydown', { key: 'z', bubbles: true, cancelable: true });
+        muya.domNode.dispatchEvent(event);
+
+        expect(event.defaultPrevented).toBe(false);
+        expect(selection.table.hasSelection).toBe(false);
+        expect(content.getCursor()).toMatchObject({ start: { offset: 0 }, end: { offset: 1 } });
+    });
+
     it('escalates a frozen single cell to the whole table on the next Cmd+A', () => {
         const muya = bootMuya(TABLE_MD);
         const table = getTable(muya);
