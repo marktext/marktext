@@ -21,7 +21,7 @@ import {
 import { checkUpdates, userSetting } from './marktext'
 import { COMMANDS } from '../../commands'
 import type { CommandManager } from '../../commands'
-import { EXTENSION_HASN, PANDOC_EXTENSIONS, URL_REG } from '../../config'
+import { EXTENSION_HASN, PANDOC_EXTENSIONS, URL_REG, isWindows } from '../../config'
 import { normalizeAndResolvePath, resolveLocalLinkTarget, writeFile } from '../../filesystem'
 
 import { documentWrites } from '../../filesystem/documentWrites'
@@ -360,17 +360,27 @@ ipcMain.on('mt::cmd-add-folder', event => {
 })
 
 interface FormatLinkPayload {
-  data: { href?: string; text?: string }
+  data: { href?: string | null; text?: string; markdownPath?: string }
   dirname?: string
   readOnly?: boolean
 }
 
 ipcMain.on('mt::format-link-click', async(e, { data, dirname, readOnly }: FormatLinkPayload) => {
-  if (!data || (!data.href && !data.text)) {
+  if (!data || (!data.href && !data.text && !data.markdownPath)) {
     return
   }
   const win = BrowserWindow.fromWebContents(e.sender)
   if (!win) {
+    return
+  }
+
+  if (data.markdownPath) {
+    // A missing file or a symlink to a non-Markdown file must never fall through to the shell.
+    if (!isWindows || !/^[a-z]:\/(?![\\/])/i.test(data.markdownPath)) return
+    const { pathname, anchor } = resolveLocalLinkTarget(data.markdownPath, dirname ?? '')
+    if (isMarkdownFile(pathname)) {
+      openFileOrFolder(win, pathname, { anchor, readOnly })
+    }
     return
   }
 

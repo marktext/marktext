@@ -149,15 +149,6 @@ export function attachLinkMouseHandlers(muya: Muya): void {
         if (anchor)
             event.preventDefault();
 
-        // Cmd/Ctrl-click a link → ask the host to open it. marktext's
-        // `clickCtrl.js` dispatched `format-click` with `{ event, formatType:
-        // 'link', data: { text, href } }`; the desktop renderer gates on the
-        // modifier itself (`editor.vue` `format-click` handler) and calls
-        // `FORMAT_LINK_CLICK({ data })`, so the only contract it needs is a
-        // `data.href`. We gate on the modifier here too so plain clicks keep
-        // their cursor-placement-only behavior. `getLinkInfo` resolves the
-        // wrapper that hosts the href even when the IMG/text descendant was
-        // clicked, and returns a superset (`{ href, raw, text, range }`).
         if (!isModifierClick(event))
             return;
 
@@ -186,13 +177,16 @@ export function attachLinkMouseHandlers(muya: Muya): void {
         }
 
         const linkInfo = getLinkInfo(wrapper);
-        if (!linkInfo || !linkInfo.href)
+        const markdownPath = !linkInfo?.href && wrapper.classList.contains(CLASS_NAMES.MU_LINK)
+            ? wrapper.dataset.drive
+            : undefined;
+        if (!linkInfo || (!linkInfo.href && !markdownPath))
             return;
 
         eventCenter.emit('format-click', {
             event,
             formatType: 'link',
-            data: linkInfo,
+            data: markdownPath ? { ...linkInfo, markdownPath } : linkInfo,
         });
     };
 

@@ -1,7 +1,7 @@
 import type { LinkToken } from '../model/types';
 import type Renderer from './index';
 import type { IContainerRenderOptions } from './types';
-import { CLASS_NAMES } from '../../config';
+import { CLASS_NAMES, isWin } from '../../config';
 import { isLengthEven } from '../../utils';
 import { hyperlinkProps, sourceDataset } from './linkData';
 
@@ -102,7 +102,13 @@ export default function link(
                     `span.${CLASS_NAMES.MU_INLINE_RULE}.${CLASS_NAMES.MU_LINK}`,
                     {
                         props: hyperlinkProps(token.href + encodeURI(token.backlash.second), token.title),
-                        dataset: sourceDataset(token),
+                        dataset: {
+                            ...sourceDataset(token),
+                            // Keep drive paths off href. Only the desktop can resolve literal # names and check the file type.
+                            ...(isWin && /^[a-z]:\/[^\\/]/i.test(token.href)
+                                ? { drive: token.href }
+                                : {}),
+                        },
                     },
                     [
                         ...childNodes(token.children),
