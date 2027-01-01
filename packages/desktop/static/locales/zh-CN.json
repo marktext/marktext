@@ -247,7 +247,9 @@
     "tree": {
       "openedFiles": "已打开的文件",
       "saveAll": "保存全部",
+      "collapse": "收起文件列表",
       "closeAll": "关闭全部",
+      "expand": "展开文件列表",
       "emptyProject": "空项目",
       "createFile": "创建文件",
       "openFolder": "打开文件夹",

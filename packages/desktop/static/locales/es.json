@@ -247,7 +247,9 @@
     "tree": {
       "openedFiles": "Archivos abiertos",
       "saveAll": "Guardar",
+      "collapse": "Contraer árbol de archivos",
       "closeAll": "Cerrar",
+      "expand": "Expandir árbol de archivos",
       "emptyProject": "Proyecto vacío",
       "createFile": "Crear Archivo",
       "openFolder": "Abrir Carpeta",

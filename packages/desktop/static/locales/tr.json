@@ -247,7 +247,9 @@
     "tree": {
       "openedFiles": "Açık dosyalar",
       "saveAll": "Tümünü Kaydet",
+      "collapse": "Dosya ağacını daralt",
       "closeAll": "Tümünü Kapat",
+      "expand": "Dosya ağacını genişlet",
       "emptyProject": "Boş proje",
       "createFile": "Dosya Oluştur",
       "openFolder": "Klasör Aç",

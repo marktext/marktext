@@ -247,7 +247,9 @@
     "tree": {
       "openedFiles": "開いているファイル",
       "saveAll": "すべて保存",
+      "collapse": "ファイルツリーを折りたたむ",
       "closeAll": "すべて閉じる",
+      "expand": "ファイルツリーを展開する",
       "emptyProject": "空のプロジェクト",
       "createFile": "ファイルの作成",
       "openFolder": "フォルダーを開く",
