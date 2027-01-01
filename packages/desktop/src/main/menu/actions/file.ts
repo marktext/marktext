@@ -374,19 +374,10 @@ ipcMain.on('mt::format-link-click', async(e, { data, dirname, readOnly }: Format
     return
   }
 
+  // A destination with spaces only parses as `<./My Link.md>`, and Muya passes it
+  // on without the brackets, so a space here is not an error (#6255).
   const rawUrl = data.href || data.text!
   const urlCandidate = rawUrl.replace(/^<(.+)>$/, '$1') // Replace any <> CommonMark #489
-  if (urlCandidate === rawUrl) {
-    if (/\s/.test(rawUrl)) {
-      win.webContents.send('mt::show-notification', {
-        title: 'Links cannot contain spaces',
-        type: 'error',
-        message:
-          'Either URI encode: <code>My%20Link.md</code> <br> or wrap it in brackets: <br> <code><./My Link.md></code>. <br> See CommonMark #488 for details.'
-      })
-      return
-    }
-  }
 
   if (URL_REG.test(urlCandidate)) {
     shell.openExternal(urlCandidate)
