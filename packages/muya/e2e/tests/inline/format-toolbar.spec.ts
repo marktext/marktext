@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures/muya';
 import { getMarkdown } from '../helpers/api';
 import { editor, floats } from '../helpers/selectors';
@@ -9,6 +9,39 @@ async function selectAllOfFirstParagraph(page: Page) {
     // browser gesture that fires selectionchange so the IFT pops up.
     await para.click({ clickCount: 3 });
     return para;
+}
+
+async function locateText(paragraph: Locator, text: string) {
+    return paragraph.evaluate((element, value) => {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const offset = node.textContent!.indexOf(value);
+            if (offset === -1)
+                continue;
+            const range = document.createRange();
+            range.setStart(node, offset);
+            range.setEnd(node, offset + value.length);
+            const rect = range.getBoundingClientRect();
+            return { left: rect.left, right: rect.right, y: rect.y + rect.height / 2 };
+        }
+        throw new Error(`No rendered text containing ${value}`);
+    }, text);
+}
+
+async function selectAlpha(page: Page, paragraph: Locator) {
+    const alpha = await locateText(paragraph, 'alpha');
+    await page.mouse.dblclick((alpha.left + alpha.right) / 2, alpha.y);
+}
+
+async function dragSelectBetaGamma(page: Page, paragraph: Locator) {
+    const beta = await locateText(paragraph, 'beta');
+    const editorRight = await page.locator(editor.root).evaluate(element => element.getBoundingClientRect().right);
+    await page.mouse.move(beta.left + 1, beta.y);
+    await page.mouse.down();
+    await page.mouse.move(editorRight + 8, beta.y, { steps: 10 });
+    await page.mouse.up();
+
+    await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe('beta gamma');
 }
 
 // Inline strong markers (`**`) are rendered as `span.mu-remove` sibling nodes
@@ -62,6 +95,48 @@ test.describe('inline format toolbar', () => {
         const md = await getMarkdown(page);
         expect(md).toContain('**hello world**');
     });
+
+    test('formats the new selection when a drag ends outside the editor', async ({ page }) => {
+        await page.evaluate(() => window.muya!.setContent('alpha beta gamma'));
+        const paragraph = page.locator(editor.paragraphContent).first();
+        const bold = page.locator(`${floats.inlineFormatToolbar} li.item.strong`);
+
+        await selectAlpha(page, paragraph);
+        await bold.click();
+        await expect.poll(() => getMarkdown(page)).toBe('**alpha** beta gamma\n');
+
+        await dragSelectBetaGamma(page, paragraph);
+        await bold.click();
+        await expect.poll(() => getMarkdown(page)).toBe('**alpha** **beta gamma**\n');
+    });
+
+    for (const action of ['apply', 'reset'] as const) {
+        test(`color ${action} acts on the new selection after dragging outside`, async ({ page }) => {
+            const colored = '<span style="color:#e64340">beta gamma</span>';
+            const initial = action === 'apply' ? 'beta gamma' : colored;
+            const result = action === 'apply' ? colored : 'beta gamma';
+            await page.evaluate(text => window.muya!.setContent(text), `alpha ${initial}`);
+            const paragraph = page.locator(editor.paragraphContent).first();
+            await selectAlpha(page, paragraph);
+            await page.locator(`${floats.inlineFormatToolbar} li.item.strong`).click();
+            await expect.poll(() => getMarkdown(page)).toBe(`**alpha** ${initial}\n`);
+
+            await dragSelectBetaGamma(page, paragraph);
+            await page.locator(floats.colorToggle).hover();
+            const colorItem = action === 'apply'
+                ? `${floats.colorPicker} ${floats.colorSwatchText}[data-color="#e64340"]`
+                : floats.colorReset;
+            await page.locator(colorItem).click();
+            await expect.poll(() => getMarkdown(page)).toBe(`**alpha** ${result}\n`);
+
+            const search = page.locator('#search');
+            await search.focus();
+            await expect(search).toBeFocused();
+            await expect(page.locator(floats.inlineFormatToolbar)).not.toBeInViewport();
+            await page.locator('#undo').click();
+            await expect.poll(() => getMarkdown(page)).toBe(`**alpha** ${initial}\n`);
+        });
+    }
 
     test('clicking the em button wraps the selection in *italic*', async ({ page }) => {
         await page.evaluate(() => window.muya!.setContent('alpha'));
