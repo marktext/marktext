@@ -2020,7 +2020,10 @@ onMounted(() => {
       // `scrollTop` at once, moving the headings out from under `y`.
       updateActiveHeading(y)
 
-      const followCaret = !updatingSearchSelection && !revealingAnchor
+      // Scrolling under a pressed mouse moves the selection endpoint into
+      // the next paragraph. Let Chromium handle drag scrolling at the edge.
+      const formattingRange = changes.docChanged && changes.selection?.kind === SelectionType.TEXT && !changes.selection.context.isCollapsed
+      const followCaret = !updatingSearchSelection && !revealingAnchor && !container.matches(':active') && !formattingRange
       if (typewriter.value && followCaret) {
         const startPosition = container.scrollTop
         const toPosition = startPosition + y - STANDAR_Y

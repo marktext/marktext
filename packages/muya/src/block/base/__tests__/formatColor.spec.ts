@@ -52,6 +52,25 @@ const BLUE_OPEN = '<span style="color:#3370ff">';
 const BG_OPEN = '<span style="background-color:#fde2e2">';
 
 describe('format.formatColor()', () => {
+    it.each([
+        ['**bold** and `code`', 2, 0],
+        ['plain and *italic*', 0, 1],
+        ['***nested*** and ~~deleted~~', 3, 2],
+        ['`code` and **bold**', 1, 2],
+    ] as const)('keeps complete Markdown pairs inside the colour span: %s', (text, left, right) => {
+        const content = selectInFirstBlock(bootMuya(text), left, text.length - right);
+        const setCursor = vi.spyOn(content, 'setCursor');
+        content.formatColor('color', '#e64340');
+        expect(content.text).toBe(`${RED_OPEN}${text}</span>`);
+        expect(setCursor).toHaveBeenLastCalledWith(RED_OPEN.length, RED_OPEN.length + text.length, true);
+    });
+
+    it('keeps a selection within one bold run inside the markers', () => {
+        const content = selectInFirstBlock(bootMuya('**bold**'), 2, 6);
+        content.formatColor('bg_color', '#fde2e2');
+        expect(content.text).toBe(`**${BG_OPEN}bold</span>**`);
+    });
+
     it('wraps a plain run in a colour span', () => {
         const content = selectInFirstBlock(bootMuya('hello\n'), 0, 5);
         content.formatColor('color', '#e64340');

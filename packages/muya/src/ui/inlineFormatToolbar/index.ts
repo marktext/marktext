@@ -185,7 +185,9 @@ export class InlineFormatToolbar extends BaseFloat {
         const range = native?.rangeCount ? native.getRangeAt(0).cloneRange() : null;
         this._render();
         this.show({
-            getBoundingClientRect: () => range?.getBoundingClientRect() ?? selectionCoords,
+            // Revealing Markdown markers can replace the selected nodes and
+            // collapse the cloned range to an empty rect at the viewport origin.
+            getBoundingClientRect: () => range && !range.collapsed ? range.getBoundingClientRect() : selectionCoords,
         });
     }
 
@@ -424,6 +426,7 @@ export class InlineFormatToolbar extends BaseFloat {
         );
         const caret = h('i.caret', {
             on: {
+                mousedown: (event: Event) => this._keepSelection(event),
                 mouseenter: (event: Event) =>
                     this._openColorPanel(event.currentTarget as HTMLElement),
             },
