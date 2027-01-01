@@ -29,6 +29,11 @@
     white-space: nowrap;
 }
 
+/* Zero-size text still accepts native drag endpoints in Chromium (#6266). */
+.mu-hide.mu-emphasis-marker {
+    visibility: hidden;
+}
+
 span.mu-html-tag {
     color: var(--editor-color-50);
     font-weight: 200;
