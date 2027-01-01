@@ -19,7 +19,27 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch, onMounted, nextTick } from 'vue'
+import { computed, watch, onMounted, nextTick, getCurrentInstance } from 'vue'
+import {
+  ElAutocomplete,
+  ElConfigProvider,
+  ElInput,
+  ElInputTag,
+  ElScrollbar,
+  ElSelect,
+  ElSlider,
+  ElTable
+} from 'element-plus'
+import 'element-plus/es/components/autocomplete/style/css'
+import 'element-plus/es/components/config-provider/style/css'
+import 'element-plus/es/components/input/style/css'
+import 'element-plus/es/components/input-tag/style/css'
+import 'element-plus/es/components/option/style/css'
+import 'element-plus/es/components/scrollbar/style/css'
+import 'element-plus/es/components/select/style/css'
+import 'element-plus/es/components/slider/style/css'
+import 'element-plus/es/components/table/style/css'
+import 'element-plus/es/components/table-column/style/css'
 import { usePreferencesStore } from '@/store/preferences'
 import { storeToRefs } from 'pinia'
 import TitleBar from '@/prefComponents/common/titlebar.vue'
@@ -28,6 +48,16 @@ import { addThemeStyle } from '@/util/theme'
 import { useSettingLocation } from '@/prefComponents/settingLocation'
 import { DEFAULT_STYLE } from '@/config'
 import { isMac } from '@/util'
+
+const app = getCurrentInstance()!.appContext.app
+app.use(ElAutocomplete)
+app.use(ElConfigProvider)
+app.use(ElInput)
+app.use(ElInputTag)
+app.use(ElScrollbar)
+app.use(ElSelect)
+app.use(ElSlider)
+app.use(ElTable)
 
 useSettingLocation()
 const preferencesStore = usePreferencesStore()

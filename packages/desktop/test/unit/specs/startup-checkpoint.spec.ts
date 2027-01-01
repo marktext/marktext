@@ -100,6 +100,35 @@ const setup = async(recoveryHooks: StorageHooks = {}, metadataHooks: StorageHook
 }
 
 describe('durable document checkpoints', () => {
+  it('reuses the startup commit until another window is attached', async() => {
+    const f = await setup()
+    const flush = () => f.service.flush(f.window.id, f.context.contextToken)
+    const geometry = f.service.commitState(state => state)
+    const binding = flush()
+    await geometry
+    const receipt = await binding
+    expect(receipt).toMatchObject({ status: 'persisted', receipt: { metadataRevision: 1 } })
+    expect(await flush()).toEqual(receipt)
+    expect(f.writes).toEqual(['metadata'])
+
+    const second = windowSnapshot()
+    await f.service.attachWindow(second, [])
+    await flush()
+    expect(f.writes).toEqual(['metadata', 'metadata'])
+    expect((await f.metadata.load()).value.session.windows).toHaveLength(2)
+  })
+
+  it('retries a failed checkpoint even after a successful startup flush', async() => {
+    const f = await setup()
+    const flush = () => f.service.flush(f.window.id, f.context.contextToken)
+    await flush()
+    f.fail('metadata')
+    expect((await f.service.checkpoint(f.window.id, f.request(1))).status).toBe('failed')
+    f.fail(null)
+    expect((await flush()).status).toBe('persisted')
+    expect(f.writes).toEqual(['metadata', 'body', 'metadata', 'body', 'metadata'])
+  })
+
   it('persists self-contained contents before referencing metadata and does not leak bodies into metadata', async() => {
     const f = await setup()
     expect(await f.service.checkpoint(f.window.id, f.request(1))).toMatchObject({

@@ -14,11 +14,14 @@ const { buildFromTemplate, setApplicationMenu, configureMenu, configSettingMenu 
   })
 )
 
-vi.mock('electron', () => ({
-  app: { addRecentDocument: vi.fn(), clearRecentDocuments: vi.fn() },
-  ipcMain: { on: vi.fn(), handle: vi.fn(), emit: vi.fn() },
-  Menu: { buildFromTemplate, setApplicationMenu, getApplicationMenu: vi.fn() }
-}))
+vi.mock('electron', async() => {
+  const { EventEmitter } = await import('node:events')
+  return {
+    app: { addRecentDocument: vi.fn(), clearRecentDocuments: vi.fn() },
+    ipcMain: Object.assign(new EventEmitter(), { handle: vi.fn() }),
+    Menu: { buildFromTemplate, setApplicationMenu, getApplicationMenu: vi.fn() }
+  }
+})
 
 vi.mock('main_renderer/config', () => ({ isLinux: false, isOsx: true, isWindows: false }))
 vi.mock('main_renderer/menu/actions/edit', () => ({ updateSidebarMenu: vi.fn() }))
@@ -32,7 +35,9 @@ vi.mock('main_renderer/menu/templates', () => ({
   configSettingMenu
 }))
 
+import { ipcMain } from 'electron'
 import AppMenu from 'main_renderer/menu'
+import { RecentDocumentsStore } from 'main_renderer/menu/recentDocuments'
 
 describe('AppMenu recently used documents', () => {
   let tempDir: string
@@ -58,7 +63,30 @@ describe('AppMenu recently used documents', () => {
   })
 
   afterEach(() => {
+    ipcMain.removeAllListeners()
+    vi.restoreAllMocks()
     fs.rmSync(tempDir, { recursive: true, force: true })
+  })
+
+  it('defers history probes until the first editor is ready and ignores a stale result', async() => {
+    const appMenu = makeAppMenu()
+    const file = makeFile('a.md')
+    let finish: (paths: string[]) => void = () => {}
+    const pending = new Promise<string[]>(resolve => { finish = resolve })
+    const probe = vi.spyOn(RecentDocumentsStore.prototype, 'menuPaths').mockReturnValue(pending)
+    const read = vi.spyOn(RecentDocumentsStore.prototype, 'read')
+    appMenu.addRecentlyUsedDocument(file)
+    appMenu._buildEditorMenu()
+    expect(read).not.toHaveBeenCalled()
+    expect(probe).not.toHaveBeenCalled()
+
+    ipcMain.emit('mt::window-initialized')
+    await vi.waitFor(() => expect(probe).toHaveBeenCalledOnce())
+    appMenu.clearRecentlyUsedDocuments()
+    finish([file])
+    await pending
+    appMenu._buildEditorMenu()
+    expect(configureMenu).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), [])
   })
 
   it('persists recently used documents on macOS', () => {
