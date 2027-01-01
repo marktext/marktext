@@ -19,7 +19,7 @@ import { usePreferencesStore } from '@/store/preferences'
 import { useEditorStore } from '@/store/editor'
 import { useProjectStore } from '@/store/project'
 import { createDefaultLayout } from '../../../src/shared/applicationState/defaults'
-import { captureWindowGeometry, fitWindowGeometry } from '../../../src/main/applicationState/windowGeometry'
+import { applyWindowGeometry, captureWindowGeometry, fitWindowGeometry } from '../../../src/main/applicationState/windowGeometry'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -170,5 +170,52 @@ describe('window geometry in external device-independent bounds', () => {
       displayId: 'left'
     }
     expect(fitWindowGeometry(geometry, [left, ...displays], 'primary')).toEqual(geometry)
+  })
+  // Wayland transiently reports an empty display list from a debounced
+  // geometry update; the capture must skip instead of crashing (#6280).
+  it('returns the previous geometry when no displays are available', () => {
+    const previous = {
+      normalBounds: { x: 40, y: 60, width: 875, height: 700 },
+      maximized: false,
+      displayId: 'primary'
+    }
+    const native = {
+      getNormalBounds: () => ({ x: 0, y: 25, width: 1200, height: 800 }),
+      isMaximized: () => false,
+      setBounds: vi.fn(), maximize: vi.fn(), unmaximize: vi.fn()
+    }
+    expect(captureWindowGeometry(native, [], 'primary', previous)).toEqual(previous)
+  })
+  it('captures the window bounds without a display id when none are available and no previous exists', () => {
+    const native = {
+      getNormalBounds: () => ({ x: 10, y: 20, width: 800, height: 600 }),
+      isMaximized: () => false,
+      setBounds: vi.fn(), maximize: vi.fn(), unmaximize: vi.fn()
+    }
+    expect(captureWindowGeometry(native, [], 'primary')).toEqual({
+      normalBounds: { x: 10, y: 20, width: 800, height: 600 },
+      maximized: false,
+      displayId: ''
+    })
+  })
+  it('leaves the window untouched when applying geometry with no displays available', () => {
+    const native = {
+      getNormalBounds: () => ({ x: 0, y: 25, width: 1200, height: 800 }),
+      isMaximized: () => false,
+      setBounds: vi.fn(), maximize: vi.fn(), unmaximize: vi.fn()
+    }
+    applyWindowGeometry(
+      native,
+      {
+        normalBounds: { x: 40, y: 60, width: 875, height: 700 },
+        maximized: true,
+        displayId: 'primary'
+      },
+      [],
+      'primary'
+    )
+    expect(native.setBounds).not.toHaveBeenCalled()
+    expect(native.unmaximize).not.toHaveBeenCalled()
+    expect(native.maximize).not.toHaveBeenCalled()
   })
 })

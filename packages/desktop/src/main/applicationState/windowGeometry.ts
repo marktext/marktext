@@ -67,6 +67,10 @@ export const applyWindowGeometry = (
   displays: DisplayArea[],
   primary: string
 ): void => {
+  // Wayland can transiently report an empty display list; skipping the
+  // restore keeps the default bounds instead of crashing the main process
+  // (#6280).
+  if (displays.length === 0) return
   const fitted = fitWindowGeometry(state, displays, primary)
   if (window.isMaximized()) window.unmaximize()
   window.setBounds(fitted.normalBounds)
@@ -82,6 +86,13 @@ export const captureWindowGeometry = (
   const maximized = window.isMaximized()
   // macOS can report an older normal frame while the window is zoomed.
   const normalBounds = maximized && previous ? previous.normalBounds : window.getNormalBounds()
+  // Same transient empty display list (#6280): keep the previous snapshot, or
+  // record the bounds without a display rather than throwing from a debounced
+  // update.
+  if (displays.length === 0) {
+    if (previous) return previous
+    return { normalBounds, maximized, displayId: '' }
+  }
   return {
     normalBounds,
     maximized,
