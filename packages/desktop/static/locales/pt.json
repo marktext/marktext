@@ -989,6 +989,13 @@
       "errorExporting": "Erro ao exportar arquivo {type}",
       "failed": "Falha na exportação {type}"
     },
+    "citations": {
+      "render": "Mostrar citações",
+      "refresh": "Atualizar citações",
+      "hide": "Ocultar",
+      "references": "Referências",
+      "failed": "Verifique o Pandoc e o arquivo local de bibliografia ou CSL."
+    },
     "insertTable": {
       "title": "Inserir Tabela",
       "rows": "Linhas",

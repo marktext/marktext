@@ -41,6 +41,27 @@ import { exportStyledHTML } from '@/util/exportHtml'
 const NO_MUYA = null as unknown as Parameters<typeof exportStyledHTML>[0]
 
 describe('exportStyledHTML — wrapper parity', () => {
+  it('applies approved citations to the exported article without touching code or math', async() => {
+    const invoke = vi.fn().mockResolvedValue(
+      '<p><span class="citation">(Darwin 1859)</span></p>' +
+      '<div class="references"><div class="csl-entry"><em>Origin</em></div></div>'
+    )
+    vi.stubGlobal('electron', { ipcRenderer: { invoke } })
+    try {
+      const files = { bibliography: ['/docs/refs.bib'] }
+      const html = await exportStyledHTML(NO_MUYA, 'See [@key]. `@code` $@math$ [@link](url)', {
+        citations: { files, heading: 'References' }
+      })
+      expect(invoke).toHaveBeenCalledWith('mt::pandoc::citations', files, ['[@key]'])
+      expect(html).toContain('>(Darwin 1859)</span>')
+      expect(html).toContain('<h2>References</h2>')
+      expect(html).toContain('<em>Origin</em>')
+      expect(html).toContain('<code>@code</code>')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('emits a self-contained document: inline <style> blocks, no CDN <link>', async() => {
     const out = await exportStyledHTML(NO_MUYA, '# Hi\n\ntext', {})
 

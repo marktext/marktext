@@ -205,6 +205,9 @@ importers:
       write-file-atomic:
         specifier: ^8.0.0
         version: 8.0.0
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
     devDependencies:
       '@electron/rebuild':
         specifier: ^4.2.1

@@ -989,6 +989,13 @@
       "errorExporting": "Błąd eksportu pliku {type}",
       "failed": "Eksport {type} nie powiódł się"
     },
+    "citations": {
+      "render": "Pokaż cytowania",
+      "refresh": "Odśwież cytowania",
+      "hide": "Ukryj",
+      "references": "Bibliografia",
+      "failed": "Sprawdź program Pandoc i lokalny plik bibliografii lub CSL."
+    },
     "insertTable": {
       "title": "Wstaw tabelę",
       "rows": "Wiersze",

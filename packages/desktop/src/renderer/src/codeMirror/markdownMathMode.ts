@@ -3,6 +3,7 @@
 // emphasis delimiter (#4121). Which delimiters count follows whichever of
 // pandoc's TeX math extensions the editor is reading (#5446); the flags arrive
 // on the mode spec that sourceCode.vue passes to `setOption('mode', …)`.
+import { citationRanges, type ICitationRange } from '@muyajs/core/utils/citations'
 import 'codemirror/mode/markdown/markdown'
 import 'codemirror/mode/gfm/gfm'
 import 'codemirror/mode/stex/stex'
@@ -98,7 +99,38 @@ const registerMarkdownMathMode = (CodeMirror: CodeMirrorLike): void => {
       )
     }
 
-    return CodeMirror.multiplexingMode(gfmMode, ...regions)
+    const base = CodeMirror.multiplexingMode(gfmMode, ...regions)
+    const mode = CodeMirror.overlayMode(base, {
+      startState: () => ({ ranges: [], index: 0, combineTokens: true }),
+      token(stream: AnyObj, state: { ranges: ICitationRange[]; index: number }) {
+        if (stream.sol()) {
+          state.ranges = citationRanges(stream.string)
+          state.index = 0
+        }
+        const range = state.ranges[state.index]
+        if (!range) {
+          stream.skipToEnd()
+          return null
+        }
+        if (stream.pos < range.start) {
+          stream.pos = range.start
+          return null
+        }
+        stream.pos = range.end
+        state.index++
+        return 'citation'
+      }
+    })
+    // The overlay sees the entire line. Let the underlying GFM and TeX
+    // tokenizers decide which spans belong to code, links and formulas.
+    const token = mode.token
+    mode.token = (stream: AnyObj, state: AnyObj) => {
+      const style = token(stream, state)
+      if (state.overlayCur && (state.base.innerActive || state.base.outer.base?.code ||
+        /\b(comment|url|math)\b/.test(state.baseCur))) return state.baseCur
+      return style
+    }
+    return mode
   })
 }
 

@@ -51,6 +51,7 @@ export const shouldMirrorMedia = (
 
 /** The Preferences → Markdown toggles that map onto a pandoc reader extension. */
 export interface PandocReaderOptions {
+  citations?: boolean
   githubAlerts?: boolean
   superSubScript: boolean
   /** `false` keeps a `[^1]` literal; the readers enable `footnotes` themselves. */
@@ -123,12 +124,18 @@ export const getPandocReader = (
     fancyLists = false
   } = options
 
-  if (texMathSingleBackslash || texMathDoubleBackslash || fancyLists) {
+  if (options.citations || texMathSingleBackslash || texMathDoubleBackslash || fancyLists) {
     // `superSubScript`, `footnotes`, `fancy_lists` and the three math extensions are the
     // editor's; every other extension follows gfm, and the ones gfm does not carry stay off
     // unless gfm reads that syntax natively.
     const desired = (name: string): boolean => {
       switch (name) {
+        case 'citations':
+          return !!options.citations
+        case 'yaml_metadata_block':
+          // Citeproc may only load the files approved for this tab.
+          if (options.citations) return false
+          return extensions?.gfm.get(name) ?? false
         case 'superscript':
         case 'subscript':
           return superSubScript
@@ -157,6 +164,7 @@ export const getPandocReader = (
     // Without a listing only the math flags can be named safely; the rest keeps the
     // reader's own defaults rather than a guess at what this pandoc carries.
     if (!extensions) {
+      if (options.citations) flags.push('+citations-yaml_metadata_block')
       if (!texMathDollars) flags.push('-tex_math_dollars')
       if (texMathSingleBackslash) flags.push('+tex_math_single_backslash')
       if (texMathDoubleBackslash) flags.push('+tex_math_double_backslash')
@@ -343,6 +351,7 @@ export const resolvePandocCommand = async(): Promise<PandocCommandInfo> => {
 }
 
 export interface PandocToFileOptions {
+  citationArgs?: string[]
   /** Folder the document's relative links resolve against, or pandoc uses cwd. */
   cwd?: string
   /** Folder the images are read from once they are mirrored; see `mirrorMedia`. */
@@ -375,7 +384,7 @@ pandoc.toFile = async(
       resourcePath,
       mirrorMedia
     } = options
-    const option = ['-f', reader, '-t', to, '-s']
+    const option = ['-f', reader, '-t', to, '-s', ...(options.citationArgs ?? [])]
     // pandoc splits `--metadata` on the first colon only, so "Q3: plan" survives.
     for (const [key, value] of Object.entries(metadata)) {
       if (value) option.push(`--metadata=${key}:${value}`)

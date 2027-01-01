@@ -35,6 +35,7 @@ import { contentPath } from '../../selection/state';
 import { SelectionType } from '../../selection/types';
 import { isListItemState } from '../../state/types';
 import { conflict, escapeHTML, firstGraphemeLength, isHTMLElement, isKeyboardEvent, isMouseEvent, lastGraphemeLength } from '../../utils';
+import { citationRanges } from '../../utils/citations';
 import { COLOR_SPAN_CLOSE_TAG, colorPropertyOf, colorSpanOpenTag, isColorStyleEmpty, parseColorStyle } from '../../utils/colorSpan';
 import { correctImageSrc, getImageInfo, imageToMarkdown, isImageToken } from '../../utils/image';
 import { minSpacesAfterMarker, parseListMarker, toListDelimiter } from '../../utils/listMarker';
@@ -361,6 +362,11 @@ class Format extends Content {
     }
 
     private _checkNotSameToken(oldText: string, text: string) {
+        // Native typing can extend a citation span past its key without
+        // changing the number or type of Markdown tokens.
+        if (oldText !== text && (citationRanges(oldText).length || citationRanges(text).length))
+            return true;
+
         const { options } = this.muya;
         const oldTokens = parseInline(oldText, {
             options,

@@ -7,7 +7,7 @@ import type { ProjectRootsSnapshot, ProjectTreeEvent, SidebarMoveRequest, Sideba
 import type { IKeyboardLayoutInfo, IKeyboardMapping } from 'native-keymap'
 import type { TabOptions, SidebarOpenOptions, PageOptions, ExportType, SerializedStat, LineEnding, FileChangeDetail, PandocExportPayload } from './files'
 import type { MenuTemplate, MenuPopupPosition } from './menu'
-import type { PandocCommandInfo } from './pandoc'
+import type { CitationFiles, PandocCommandInfo } from './pandoc'
 
 export interface SaveDialogRequest {
   title?: string
@@ -86,6 +86,7 @@ export interface IpcInvokeChannels extends StateIpcInvokeChannels {
     ret: { defaultKeybindings: Map<string, string>; userKeybindings: Map<string, string> }
   }
   'mt::keybinding-save-user-keybindings': { args: [bindings: unknown]; ret: boolean }
+  'mt::pandoc::citations': { args: [files: CitationFiles, clusters: string[]]; ret: string | null }
   'mt::pandoc::command': { args: []; ret: PandocCommandInfo }
   'mt::paths::is-image': { args: [path: string]; ret: boolean }
   'mt::rg::start': { args: [req: unknown]; ret: { searchId: string } }

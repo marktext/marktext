@@ -989,6 +989,13 @@
       "errorExporting": "{type} 파일 내보내기 오류",
       "failed": "{type} 내보내기 실패"
     },
+    "citations": {
+      "render": "인용 표시",
+      "refresh": "인용 새로 고침",
+      "hide": "숨기기",
+      "references": "참고 문헌",
+      "failed": "Pandoc과 로컬 참고 문헌 또는 CSL 파일을 확인하세요."
+    },
     "insertTable": {
       "title": "표 삽입",
       "rows": "행",

@@ -19,6 +19,7 @@ import {
   isMarkdownFile
 } from 'common/filesystem/paths'
 import { checkUpdates, userSetting } from './marktext'
+import { citationOptions } from '../../utils/citations'
 import { COMMANDS } from '../../commands'
 import type { CommandManager } from '../../commands'
 import { EXTENSION_HASN, PANDOC_EXTENSIONS, URL_REG } from '../../config'
@@ -219,6 +220,7 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
     // to have answered `--list-extensions`, and a cancelled dialog should not pay for it.
     const reader = getPandocReader(
       {
+        citations: !!payload.citations,
         superSubScript: superSubScript === true,
         githubAlerts: githubAlerts === true,
         footnotes: footnote === true,
@@ -239,6 +241,7 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
       resourcePath: sourceDir,
       mirrorMedia: linksMedia && shouldMirrorMedia(media, sourceDir, filePath),
       reader,
+      ...(payload.citations ? { citationArgs: await citationOptions(payload.citations) } : {}),
       // Only EPUB takes a title, for its title page; `lang` is the app's, not the spawn locale.
       metadata: {
         ...(format.target === 'epub3' ? { title: title || stem } : {}),

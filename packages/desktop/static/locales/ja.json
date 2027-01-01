@@ -989,6 +989,13 @@
       "errorExporting": "{type} ファイルのエクスポートエラー",
       "failed": "{type} エクスポートに失敗しました"
     },
+    "citations": {
+      "render": "引用を表示",
+      "refresh": "引用を更新",
+      "hide": "非表示",
+      "references": "参考文献",
+      "failed": "Pandoc とローカルの文献ファイルまたは CSL ファイルを確認してください。"
+    },
     "insertTable": {
       "title": "表を挿入",
       "rows": "行",

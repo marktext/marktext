@@ -1,4 +1,5 @@
 // Core file/tab/document shapes shared between main and renderer.
+import type { CitationFiles } from './pandoc'
 
 export type LineEnding = 'lf' | 'crlf'
 
@@ -124,6 +125,7 @@ export interface PageOptions {
 export type ExportType = 'pdf' | 'html' | 'styledHtml' | 'png' | 'jpeg'
 
 export interface PandocExportPayload {
+  citations?: CitationFiles
   githubAlerts?: boolean
   /** One of `PANDOC_EXPORT_FORMATS[].id`. */
   target: string

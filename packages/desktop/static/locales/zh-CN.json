@@ -984,6 +984,13 @@
       "saveMessage": "保存文档后，图片将存入配置的相对目录。取消保存将把图片存入全局图片目录。",
       "failed": "图片插入失败"
     },
+    "citations": {
+      "render": "渲染引文",
+      "refresh": "刷新引文",
+      "hide": "隐藏",
+      "references": "参考文献",
+      "failed": "请检查 Pandoc 和本地文献库或 CSL 文件。"
+    },
     "insertTable": {
       "title": "插入表格",
       "rows": "行",

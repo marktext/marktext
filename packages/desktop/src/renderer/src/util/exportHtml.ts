@@ -9,8 +9,10 @@
 // / print. This helper reproduces that desktop-specific behaviour on top of the
 // engine output so the export result stays equivalent to the legacy engine.
 
+import type { CitationFiles } from '@shared/types/pandoc'
 import type { Muya } from '@muyajs/core'
 import { MarkdownToHtml } from '@muyajs/core'
+import { renderArticleCitations } from '../citations/render'
 import { sanitize, EXPORT_DOMPURIFY_CONFIG } from './dompurify'
 import { resolveLocalLinkHref } from './resolveLinkHref'
 import { getHtmlToc, type HtmlTocOptions } from './pdf'
@@ -23,6 +25,7 @@ export interface HeaderFooterPart {
 }
 
 export interface ExportStyledHtmlOptions {
+  citations?: { files: CitationFiles; heading: string }
   title?: string
   printOptimization?: boolean
   extraCss?: string
@@ -188,6 +191,10 @@ export const exportStyledHTML = async(
   // document is moved out of the source folder (#1688).
   article = rewriteAnchorHrefs(article)
 
+  if (options.citations) {
+    const { files, heading } = options.citations
+    article = await renderArticleCitations(article, files, heading)
+  }
   article = injectHtmlToc(article, toc)
 
   let bodyHtml: string

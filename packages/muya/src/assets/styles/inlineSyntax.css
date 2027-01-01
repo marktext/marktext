@@ -37,6 +37,7 @@ span.mu-html-tag {
 
 /* link and auto-link and reference link */
 a.mu-inline-rule,
+.mu-citation,
 span.mu-inline-rule.mu-link {
     color: var(--link-color, rgb(20 86 240));
 }
