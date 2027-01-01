@@ -34,18 +34,33 @@ export const formatTimestamp = (
   }
 }
 
+const isValidTimestamp = (value: number | null | undefined): value is number =>
+  value != null && Number.isFinite(value) && value > 0
+
 /**
- * The creation time to display for the open document. Saving replaces the
- * file atomically (temp file + rename), so the replacement's birthtime is
- * the save time, not when the document was created. Keep the earliest
- * birthtime observed for the document instead of the latest stat.
+ * The creation time to display for a document. Saving replaces the file
+ * atomically (temp file + rename), so the replacement's birthtime is the
+ * save time, not when the document was created. Keep the earliest
+ * birthtime observed for the path instead of the latest stat.
+ *
+ * One exception: a remembered creation time later than the file's last
+ * modification cannot belong to the file now at this path (for example
+ * the path was reused for an older copy), so the current stat wins then.
  */
 export const resolveCreatedAt = (
   previous: number | null | undefined,
-  next: number | null | undefined
+  next: number | null | undefined,
+  modifiedAt?: number | null
 ): number | null => {
-  const candidates = [previous, next].filter(
-    (value): value is number => value != null && Number.isFinite(value) && value > 0
-  )
+  if (
+    isValidTimestamp(previous) &&
+    isValidTimestamp(next) &&
+    isValidTimestamp(modifiedAt) &&
+    previous > modifiedAt &&
+    next <= modifiedAt
+  ) {
+    return next
+  }
+  const candidates = [previous, next].filter(isValidTimestamp)
   return candidates.length ? Math.min(...candidates) : null
 }
