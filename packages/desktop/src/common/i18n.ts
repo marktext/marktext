@@ -17,7 +17,8 @@ const SUPPORTED_LANGUAGES = [
   'pl',
   'pt',
   'tr',
-  'ru'
+  'ru',
+  'hu'
 ] as const
 
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]

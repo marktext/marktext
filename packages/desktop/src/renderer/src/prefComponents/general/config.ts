@@ -151,5 +151,9 @@ export const getLanguageOptions = (): PrefSelectOption<string>[] => [
   {
     label: t('preferences.general.language.polish'),
     value: 'pl'
+  },
+  {
+    label: t('preferences.general.language.hungarian'),
+    value: 'hu'
   }
 ]
