@@ -105,7 +105,12 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Calendar, Clock, Lock } from '@element-plus/icons-vue'
 import type { FileWordCount } from '@shared/types/files'
-import { formatCountPair, formatTimestamp, resolveCreatedAt } from './documentStatisticsFormat'
+import {
+  formatCountPair,
+  formatTimestamp,
+  resolveCreatedAt,
+  resolveRefreshedCreatedAt
+} from './documentStatisticsFormat'
 import {
   loadCreatedAt,
   loadStatMetric,
@@ -205,14 +210,24 @@ const refreshFileInfo = async (): Promise<void> => {
   }
 
   const remembered = loadCreatedAt(pathname)
+  // The date already shown for this path counts as remembered too. If
+  // writing it to storage failed on an earlier refresh, storage has
+  // nothing to read back, and this in-memory value is the only record of
+  // the original creation time.
+  const previous = fileInfoPathname === pathname ? fileInfo.value : null
   try {
     const stats = await window.fileUtils.stat(pathname)
     if (request !== fileInfoRequest) return
     const modifiedAt = stats.mtimeMs > 0 ? stats.mtimeMs : null
-    const createdAt = resolveCreatedAt(remembered, stats.birthtimeMs, modifiedAt)
+    const { createdAt, knownCreatedAt } = resolveRefreshedCreatedAt(
+      remembered,
+      previous?.createdAt,
+      stats.birthtimeMs,
+      modifiedAt
+    )
     if (createdAt != null) {
       rememberCreatedAt(pathname, createdAt, {
-        replace: remembered != null && createdAt > remembered
+        replace: knownCreatedAt != null && createdAt > knownCreatedAt
       })
     }
     fileInfoPathname = pathname
@@ -220,8 +235,8 @@ const refreshFileInfo = async (): Promise<void> => {
   } catch {
     if (request !== fileInfoRequest) return
     // A failed stat must not erase a creation time we already know.
-    const previous = fileInfoPathname === pathname ? fileInfo.value : null
-    const createdAt = remembered ?? previous?.createdAt ?? null
+    const createdAt = resolveCreatedAt(remembered, previous?.createdAt)
+    fileInfoPathname = pathname
     fileInfo.value =
       createdAt != null ? { createdAt, modifiedAt: previous?.modifiedAt ?? null } : null
   }

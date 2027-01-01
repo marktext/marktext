@@ -64,3 +64,30 @@ export const resolveCreatedAt = (
   const candidates = [previous, next].filter(isValidTimestamp)
   return candidates.length ? Math.min(...candidates) : null
 }
+
+/**
+ * Resolve the creation time for one refresh of the file information.
+ *
+ * `remembered` is the date read back from storage and `previous` is the
+ * date already shown for the same path. Both count: if writing the
+ * remembered date to storage failed on an earlier refresh, storage has
+ * nothing to read back, and only the in-memory `previous` still knows the
+ * original creation time. A later stat (for example after an atomic save)
+ * must not overwrite it with the replacement file's birthtime.
+ *
+ * `knownCreatedAt` is the earliest date known before this stat, so the
+ * caller can tell when the stat proved that date belonged to another file
+ * and the stored value has to be replaced rather than kept.
+ */
+export const resolveRefreshedCreatedAt = (
+  remembered: number | null | undefined,
+  previous: number | null | undefined,
+  birthtimeMs: number | null | undefined,
+  modifiedAt?: number | null
+): { createdAt: number | null; knownCreatedAt: number | null } => {
+  const knownCreatedAt = resolveCreatedAt(remembered, previous)
+  return {
+    createdAt: resolveCreatedAt(knownCreatedAt, birthtimeMs, modifiedAt),
+    knownCreatedAt
+  }
+}

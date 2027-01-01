@@ -12,7 +12,8 @@ import {
   formatCount,
   formatCountPair,
   formatTimestamp,
-  resolveCreatedAt
+  resolveCreatedAt,
+  resolveRefreshedCreatedAt
 } from '@/components/titleBar/documentStatisticsFormat'
 
 describe('document statistics persistence', () => {
@@ -99,6 +100,41 @@ describe('document creation time persistence', () => {
       throw new Error('storage unavailable')
     })
     expect(rememberCreatedAt('/notes/a.md', created)).toBe(created)
+  })
+
+  it('keeps the in-memory date on the next refresh when storage writes fail', () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('storage unavailable')
+    })
+    try {
+      // First refresh: the file still has its original birthtime, but
+      // remembering it fails, so storage stays empty.
+      const first = resolveRefreshedCreatedAt(
+        loadCreatedAt('/notes/a.md'),
+        null,
+        created,
+        created
+      )
+      expect(first.createdAt).toBe(created)
+      rememberCreatedAt('/notes/a.md', first.createdAt!)
+      expect(loadCreatedAt('/notes/a.md')).toBeNull()
+
+      // An atomic save replaces the file, so the next refresh stats a
+      // birthtime of the save time. Storage still has nothing, so the
+      // date already shown (the previous in-memory fileInfo) is the only
+      // record of the original creation time and must win.
+      const second = resolveRefreshedCreatedAt(
+        loadCreatedAt('/notes/a.md'),
+        first.createdAt,
+        saved,
+        saved
+      )
+      expect(second.knownCreatedAt).toBe(created)
+      expect(second.createdAt).toBe(created)
+      expect(rememberCreatedAt('/notes/a.md', second.createdAt!)).toBe(created)
+    } finally {
+      setItem.mockRestore()
+    }
   })
 
   it('bounds the store by evicting the least recently seen paths', () => {
