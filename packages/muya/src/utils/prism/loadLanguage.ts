@@ -14,33 +14,29 @@ export const loadedLanguages = new Set([
 
 const { languages } = components;
 
+function resolveLanguage(lang: string) {
+    if (languages[lang])
+        return lang;
+
+    return Object.keys(languages).find((name) => {
+        const l = languages[name];
+        if (l.alias) {
+            return (
+                l.alias === lang
+                || (Array.isArray(l.alias) && l.alias.includes(lang))
+            );
+        }
+
+        return false;
+    });
+}
+
 export function transformAliasToOrigin(langs: string[]) {
     const result = [];
 
     for (const lang of langs) {
-        if (languages[lang]) {
-            result.push(lang);
-        }
-        else {
-            const language = Object.keys(languages).find((name) => {
-                const l = languages[name];
-                if (l.alias) {
-                    return (
-                        l.alias === lang
-                        || (Array.isArray(l.alias) && l.alias.includes(lang))
-                    );
-                }
-
-                return false;
-            });
-
-            if (language) {
-                result.push(language);
-            }
-            else {
-                result.push(lang);
-            }
-        }
+        // Prism ids and aliases are all lower case, so `C++` or `Python` resolve like `c++` or `python` (#6077).
+        result.push(resolveLanguage(lang) ?? resolveLanguage(lang.toLowerCase()) ?? lang);
     }
 
     return result;
@@ -65,6 +61,9 @@ function initLoadLanguage(Prism: IPrismLike) {
 
         if (!Array.isArray(langs))
             langs = [langs];
+
+        // getLoader matches ids and aliases exactly, so resolve them first.
+        langs = transformAliasToOrigin(langs);
 
         const statuses: ILangLoadStatus[] = [];
         // Include grammars loaded externally; getLoader ignores unknown IDs.

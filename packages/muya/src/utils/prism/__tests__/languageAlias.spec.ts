@@ -28,3 +28,24 @@ describe('c++ language alias (#2910)', () => {
         expect(() => prism.tokenize('int main(){}', prism.languages[resolved])).not.toThrow();
     });
 });
+
+describe('language names match in any letter case (#6077)', () => {
+    it.each([
+        ['C++', 'cpp'],
+        ['Python', 'python'],
+        ['JS', 'javascript'],
+        ['JSON', 'json'],
+        ['HTML', 'markup'],
+    ])('resolves `%s` to the %s grammar', (name, id) => {
+        expect(transformAliasToOrigin([name])[0]).toBe(id);
+    });
+
+    it('loads the grammar for a capitalised name', async () => {
+        await loadLanguage('Python');
+        expect(prism.languages.python).toBeTruthy();
+    });
+
+    it('keeps a name Prism does not know as typed', () => {
+        expect(transformAliasToOrigin(['NotALanguage'])[0]).toBe('NotALanguage');
+    });
+});
