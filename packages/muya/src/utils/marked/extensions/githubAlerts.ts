@@ -1,8 +1,8 @@
-import type { MarkedExtension, Token } from 'marked';
+import type { Lexer, MarkedExtension, Token } from 'marked';
 import type { IGithubAlertState } from '../../../state/types';
-import { Lexer } from 'marked';
 import { VOID_HTML_TAGS } from '../../../config';
 import { githubAlertIcon, githubAlertTitle, matchGithubAlertMarker } from '../../githubAlerts';
+import { createLexer } from '../createLexer';
 
 export interface IGithubAlertToken {
     type: 'githubAlert';
@@ -71,7 +71,7 @@ export default function githubAlertsExtension(enabled: boolean): MarkedExtension
     return {
         hooks: {
             processAllTokens(tokens) {
-                const lexer = new Lexer(this.options);
+                const lexer = createLexer(this.options);
                 if ('links' in tokens)
                     lexer.tokens.links = tokens.links;
                 normalizeGithubAlertTokens(tokens, lexer);
