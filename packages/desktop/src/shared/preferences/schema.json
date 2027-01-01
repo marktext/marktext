@@ -493,6 +493,11 @@
     "type": "boolean",
     "default": true
   },
+  "collapseOtherFoldersOnReveal": {
+    "description": "General--When revealing the active file, collapse every folder that does not contain it.",
+    "type": "boolean",
+    "default": false
+  },
   "openFilesInPreviewMode": {
     "description": "General--Open sidebar files in a reusable preview tab. Editing or double-clicking keeps the tab open.",
     "type": "boolean",

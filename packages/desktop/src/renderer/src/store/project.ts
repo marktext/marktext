@@ -389,6 +389,35 @@ export const useProjectStore = defineStore('project', () => {
     return expanded
   }
 
+  /**
+   * Collapses every folder, in every root, that is not an ancestor of
+   * `pathname`, and expands the root that holds it. Folders on the path stay
+   * as they are; REVEAL_PATH expands them. No-op when the file is not in a
+   * ready tree, so opening an external file leaves the sidebar alone.
+   */
+  function COLLAPSE_OUTSIDE_PATH(pathname: string | null | undefined): boolean {
+    if (!pathname) return false
+    const root = FIND_ROOT(pathname)
+    if (!root || root.status !== 'ready') return false
+    const target = TREE_PATH(pathname)
+    if (!findTreeNode(root.tree, target)) return false
+    const ancestors = new Set<string>()
+    for (let dir = window.path.dirname(target); ; ) {
+      ancestors.add(dir)
+      const parent = window.path.dirname(dir)
+      if (parent === dir) break
+      dir = parent
+    }
+    for (const item of roots.value) {
+      item.tree.isCollapsed = item !== root
+      visitFolders(item.tree, (folder) => {
+        if (folder !== item.tree && !ancestors.has(folder.pathname)) folder.isCollapsed = true
+      })
+    }
+    scheduleWindowCheckpoint()
+    return true
+  }
+
   function REVEAL_FILE_IN_SIDE_BAR(pathname?: string | null): void {
     const editorStore = useEditorStore()
     const target = pathname ?? editorStore.currentFile?.pathname
@@ -669,6 +698,7 @@ export const useProjectStore = defineStore('project', () => {
     LISTEN_FOR_UPDATE_PROJECT,
     CHANGE_ACTIVE_ITEM,
     REVEAL_PATH,
+    COLLAPSE_OUTSIDE_PATH,
     REVEAL_FILE_IN_SIDE_BAR,
     CHANGE_CLIPBOARD,
     CLEAR_NAME_INPUT_STATE,

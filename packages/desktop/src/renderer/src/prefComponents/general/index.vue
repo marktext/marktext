@@ -159,6 +159,13 @@
           :on-change="(value) => onSelectChange('autoRevealInSidebar', value)"
         />
         <bool
+          id="setting-collapseOtherFoldersOnReveal"
+          :description="preferenceLabel('collapseOtherFoldersOnReveal')"
+          :bool="collapseOtherFoldersOnReveal"
+          :disable="!autoRevealInSidebar"
+          :on-change="(value) => onSelectChange('collapseOtherFoldersOnReveal', value)"
+        />
+        <bool
           id="setting-openFilesInPreviewMode"
           :description="preferenceLabel('openFilesInPreviewMode')"
           :bool="openFilesInPreviewMode"
@@ -288,6 +295,7 @@ const {
   language,
   openedFilesInSidebar,
   autoRevealInSidebar,
+  collapseOtherFoldersOnReveal,
   openFilesInPreviewMode,
   showPandocConvert
 } = storeToRefs(preferenceStore)

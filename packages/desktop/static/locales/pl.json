@@ -476,6 +476,7 @@
         "tocRight": "Z prawej",
         "showOpenedFiles": "Pokaż otwarte pliki",
         "autoReveal": "Pokazuj aktywny plik na pasku bocznym",
+        "collapseOtherFolders": "Zwijaj inne foldery podczas pokazywania aktywnego pliku",
         "openFilesInPreviewMode": "Otwieraj pliki z paska bocznego w kartach podglądu. Edycja lub dwukrotne kliknięcie utrwala kartę.",
         "excludePatterns": "Reguły wykluczeń drzewa plików",
         "excludePatternsNotes": "Ścieżki pasujące do dowolnej reguły glob są wykluczane z drzewa plików. Naciśnij Enter, aby dodać regułę, i kliknij ×, aby ją usunąć; przecinki wewnątrz reguły są zachowywane. Otwórz folder ponownie, aby w pełni zastosować zmiany.",
