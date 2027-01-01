@@ -10,6 +10,8 @@ const editingCommands = new Set([
   'edit.paste',
   'edit.paste-as-plaintext',
   'edit.duplicate',
+  'edit.move-up',
+  'edit.move-down',
   'edit.create-paragraph',
   'edit.delete-paragraph',
   'edit.replace',

@@ -33,6 +33,8 @@ const keybindings: Map<string, string> = new Map([
   ['edit.paste-as-plaintext', 'Ctrl+Shift+V'],
   ['edit.select-all', 'Ctrl+A'],
   ['edit.duplicate', 'Ctrl+Alt+D'],
+  ['edit.move-up', 'Alt+Up'],
+  ['edit.move-down', 'Alt+Down'],
   ['edit.create-paragraph', 'Ctrl+Shift+N'],
   ['edit.delete-paragraph', 'Ctrl+Shift+D'],
   ['edit.find', 'Ctrl+F'],

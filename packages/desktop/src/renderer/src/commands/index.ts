@@ -195,6 +195,14 @@ const commands: CommandDescriptor[] = [
     }
   },
   {
+    id: 'edit.move-up',
+    execute: () => bus.emit('moveUp', 'palette')
+  },
+  {
+    id: 'edit.move-down',
+    execute: () => bus.emit('moveDown', 'palette')
+  },
+  {
     id: 'edit.duplicate',
     execute: async() => {
       focusEditorAndExecute(() => bus.emit('duplicate', 'duplicate'))

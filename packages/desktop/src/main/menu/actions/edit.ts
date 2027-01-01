@@ -168,6 +168,8 @@ export const loadEditCommands = (commandManager: CommandManager): void => {
   commandManager.add(COMMANDS.EDIT_CUT, nativeCut)
   commandManager.add(COMMANDS.EDIT_DELETE_PARAGRAPH, editorDeleteParagraph)
   commandManager.add(COMMANDS.EDIT_DUPLICATE, editorDuplicate)
+  commandManager.add(COMMANDS.EDIT_MOVE_UP, (win) => edit(win, 'moveUp'))
+  commandManager.add(COMMANDS.EDIT_MOVE_DOWN, (win) => edit(win, 'moveDown'))
   commandManager.add(COMMANDS.EDIT_FIND, editorFind)
   commandManager.add(COMMANDS.EDIT_FIND_IN_FOLDER, findInFolder)
   commandManager.add(COMMANDS.EDIT_FIND_NEXT, editorFindNext)

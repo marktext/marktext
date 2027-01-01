@@ -43,6 +43,8 @@
       "copyAsHtml": "Kopiëren als HTML",
       "pasteAsPlainText": "Plakken als platte tekst",
       "selectAll": "Alles selecteren",
+      "moveUp": "Omhoog verplaatsen",
+      "moveDown": "Omlaag verplaatsen",
       "duplicate": "Dupliceren",
       "createParagraph": "Alinea aanmaken",
       "deleteParagraph": "Alinea verwijderen",

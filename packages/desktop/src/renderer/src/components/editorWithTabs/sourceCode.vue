@@ -3,6 +3,8 @@
     ref="sourceCodeContainer"
     class="source-code"
     @scroll.passive="handleScroll"
+    @compositionstart="composing = true"
+    @compositionend="composing = false"
   />
 </template>
 
@@ -28,6 +30,7 @@ import codeMirror, { setCursorAtFirstLine, setTextDirection } from '../../codeMi
 import { wordCount as getWordCount } from '@muyajs/core'
 import { adjustCursor, isWindows } from '../../util'
 import { getSourceExtraKeys } from '../../codeMirror/keybindings'
+import { moveLines } from '../../codeMirror/moveLines'
 import bus from '../../bus'
 import { oneDarkThemes, railscastsThemes } from '@/config'
 
@@ -237,6 +240,17 @@ const handleSelectAll = () => {
   }
 }
 
+const composing = ref(false)
+const move = (direction: 'up' | 'down', origin: unknown) => {
+  const cm = editor.value
+  if (!cm || !sourceCode.value || composing.value || currentTab.value?.readOnly ||
+    currentTab.value?.id !== tabId.value) return
+  if (origin === 'palette') cm.focus()
+  if (cm.hasFocus()) moveLines(cm, direction)
+}
+const moveUp = (origin: unknown) => move('up', origin)
+const moveDown = (origin: unknown) => move('down', origin)
+
 const handleUndo = () => {
   if (!sourceCode.value) {
     return
@@ -441,6 +455,8 @@ onMounted(() => {
   bus.on('file-changed', handleFileChange)
   bus.on('selectAll', handleSelectAll)
   bus.on('undo', handleUndo)
+  bus.on('moveUp', moveUp)
+  bus.on('moveDown', moveDown)
   bus.on('redo', handleRedo)
   bus.on('image-action', handleImageAction)
   bus.on('scroll-to-header', handleScrollToHeader)
@@ -508,6 +524,8 @@ onBeforeUnmount(() => {
   bus.off('file-changed', handleFileChange)
   bus.off('selectAll', handleSelectAll)
   bus.off('undo', handleUndo)
+  bus.off('moveUp', moveUp)
+  bus.off('moveDown', moveDown)
   bus.off('redo', handleRedo)
   bus.off('image-action', handleImageAction)
   editorStore.SET_SELECTION_WORD_COUNT(null)

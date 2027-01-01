@@ -67,7 +67,10 @@ test('reading disables paste and all paragraph and format commands, then restore
           if (item.submenu) visit(item.submenu.items, key)
         }
       }
-      for (const id of ['cutMenuItem', 'pasteMenuItem', 'paragraphMenuEntry', 'formatMenuItem']) {
+      for (const id of [
+        'cutMenuItem', 'pasteMenuItem', 'moveUpMenuItem', 'moveDownMenuItem',
+        'paragraphMenuEntry', 'formatMenuItem'
+      ]) {
         visit([menu.getMenuItemById(id)!], '')
       }
       return {

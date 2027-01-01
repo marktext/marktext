@@ -11,6 +11,8 @@ const blockedItems = [
   'pasteMenuItem',
   'pasteAsPlainTextMenuItem',
   'duplicateMenuItem',
+  'moveUpMenuItem',
+  'moveDownMenuItem',
   'createParagraphMenuItem',
   'deleteParagraphMenuItem',
   'replaceMenuItem',

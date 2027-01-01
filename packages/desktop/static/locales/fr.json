@@ -43,6 +43,8 @@
       "copyAsHtml": "Copier en HTML",
       "pasteAsPlainText": "Coller en texte brut",
       "selectAll": "Sélectionner tout",
+      "moveUp": "Déplacer vers le haut",
+      "moveDown": "Déplacer vers le bas",
       "duplicate": "Dupliquer",
       "createParagraph": "Créer un paragraphe",
       "deleteParagraph": "Supprimer le paragraphe",

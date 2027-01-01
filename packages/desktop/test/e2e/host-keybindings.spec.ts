@@ -135,6 +135,31 @@ test.describe('host-owned keybindings', () => {
     await expect.poll(() => markdown(page)).toBe('**audit**\n')
   })
 
+  test('moving a paragraph respects rebinding and unbinding', async() => {
+    await page.evaluate(() => {
+      const content = document.querySelector('.editor-component .mu-content') as ContentElement
+      content.__MUYA_BLOCK__.muya.setContent('one\n\ntwo\n\nthree\n')
+    })
+    const lines = page.locator('.editor-component .mu-paragraph')
+    await lines.nth(1).click()
+    await expect.poll(() => page.evaluate(() => window.getSelection()?.focusNode?.textContent)).toBe('two')
+    if (!isMac) {
+      await press(app, page, 'Up', ['alt'])
+      await expect(lines).toHaveText(['two', 'one', 'three'])
+      await press(app, page, 'Down', ['alt'])
+      await expect(lines).toHaveText(['one', 'two', 'three'])
+    }
+    await saveBindings(page, { 'edit.move-up': 'Shift+F12' })
+    await press(app, page, 'Up', ['alt'])
+    await lines.nth(1).click()
+    await press(app, page, 'F12', ['shift'])
+    await expect(lines).toHaveText(['two', 'one', 'three'])
+    await saveBindings(page, { 'edit.move-up': '' })
+    await lines.nth(1).click()
+    await press(app, page, 'F12', ['shift'])
+    await expect.poll(() => markdown(page)).toBe('two\n\none\n\nthree\n')
+  })
+
   test('inline code has one command binding and front-menu hints refresh while open', async() => {
     test.skip(!isMac, 'The reported hidden inline-code alias is macOS-specific')
     await selectText(page)

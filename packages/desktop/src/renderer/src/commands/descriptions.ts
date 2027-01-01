@@ -50,6 +50,8 @@ const COMMAND_KEY_MAP: Record<string, string> = {
 
   'edit.select-all': 'commands.edit.selectAll',
   'edit.duplicate': 'commands.edit.duplicate',
+  'edit.move-up': 'menu.edit.moveUp',
+  'edit.move-down': 'menu.edit.moveDown',
 
   'edit.create-paragraph': 'commands.edit.createParagraph',
   'edit.delete-paragraph': 'commands.edit.deleteParagraph',
