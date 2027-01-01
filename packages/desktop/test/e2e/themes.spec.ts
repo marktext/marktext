@@ -16,9 +16,16 @@ test.describe('Theme switching', () => {
     if (app) await app.close()
   })
 
+  // Chromium needs an opaque background on the scroller itself at low display scales (#6049).
+  const expectEditorBackground = async() => {
+    const background = await page.locator('.editor-with-tabs').evaluate((el) => getComputedStyle(el).backgroundColor)
+    await expect(page.locator('.editor-component')).toHaveCSS('background-color', background)
+  }
+
   test('Switch to a dark theme adds body.dark', async() => {
     await clickMenuById(app, 'dracula')
     await expect(page.locator('body')).toHaveClass(/(^|\s)dark(\s|$)/)
+    await expectEditorBackground()
   })
 
   test('Switch to a light theme removes body.dark', async() => {
@@ -27,6 +34,7 @@ test.describe('Theme switching', () => {
       timeout: 5000
     })
     expect(await page.evaluate(() => document.body.classList.contains('dark'))).toBe(false)
+    await expectEditorBackground()
   })
 
   test('Switch back to dark theme re-applies body.dark', async() => {
