@@ -105,7 +105,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Calendar, Clock, Lock } from '@element-plus/icons-vue'
 import type { FileWordCount } from '@shared/types/files'
-import { formatCountPair, formatTimestamp } from './documentStatisticsFormat'
+import { formatCountPair, formatTimestamp, resolveCreatedAt } from './documentStatisticsFormat'
 import { loadStatMetric, saveStatMetric, type StatMetric } from './documentStatisticsPersistence'
 
 const props = defineProps<{
@@ -201,7 +201,7 @@ const refreshFileInfo = async (): Promise<void> => {
     const stats = await window.fileUtils.stat(pathname)
     if (request !== fileInfoRequest) return
     fileInfo.value = {
-      createdAt: stats.birthtimeMs > 0 ? stats.birthtimeMs : null,
+      createdAt: resolveCreatedAt(fileInfo.value?.createdAt, stats.birthtimeMs),
       modifiedAt: stats.mtimeMs > 0 ? stats.mtimeMs : null
     }
   } catch {
@@ -216,7 +216,11 @@ watch(
   () => {
     fileInfoRequest += 1
     fileInfo.value = null
-  }
+    // Capture the creation time when the document becomes active, before an
+    // atomic save can replace the file and reset its birthtime (#6351).
+    void refreshFileInfo()
+  },
+  { immediate: true }
 )
 
 watch(
