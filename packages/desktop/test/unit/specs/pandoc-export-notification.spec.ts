@@ -122,6 +122,23 @@ const metadataOfLastExport = (): Record<string, string> =>
 const warningLines = (count: number): string[] =>
   Array.from({ length: count }, (_, i) => `[WARNING] Could not fetch resource pics/${i}.png`)
 
+it.each([
+  ['report.v2.Rmd', 'pdf', 'report.v2.pdf'],
+  ['report.v2.rmd', 'styledHtml', 'report.v2.html'],
+  ['report.v2.Qmd', 'styledHtml', 'report.v2.html'],
+  ['report.v2.qmd', 'pdf', 'report.v2.pdf'],
+  ['report.v2.md', 'pdf', 'report.v2.pdf']
+])('replaces only the last extension of %s when exporting as %s', async(name, type, expected) => {
+  const handler = handlers.get('mt::response-export')
+  if (!handler) throw new Error('mt::response-export handler was not registered')
+  fromWebContents.mockReturnValueOnce(FAKE_WIN)
+  showSaveDialog.mockResolvedValueOnce({ canceled: true })
+  await handler({ sender: {} }, { type, pathname: path.join('docs', name) })
+  expect(showSaveDialog).toHaveBeenLastCalledWith(
+    FAKE_WIN, expect.objectContaining({ defaultPath: path.join('docs', expected) })
+  )
+})
+
 describe('mt::response-pandoc-export notifications', () => {
   beforeEach(() => {
     sent.length = 0

@@ -2,20 +2,9 @@ import fs from 'fs'
 import path from 'path'
 import { isFile, isFile2, isSymbolicLink } from './index'
 import { minimatch } from 'minimatch'
+import { hasMarkdownExtension, MARKDOWN_EXTENSIONS } from './markdownExtensions'
 
-export const MARKDOWN_EXTENSIONS: readonly string[] = Object.freeze([
-  'markdown',
-  'mdown',
-  'mkdn',
-  'md',
-  'mkd',
-  'mdwn',
-  'mdtxt',
-  'mdtext',
-  'mdx',
-  'text',
-  'txt'
-])
+export { hasMarkdownExtension, MARKDOWN_EXTENSIONS }
 
 export const MARKDOWN_INCLUSIONS: readonly string[] = Object.freeze(
   MARKDOWN_EXTENSIONS.map((x) => '*.' + x)
@@ -96,11 +85,6 @@ export const isDangerousExecutableFile = (filepath: string): boolean => {
   // before reading the extension or the guard is trivially bypassed.
   const ext = path.extname(filepath.replace(/[ .]+$/, '')).slice(1).toLowerCase()
   return !!ext && DANGEROUS_EXECUTABLE_EXTENSIONS.includes(ext)
-}
-
-export const hasMarkdownExtension = (filename: string): boolean => {
-  if (!filename || typeof filename !== 'string') return false
-  return MARKDOWN_EXTENSIONS.some((ext) => filename.toLowerCase().endsWith(`.${ext}`))
 }
 
 export const isImageFile = (filepath: string): boolean => {

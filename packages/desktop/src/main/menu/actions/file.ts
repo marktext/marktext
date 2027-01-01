@@ -100,8 +100,10 @@ interface ExportPayload {
 }
 
 /** A title or heading can carry a slash, a basename what the OS refuses; empty is `Untitled`. */
-const sanitizeFilename = (name?: string): string =>
-  (name || '').replace(/[/\\:*?"<>|]/g, '-').trim() || 'Untitled'
+const exportStem = (pathname?: string, title?: string): string => {
+  const name = pathname ? path.parse(pathname).name : title
+  return (name || '').replace(/[/\\:*?"<>|]/g, '-').trim() || 'Untitled'
+}
 
 const handleResponseForExport = async(e: IpcMainEvent, payload: ExportPayload): Promise<void> => {
   const { type, content, pathname, title, pageOptions } = payload
@@ -111,9 +113,9 @@ const handleResponseForExport = async(e: IpcMainEvent, payload: ExportPayload): 
   }
   const extension = (EXTENSION_HASN as Record<string, string>)[type]
   const dirname = pathname ? path.dirname(pathname) : getPath('documents')
-  const nakedFilename = sanitizeFilename(pathname ? path.basename(pathname, '.md') : title)
+  const stem = exportStem(pathname, title)
 
-  const defaultPath = path.join(dirname, `${nakedFilename}${extension}`)
+  const defaultPath = path.join(dirname, `${stem}${extension}`)
   const { filePath, canceled } = await dialog.showSaveDialog(win, {
     defaultPath,
     filters: getExportExtensionFilter(type)
@@ -204,7 +206,7 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
   } = payload
   // The save dialog and pandoc's link resolution both need the document's folder.
   const sourceDir = pathname ? path.dirname(pathname) : undefined
-  const stem = sanitizeFilename(pathname ? path.basename(pathname, path.extname(pathname)) : title)
+  const stem = exportStem(pathname, title)
   let filePath = ''
   // Awaited inside the try, so a save the OS refuses becomes a notification.
   try {
