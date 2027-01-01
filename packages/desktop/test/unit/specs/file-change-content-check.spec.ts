@@ -20,6 +20,7 @@ vi.mock('@/services/notification', () => ({
 }))
 vi.mock('@/store/checkpoint', () => ({ scheduleWindowCheckpoint: vi.fn() }))
 
+import bus from '@/bus'
 import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 
@@ -36,6 +37,9 @@ describe('useEditorStore LISTEN_FOR_FILE_CHANGE — a file changed on disk', () 
       filename: 'a.md',
       pathname: '/x/a.md',
       markdown: 'hello',
+      encoding: { encoding: 'utf8', isBom: false },
+      lineEnding: 'lf',
+      trimTrailingNewline: 2,
       lastSavedMarkdown: 'hello' as string | undefined,
       isSaved,
       scrollTop: 120,
@@ -69,6 +73,45 @@ describe('useEditorStore LISTEN_FOR_FILE_CHANGE — a file changed on disk', () 
         }
       }
     })
+
+  it.each([
+    ['mt::set-line-ending', 'crlf'],
+    ['mt::set-file-encoding', 'utf16le'],
+    ['mt::set-final-newline', 1]
+  ] as const)('keeps local edits when a disk change follows %s before the checkpoint', (event, value) => {
+    const store = useEditorStore()
+    const tab = makeTab(store, false)
+    tab.markdown = 'local edits'
+    store.currentFile = store.tabs[0]
+    store.LISTEN_FOR_FILE_CHANGE()
+    store.LISTEN_FOR_SET_LINE_ENDING()
+    store.LISTEN_FOR_SET_ENCODING()
+    store.LISTEN_FOR_SET_FINAL_NEWLINE()
+    const notify = vi.spyOn(store, 'pushTabNotification')
+
+    try {
+      bus.emit(event, value)
+      expect(tab.isSaved).toBe(false)
+      fire(captureHandler(), 'external edit')
+      expect(tab.markdown).toBe('local edits')
+      expect(store.currentFile?.diskConflict).toBe(true)
+      expect(notify).toHaveBeenCalledWith(expect.objectContaining({ showConfirm: true }))
+    } finally {
+      bus.off('mt::set-line-ending')
+      bus.off('mt::set-file-encoding')
+      bus.off('mt::set-final-newline')
+    }
+  })
+
+  it('marks a format change on a clean file as unsaved but ignores the current format', () => {
+    const store = useEditorStore()
+    const tab = makeTab(store)
+    store.currentFile = store.tabs[0]
+    store.SET_LINE_ENDING('lf')
+    expect(tab.isSaved).toBe(true)
+    store.SET_LINE_ENDING('crlf')
+    expect(tab.isSaved).toBe(false)
+  })
 
   // #1861: a watcher 'change' event fires even when only the file's mtime
   // changed (e.g. a git checkout that left the content byte-identical).

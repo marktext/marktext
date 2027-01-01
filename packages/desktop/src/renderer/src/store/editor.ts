@@ -1301,7 +1301,7 @@ export const useEditorStore = defineStore('editor', {
       if (lineEnding !== oldLineEnding) {
         this.currentFile.lineEnding = lineEnding
         this.currentFile.adjustLineEndingOnSave = lineEnding !== 'lf'
-        this.currentFile.isSaved = true
+        this.currentFile.isSaved = false
         this.UPDATE_LINE_ENDING_MENU()
         scheduleWindowCheckpoint()
       }
@@ -1324,7 +1324,7 @@ export const useEditorStore = defineStore('editor', {
         if (encoding !== encodingName) {
           this.currentFile.encoding.encoding = encodingName as string
           this.currentFile.encoding.isBom = false
-          this.currentFile.isSaved = true
+          this.currentFile.isSaved = false
           scheduleWindowCheckpoint()
         }
       })
@@ -1337,7 +1337,7 @@ export const useEditorStore = defineStore('editor', {
         const { trimTrailingNewline } = this.currentFile
         if (trimTrailingNewline !== value) {
           this.currentFile.trimTrailingNewline = value as number
-          this.currentFile.isSaved = true
+          this.currentFile.isSaved = false
           scheduleWindowCheckpoint()
         }
       })
