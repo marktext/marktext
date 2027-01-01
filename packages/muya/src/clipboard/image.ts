@@ -27,6 +27,19 @@ function imageToken(markdown: string): TSelectableImageToken | null {
     return isImageToken(token) ? token : null;
 }
 
+function imageAttributes(token: TSelectableImageToken, src: string) {
+    return Object.entries({ ...token.attrs, src })
+        .filter(([key, value]) => /^(?:src|alt|title|width|height|data-align)$/.test(key) && value != null)
+        .map(([key, value]) => `${key}="${escapeHTML(String(value))}"`)
+        .join(' ');
+}
+
+// Rich text needs a usable source outside the document, without the private copy metadata.
+export function richImageHtml(token: TSelectableImageToken): string {
+    const src = getImageSrc(token.attrs.src ?? '').src;
+    return src ? `<img ${imageAttributes(token, src)}>` : '';
+}
+
 export function imageClipboardData(clipboard: Clipboard): IClipboardImageCopy | null {
     const selected = clipboard.selection.image;
     if (!selected || !selected.imageInfo.token.raw)
@@ -42,11 +55,7 @@ export function imageClipboardData(clipboard: Clipboard): IClipboardImageCopy | 
         documentId: clipboard.muya.options.documentId?.() ?? '',
     };
     const marker = getUniqueId();
-    const attrs = { ...token.attrs, src };
-    const html = `<img ${Object.entries(attrs)
-        .filter(([key, value]) => /^(?:src|alt|title|width|height|data-align)$/.test(key) && value != null)
-        .map(([key, value]) => `${key}="${escapeHTML(String(value))}"`)
-        .join(' ')} data-marktext-image="${escapeHTML(JSON.stringify(data))}" data-marktext-copy="${marker}">`;
+    const html = `<img ${imageAttributes(token, src)} data-marktext-image="${escapeHTML(JSON.stringify(data))}" data-marktext-copy="${marker}">`;
     return { src, text: token.raw, html, marker };
 }
 
