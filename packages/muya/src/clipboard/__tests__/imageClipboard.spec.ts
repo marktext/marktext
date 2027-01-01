@@ -7,7 +7,7 @@ import { Muya } from '../../muya';
 import { SelectionDirection } from '../../selection/types';
 import { getImageInfo } from '../../utils/image';
 import { imageClipboardData, readClipboardImage } from '../image';
-import { PasteType } from '../types';
+import { CopyType, PasteType } from '../types';
 
 vi.mock('../../utils/prism/index', () => ({
     default: {},
@@ -63,6 +63,51 @@ function pasteEvent(data: { text: string; html: string }, withBitmap = true): Cl
 }
 
 describe('selected image clipboard formats', () => {
+    const markdown = '![alt](https://example.com/source.png "caption")';
+
+    async function copyAs(copyType: CopyType, raw = markdown) {
+        vi.useFakeTimers();
+        const writeImage = vi.fn().mockResolvedValue(true);
+        const source = boot(`before ${raw} after`, '/docs/source.md', { clipboardWriteImage: writeImage });
+        selectImage(source);
+        const clipboard = source.editor.clipboard;
+        clipboard.copyType = copyType;
+        const data = new DataTransfer();
+        clipboard.copyHandler(new ClipboardEvent('copy', { clipboardData: data }));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(writeImage).not.toHaveBeenCalled();
+        return { text: data.getData('text/plain'), html: data.getData('text/html') };
+    }
+
+    it('copies the selected image as HTML source in plain text', async () => {
+        const { text, html } = await copyAs(CopyType.COPY_AS_HTML);
+        expect(html).toBe('');
+        const image = new DOMParser().parseFromString(text, 'text/html').querySelector('img');
+        expect(image?.getAttribute('src')).toBe('https://example.com/source.png');
+        expect(image?.getAttribute('alt')).toBe('alt');
+        expect(image?.getAttribute('title')).toBe('caption');
+    });
+
+    it('copies rich image HTML alongside the original Markdown', async () => {
+        const { text, html } = await copyAs(CopyType.COPY_AS_RICH);
+        expect(text).toBe(markdown);
+        expect(html).toContain('src="https://example.com/source.png"');
+        expect(html).not.toContain('data-marktext-');
+    });
+
+    it('resolves a local image and preserves its width without copying event handlers into rich HTML', async () => {
+        window.DIRNAME = '/docs';
+        const raw = '<img src="assets/source.png" width="123" onerror="alert(1)">';
+        const { html } = await copyAs(CopyType.COPY_AS_RICH, raw);
+        expect(html).toContain('src="file:///docs/assets/source.png"');
+        expect(html).toContain('width="123"');
+        expect(html).not.toContain('onerror');
+    });
+
+    it('copies just the selected image source as Markdown', async () => {
+        expect(await copyAs(CopyType.COPY_AS_MARKDOWN)).toEqual({ text: markdown, html: '' });
+    });
+
     it.each(['</img>', '</IMG >'])('rejects a closing tag carried as image metadata: %j', (markdown) => {
         const image = document.createElement('img');
         const src = 'https://example.com/source.png';

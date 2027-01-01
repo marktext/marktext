@@ -10,7 +10,7 @@ import { SelectionDirection } from '../selection/types';
 import StateToMarkdown from '../state/stateToMarkdown';
 import { githubAlertBlockType } from '../utils/githubAlerts';
 import { getClipBoardHtml, getSanitizeClipboardHtml } from '../utils/marked';
-import { imageClipboardData } from './image';
+import { imageClipboardData, richImageHtml } from './image';
 import { withMarkdownSource } from './markdownSource';
 import { CopyType } from './types';
 
@@ -337,6 +337,15 @@ export function getClipboardData(clipboard: Clipboard): IClipboardPayload {
         };
     }
 
+    const image = clipboard.selection.image;
+    if (image) {
+        const { token } = image.imageInfo;
+        return {
+            text: token.raw,
+            html: copyType === CopyType.COPY_AS_RICH ? richImageHtml(token) : '',
+        };
+    }
+
     const tableData = getTableSelectionClipboardData(clipboard);
     if (tableData != null)
         return tableData;
@@ -414,10 +423,11 @@ export function writeClipboardData(
     if (!event.clipboardData)
         return;
 
+    // Only ordinary copy needs the native bitmap. Copy As uses the requested format below.
     const selectedImage = clipboard.muya.editor?.selection?.image;
-    if (selectedImage) {
+    if (selectedImage && clipboard.copyType === CopyType.NORMAL) {
         const { raw } = selectedImage.imageInfo.token;
-        const data = clipboard.copyType === CopyType.NORMAL ? imageClipboardData(clipboard) : null;
+        const data = imageClipboardData(clipboard);
         if (raw.length > 0) {
             event.clipboardData.setData('text/html', data?.html ?? '');
             event.clipboardData.setData('text/plain', raw);
