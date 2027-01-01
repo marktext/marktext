@@ -94,6 +94,7 @@
       :class="{ 'no-project': !roots.length }"
       tabindex="0"
       @mousedown="handleTreeMouseDown"
+      @click.capture="rememberClickedFile"
       @click="handleTreeClick"
       @focusout="handleTreeFocusOut"
       @keydown="handleTreeKeydown"
@@ -402,6 +403,39 @@ const scrollRowIntoView = (container: HTMLElement, row: HTMLElement): void => {
 let explicitReveal: { pathname: string; select: boolean; documentId: string | undefined } | null = null
 let revealVersion = 0
 
+// The top of a row on screen as if the list were not scrolled, so scrolling does not change it. Null when hidden.
+const unscrolledRowTop = (container: HTMLElement, row: HTMLElement): number | null =>
+  row.offsetParent === null ? null : row.getBoundingClientRect().top + container.scrollTop
+
+// The file last clicked in the tree, and its `unscrolledRowTop` at that moment. Automatic reveals leave it
+// alone, or the second click of a double-click could land on another file (#6269). Set before the file is
+// active, because opening is asynchronous; null once another document becomes active.
+let clickedFile: { pathname: string; top: number | null } | null = null
+
+const isClickedFile = (pathname: string | null | undefined): boolean =>
+  !!pathname && !!clickedFile && window.fileUtils.isSamePathSync(pathname, clickedFile.pathname)
+
+// Default flush, so it runs before the post-flush reveal of the same switch.
+watch(
+  () => editorStore.currentFile?.pathname,
+  async(pathname) => {
+    if (!isClickedFile(pathname)) clickedFile = null
+    const clicked = clickedFile
+    if (!clicked || clicked.top === null) return
+
+    // A new row in "Opened files" pushes the tree down; scroll by as much to keep the clicked row in place.
+    await nextTick()
+    const container = treeWrapper.value
+    const row = findRow(clicked.pathname)
+    if (clicked !== clickedFile || !container || !row) return
+    const top = unscrolledRowTop(container, row)
+    if (top === null) return
+    // The added row can cover the old place of a row near the top edge, so never scroll the row past that edge.
+    const roomAbove = Math.max(0, row.getBoundingClientRect().top - container.getBoundingClientRect().top)
+    container.scrollTop += Math.min(top - clicked.top, roomAbove)
+  }
+)
+
 const revealPath = async (
   pathname: string | null | undefined,
   { force = false, select = false }: { force?: boolean; select?: boolean } = {}
@@ -434,6 +468,7 @@ const revealPath = async (
   if (!layoutStore.showSideBar || layoutStore.rightColumn !== 'files') return
   if (node !== root.tree && !projectStore.REVEAL_PATH(pathname)) return
   if (select) projectStore.CHANGE_ACTIVE_ITEM(node)
+  if (!force && isClickedFile(pathname)) return
 
   await nextTick()
   if (version !== revealVersion || (!force && projectStore.movingSource)) return
@@ -469,6 +504,15 @@ const handleInputEnter = (): void => {
 
 const focusTree = (): void => {
   treeWrapper.value?.focus()
+}
+
+// Runs in the capture phase, before the row's own handler opens the file.
+const rememberClickedFile = (event: MouseEvent): void => {
+  if (isEditableTarget(event.target) || !(event.target instanceof Element)) return
+  const row = event.target.closest<HTMLElement>('[data-tree-directory="false"]')
+  const pathname = row?.dataset.treePath
+  if (!treeWrapper.value || !row || !pathname) return
+  clickedFile = { pathname, top: unscrolledRowTop(treeWrapper.value, row) }
 }
 
 const handleTreeClick = (event: MouseEvent): void => {
@@ -573,7 +617,9 @@ watch(
 watch(
   () => layoutStore.showSideBar && layoutStore.rightColumn === 'files',
   (visible) => {
-    if (visible) revealPath(editorStore.currentFile?.pathname)
+    if (!visible) return
+    clickedFile = null
+    revealPath(editorStore.currentFile?.pathname)
   },
   { flush: 'post' }
 )
