@@ -131,7 +131,7 @@ export const zhCN = {
         'Edit block': '编辑块',
         'Delete block': '删除块',
         'Input Mathematical Formula...': '输入数学公式...',
-        'Input Front Matter...': '输入页眉...',
+        'Input Front Matter...': '输入前置元数据...',
         'Invalid Mathematical Formula': '数学公式错误',
         'Empty Mathematical Formula': '空数学公式',
     },
