@@ -52,7 +52,7 @@ export function normalizeGithubAlertTokens(tokens: Token[], lexer: Lexer): void 
         if (newline >= 0) {
             const text = first.text.slice(newline + 1);
             if (text.trim())
-                body.unshift({ ...first, raw: text, text, tokens: lexer.inlineTokens(text) });
+                body.unshift({ ...first, raw: first.raw.slice(first.raw.indexOf('\n') + 1), text, tokens: lexer.inlineTokens(text) });
         }
         if (!body.some((token: Token) => token.type !== 'space' && token.type !== 'def' && token.raw.trim()))
             continue;

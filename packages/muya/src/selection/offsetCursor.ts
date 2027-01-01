@@ -20,6 +20,7 @@ export interface IIndexCursor {
 // to occur in documents. Non-ASCII control/PUA markers may be stripped.
 const ANCHOR_SENTINEL = 'mUyAcUrSoRzZqAnChOr9x7kPvWb';
 const FOCUS_SENTINEL = 'mUyAcUrSoRzZqFoCuS4t2nDhGj';
+export const CURSOR_SENTINELS = [ANCHOR_SENTINEL, FOCUS_SENTINEL] as const;
 
 function _clampOffset(offset: number, length: number): number {
     if (!Number.isInteger(offset))

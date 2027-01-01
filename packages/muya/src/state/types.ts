@@ -230,7 +230,16 @@ export type TContainerState
         | ITableRowState
         | IFootnoteBlockState;
 
-export type TState = TLeafState | TContainerState;
+interface ISourceSpacing {
+    // Blank lines above the block in the parsed source; absent for one, the
+    // number written by default. Only a hint: the writer keeps blocks apart
+    // when edits leave neighbours that cannot touch. List items, their direct
+    // children and footnote bodies never carry it, because a blank line there
+    // decides list looseness or ends the note.
+    blankLinesBefore?: number;
+}
+
+export type TState = (TLeafState | TContainerState) & ISourceSpacing;
 
 export type CodeContentState = ICodeBlockState | IHtmlBlockState | IDiagramState | IMathBlockState | IFrontmatterState;
 

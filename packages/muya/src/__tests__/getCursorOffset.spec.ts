@@ -132,6 +132,29 @@ describe('muya.getCursorOffset() (Phase G — G7)', () => {
         expect(cursor!.focus).toEqual({ line: 0, ch: 2 });
     });
 
+    it('keeps source lines when the caret touches text that decides block spacing', () => {
+        // Each line is a block; the caret must not make one read as something else.
+        const muya = bootMuya('# a\n<!-- b -->\n[c]: d "e"\n[f]: g\n# h\n');
+        const lines: number[][] = [];
+        for (let block = muya.editor.scrollPage!.firstContentInDescendant(); block; block = block.nextContentInContext() ?? null) {
+            lines.push([0, block.text.length].map((offset) => {
+                block!.setCursor(offset, offset, true);
+                return muya.getCursorOffset()!.anchor!.line;
+            }));
+        }
+        expect(lines).toEqual([[0, 0], [1, 1], [2, 2], [3, 3], [4, 4]]);
+    });
+
+    it('keeps source lines when the caret is in an emptied list item', () => {
+        const muya = bootMuya('a\n- b\n- c\n');
+        const item = muya.editor.scrollPage!.firstContentInDescendant()!.nextContentInContext()!;
+        item.text = '';
+        muya.flush();
+        item.setCursor(0, 0, true);
+        const { line } = muya.getCursorOffset()!.anchor!;
+        expect(muya.getMarkdown().split('\n')[line]).toBe('- ');
+    });
+
     it('returns null when there is no selection', () => {
         const muya = bootMuya('text\n');
         muya.setSelection(null);

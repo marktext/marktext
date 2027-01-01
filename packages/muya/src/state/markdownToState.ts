@@ -53,6 +53,34 @@ const CONTAINER_TOKEN_TYPES = new Set([
     'footnote',
 ]);
 
+// Containers whose children keep their source spacing; see ISourceSpacing.
+const SPACED_CONTAINER_TOKEN_TYPES = new Set(['blockquote', 'githubAlert', 'multilineBlockquote']);
+
+function countTrailingLineBreaks(raw: string): number {
+    return raw.slice(raw.trimEnd().length).split('\n').length - 1;
+}
+
+/** Map sibling tokens to the blank lines above them, omitting the default of one. */
+function measureSpacing(tokens: readonly TBlockToken[], spacing: Map<TBlockToken, number>) {
+    let previous: TBlockToken | undefined;
+    let lineBreaks = 0;
+    for (const token of tokens) {
+        const trailing = 'raw' in token ? countTrailingLineBreaks(token.raw) : 0;
+        // Marked keeps blank lines either in a token of their own or at the
+        // end of the block above them.
+        if (token.type === 'space') {
+            lineBreaks += trailing;
+            continue;
+        }
+        // Runs split from one list all carry the raw text of the whole list.
+        const betweenLists = previous?.type === 'list' && token.type === 'list';
+        if (previous && !betweenLists && lineBreaks > 0 && lineBreaks !== 2)
+            spacing.set(token, lineBreaks - 1);
+        previous = token;
+        lineBreaks = trailing;
+    }
+}
+
 export class MarkdownToState {
     constructor(private _options: Partial<IMarkdownToStateOptions> = DEFAULT_OPTIONS) {}
 
@@ -90,13 +118,23 @@ export class MarkdownToState {
         const states: TState[] = [];
         let token: TBlockToken | undefined;
         const parentList: TState[][] = [states];
+        const spacing = new Map<TBlockToken, number>();
+        measureSpacing(tokens, spacing);
 
         // eslint-disable-next-line no-cond-assign
         while ((token = tokens.shift())) {
+            const siblings = parentList[0];
+            const index = siblings.length;
             if (CONTAINER_TOKEN_TYPES.has(token.type))
                 this._handleContainerToken(token, parentList, tokens);
             else
                 this._handleLeafToken(token, parentList, tokens, trimUnnecessaryCodeBlockEmptyLines);
+
+            if (SPACED_CONTAINER_TOKEN_TYPES.has(token.type))
+                measureSpacing((token as Extract<TBlockToken, { tokens: unknown }>).tokens as TBlockToken[], spacing);
+            const blankLinesBefore = spacing.get(token);
+            if (blankLinesBefore !== undefined && index < siblings.length)
+                siblings[index].blankLinesBefore = blankLinesBefore;
         }
 
         return states.length ? states : [{ name: 'paragraph', text: '' }];
